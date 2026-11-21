@@ -34,6 +34,7 @@ import {
 } from '@common/tools';
 
 export type LlmProviderName =
+  | 'aigrow'
   | 'anthropic'
   | 'anthropic-compatible'
   | 'atlascloud'
@@ -88,6 +89,7 @@ export interface OllamaProvider extends LlmProviderBase {
 }
 
 export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
+  'aigrow',
   'alibaba-plan',
   'anthropic',
   'anthropic-compatible',
@@ -366,6 +368,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface AigrowProvider extends LlmProviderBase {
+  name: 'aigrow';
+  apiKey: string;
+}
+export const isAigrowProvider = (provider: LlmProviderBase): provider is AigrowProvider => provider.name === 'aigrow';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -413,6 +421,7 @@ export type LlmProvider =
   | NeuralwattProvider
   | LlmApiProvider
   | AtlasCloudProvider
+  | AigrowProvider
   | OpenLlmProvider
   | MorseProvider
   | ExtensionLlmProvider;
@@ -890,6 +899,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'aigrow':
+      provider = {
+        name: 'aigrow',
+        apiKey: '',
+      } satisfies AigrowProvider;
       break;
     case 'ollama':
       provider = {

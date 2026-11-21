@@ -598,6 +598,10 @@
     "getApiKeyLink": "Ottieni chiave API LLM",
     "apiKey": "Chiave API"
   },
+  "aigrow": {
+    "getApiKeyLink": "Ottieni chiave API AIGROW",
+    "apiKey": "Chiave API"
+  },
   "openLlm": {
     "docsLink": "Guida alla configurazione di OpenLLM",
     "baseUrl": "URL di base",
@@ -655,6 +659,7 @@
     "litellm": "LiteLLM",
     "llmapi": "API LLM",
     "atlascloud": "Atlas Cloud",
+    "aigrow": "AIGROW",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
