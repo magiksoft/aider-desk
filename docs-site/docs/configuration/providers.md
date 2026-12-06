@@ -52,6 +52,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Gemini](#gemini)
 - [GPUStack](#gpustack)
 - [Groq](#groq)
+- [Impact Relay](#impact-relay)
 - [Kimi Plan](#kimi-plan)
 - [LiteLLM](#litellm)
 - [LM Studio](#lm-studio)
@@ -358,6 +359,29 @@ Groq offers ultra-fast inference with specialized hardware acceleration.
 3. Enter the API key in the Model Library Groq configuration
 4. Add the models you want to use (e.g., `llama3-70b-8192`, `mixtral-8x7b-32768`)
 5. Or set the `GROQ_API_KEY` environment variable
+
+---
+
+## Impact Relay
+
+[Impact Relay](https://impact-relay.com) is an OpenAI-compatible gateway that serves models from OpenAI, Anthropic, Google and xAI through one endpoint (`https://api.impact-relay.com/v1`), with one API key and pay-per-token billing from one balance. The catalog also includes several models priced at zero (ids ending in `-free`).
+
+### Configuration Parameters
+
+- **API Key**: Your Impact Relay API key
+  - Environment variable: `IMPACT_RELAY_API_KEY`
+  - Get your API key from the [Impact Relay dashboard](https://impact-relay.com/api-keys)
+- **Models**: Discovered automatically from the API after the key is provided, with context window, output limit, pricing and input modalities
+
+### Setup
+
+1. Create an API key in the [Impact Relay dashboard](https://impact-relay.com/api-keys)
+2. Open the **Model Library**, add an **Impact Relay** profile, and paste your API key
+3. Select a model from the discovered list, for example `claude-sonnet-5-5` or `gpt-6.2-sol`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
 
 ---
 
@@ -927,6 +951,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Gemini | `gemini/` |
 | GPUStack | `openai/` |
 | Groq | `groq/` |
+| Impact Relay | `openai/` |
 | Kimi Plan | `anthropic/` |
 | LiteLLM | `litellm/` |
 | LM Studio | `lmstudio/` |

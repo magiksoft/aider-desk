@@ -9,6 +9,7 @@ export { DeepseekIcon } from './DeepseekIcon';
 export { GeminiIcon } from './GeminiIcon';
 export { GpustackIcon } from './GpustackIcon';
 export { GroqIcon } from './GroqIcon';
+export { ImpactRelayIcon } from './ImpactRelayIcon';
 export { AlibabaPlanIcon } from './AlibabaPlanIcon';
 export { KimiPlanIcon } from './KimiPlanIcon';
 export { LitellmIcon } from './LitellmIcon';

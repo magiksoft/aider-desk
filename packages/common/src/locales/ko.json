@@ -523,6 +523,10 @@
     "getApiKeyLink": "Mistral API 키 받기",
     "apiKey": "API 키"
   },
+  "impactRelay": {
+    "getApiKeyLink": "Impact Relay API 키 받기",
+    "apiKey": "API 키"
+  },
   "morse": {
     "getApiKeyLink": "Morse API 키 받기",
     "apiKey": "API 키"
@@ -656,6 +660,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

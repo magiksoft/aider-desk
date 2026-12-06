@@ -20,6 +20,7 @@
 - revamped onboarding wizard with a branching flow to choose between agent-first and Aider modes, provider and model setup, agent configuration, project opening and a replay option
 - added an Extensions step to the onboarding wizard for browsing and installing extensions before opening a project
 - fixed available extensions being cached regardless of the requested repositories, which could hide community extensions fetched after the official ones
+- added Impact Relay as first-class provider
 
 ## [0.94.0]
 

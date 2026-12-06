@@ -519,6 +519,10 @@
     "getApiKeyLink": "Get Mistral API key",
     "apiKey": "API Key"
   },
+  "impactRelay": {
+    "getApiKeyLink": "Get Impact Relay API key",
+    "apiKey": "API Key"
+  },
   "morse": {
     "getApiKeyLink": "Get Morse API key",
     "apiKey": "API Key"
@@ -652,6 +656,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

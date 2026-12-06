@@ -32,6 +32,7 @@ import { deepseekProviderStrategy } from './providers/deepseek';
 import { geminiProviderStrategy } from './providers/gemini';
 import { gpustackProviderStrategy } from './providers/gpustack';
 import { groqProviderStrategy } from './providers/groq';
+import { impactRelayProviderStrategy } from './providers/impactrelay';
 import { alibabaPlanProviderStrategy } from './providers/alibaba-plan';
 import { kimiPlanProviderStrategy } from './providers/kimi-plan';
 import { litellmProviderStrategy } from './providers/litellm';
@@ -121,6 +122,7 @@ export class ModelManager {
     gemini: geminiProviderStrategy,
     gpustack: gpustackProviderStrategy,
     groq: groqProviderStrategy,
+    impactrelay: impactRelayProviderStrategy,
     'alibaba-plan': alibabaPlanProviderStrategy,
     'kimi-plan': kimiPlanProviderStrategy,
     litellm: litellmProviderStrategy,

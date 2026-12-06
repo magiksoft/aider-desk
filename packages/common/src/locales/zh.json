@@ -577,6 +577,10 @@
     "getApiKeyLink": "获取 Mistral API 密钥",
     "apiKey": "API 密钥"
   },
+  "impactRelay": {
+    "getApiKeyLink": "获取 Impact Relay API 密钥",
+    "apiKey": "API 密钥"
+  },
   "morse": {
     "getApiKeyLink": "获取 Morse API 密钥",
     "apiKey": "API 密钥"
@@ -656,6 +660,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
