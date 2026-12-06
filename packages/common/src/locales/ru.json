@@ -523,6 +523,10 @@
     "getApiKeyLink": "Получить API-ключ Mistral",
     "apiKey": "API-ключ"
   },
+  "impactRelay": {
+    "getApiKeyLink": "Получить API-ключ Impact Relay",
+    "apiKey": "API-ключ"
+  },
   "morse": {
     "getApiKeyLink": "Получить API-ключ Morse",
     "apiKey": "API-ключ"
@@ -656,6 +660,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

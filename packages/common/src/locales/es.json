@@ -523,6 +523,10 @@
     "getApiKeyLink": "Obtener clave de API de Morse",
     "apiKey": "Clave de API"
   },
+  "impactRelay": {
+    "getApiKeyLink": "Obtener clave de API de Impact Relay",
+    "apiKey": "Clave de API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Obtener clave de API de Kimi Coding Plan",
     "apiKey": "Clave de API"
@@ -652,6 +656,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

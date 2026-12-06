@@ -45,6 +45,7 @@ export type LlmProviderName =
   | 'gemini'
   | 'gpustack'
   | 'groq'
+  | 'impactrelay'
   | 'alibaba-plan'
   | 'kimi-plan'
   | 'litellm'
@@ -100,6 +101,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'gemini',
   'gpustack',
   'groq',
+  'impactrelay',
   'kimi-plan',
   'litellm',
   'llmapi',
@@ -366,6 +368,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface ImpactRelayProvider extends LlmProviderBase {
+  name: 'impactrelay';
+  apiKey: string;
+}
+export const isImpactRelayProvider = (provider: LlmProviderBase): provider is ImpactRelayProvider => provider.name === 'impactrelay';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -415,6 +423,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | ImpactRelayProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -829,6 +838,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'impactrelay':
+      provider = {
+        name: 'impactrelay',
+        apiKey: '',
+      } satisfies ImpactRelayProvider;
       break;
     case 'ollama':
       provider = {

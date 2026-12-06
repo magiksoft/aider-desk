@@ -48,6 +48,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   clinepass: DefaultModelOverrides,
   deepseek: DeepseekModelOverrides,
   groq: DefaultModelOverrides,
+  impactrelay: DefaultModelOverrides,
   llmapi: DefaultModelOverrides,
   openllm: DefaultModelOverrides,
   lmstudio: DefaultModelOverrides,

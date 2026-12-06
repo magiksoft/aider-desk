@@ -519,6 +519,10 @@
     "getApiKeyLink": "Ottieni la chiave API Mistral",
     "apiKey": "Chiave API"
   },
+  "impactRelay": {
+    "getApiKeyLink": "Ottieni la chiave API Impact Relay",
+    "apiKey": "Chiave API"
+  },
   "morse": {
     "getApiKeyLink": "Ottieni la chiave API Morse",
     "apiKey": "Chiave API"
@@ -648,6 +652,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "impactrelay": "Impact Relay",
     "kimi-plan": "Piano di codifica Kimi",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
