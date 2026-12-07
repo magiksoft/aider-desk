@@ -49,6 +49,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   MinimaxParameters: () => <div>Minimax Parameters</div>,
   MistralParameters: () => <div>Mistral Parameters</div>,
   MorseParameters: () => <div>Morse Parameters</div>,
+  WorldRouterParameters: () => <div>WorldRouter Parameters</div>,
   NeuralwattParameters: () => <div>Neuralwatt Parameters</div>,
   OllamaParameters: () => <div>Ollama Parameters</div>,
   OpenAiParameters: () => <div data-testid="openai-params">OpenAI Parameters</div>,

@@ -527,6 +527,10 @@
     "getApiKeyLink": "Получить API-ключ Morse",
     "apiKey": "API-ключ"
   },
+  "worldrouter": {
+    "getApiKeyLink": "Получить API-ключ WorldRouter",
+    "apiKey": "API-ключ"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Получить API-ключ Kimi Coding Plan",
     "apiKey": "API-ключ"
@@ -665,6 +669,7 @@
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
+    "worldrouter": "WorldRouter",
     "ollama": "Ollama",
     "openai": "OpenAI",
     "opencode": "OpenCode ZEN",

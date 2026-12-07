@@ -523,6 +523,10 @@
     "getApiKeyLink": "Obtener clave de API de Morse",
     "apiKey": "Clave de API"
   },
+  "worldrouter": {
+    "getApiKeyLink": "Obtener clave de API de WorldRouter",
+    "apiKey": "Clave de API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Obtener clave de API de Kimi Coding Plan",
     "apiKey": "Clave de API"
@@ -661,6 +665,7 @@
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
+    "worldrouter": "WorldRouter",
     "neuralwatt": "Neuralwatt",
     "ollama": "Ollama",
     "openai": "OpenAI",
