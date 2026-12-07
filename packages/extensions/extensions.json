@@ -51,7 +51,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 19
+      "installCount": 20
     },
     {
       "id": "jev",
@@ -349,7 +349,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 115
+      "installCount": 116
     },
     {
       "id": "plannotator",
@@ -599,7 +599,7 @@
         "tools",
         "search"
       ],
-      "installCount": 121
+      "installCount": 123
     },
     {
       "id": "kanban",
@@ -611,7 +611,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 72
+      "installCount": 73
     },
     {
       "id": "doom",
@@ -649,7 +649,7 @@
         "tools",
         "search"
       ],
-      "installCount": 85
+      "installCount": 87
     },
     {
       "id": "destructive-command-guard",
@@ -686,7 +686,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 215
+      "installCount": 217
     },
     {
       "id": "task-scheduler",
@@ -700,7 +700,7 @@
         "commands",
         "events"
       ],
-      "installCount": 52
+      "installCount": 53
     },
     {
       "id": "reasoning-selector",
