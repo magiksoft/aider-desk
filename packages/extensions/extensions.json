@@ -12,7 +12,7 @@
         "ui",
         "commands"
       ],
-      "installCount": 5
+      "installCount": 6
     },
     {
       "id": "custom-task-statuses",
@@ -159,7 +159,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 70
+      "installCount": 71
     },
     {
       "id": "permission-gate",
@@ -324,7 +324,7 @@
         "context",
         "commands"
       ],
-      "installCount": 104
+      "installCount": 105
     },
     {
       "id": "context-autocompletion-words",
@@ -349,7 +349,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 116
+      "installCount": 117
     },
     {
       "id": "plannotator",
@@ -636,7 +636,7 @@
         "agents",
         "example"
       ],
-      "installCount": 84
+      "installCount": 85
     },
     {
       "id": "wigolo",
@@ -712,7 +712,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 196
+      "installCount": 197
     },
     {
       "id": "dbx",
