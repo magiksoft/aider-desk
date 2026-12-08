@@ -42,6 +42,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   GeminiParameters: () => <div>Gemini Parameters</div>,
   GpustackParameters: () => <div>Gpustack Parameters</div>,
   GroqParameters: () => <div>Groq Parameters</div>,
+  InferParameters: () => <div>Infer Parameters</div>,
   KimiPlanParameters: () => <div>KimiPlan Parameters</div>,
   LitellmParameters: () => <div>Litellm Parameters</div>,
   LlmApiParameters: () => <div>LlmApi Parameters</div>,

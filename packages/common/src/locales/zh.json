@@ -581,6 +581,10 @@
     "getApiKeyLink": "获取 Morse API 密钥",
     "apiKey": "API 密钥"
   },
+  "infer": {
+    "getApiKeyLink": "获取 Infer API 密钥",
+    "apiKey": "API 密钥"
+  },
   "kimiPlan": {
     "getApiKeyLink": "获取 Kimi Coding Plan API 密钥",
     "apiKey": "API 密钥"
@@ -656,6 +660,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

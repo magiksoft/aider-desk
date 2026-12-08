@@ -523,6 +523,10 @@
     "getApiKeyLink": "Ottieni la chiave API Morse",
     "apiKey": "Chiave API"
   },
+  "infer": {
+    "getApiKeyLink": "Ottieni la chiave API Infer",
+    "apiKey": "Chiave API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Ottieni la chiave API del piano Kimi Coding",
     "apiKey": "Chiave API"
@@ -648,6 +652,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Piano di codifica Kimi",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

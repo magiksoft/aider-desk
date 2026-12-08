@@ -45,6 +45,7 @@ export type LlmProviderName =
   | 'gemini'
   | 'gpustack'
   | 'groq'
+  | 'infer'
   | 'alibaba-plan'
   | 'kimi-plan'
   | 'litellm'
@@ -100,6 +101,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'gemini',
   'gpustack',
   'groq',
+  'infer',
   'kimi-plan',
   'litellm',
   'llmapi',
@@ -366,6 +368,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface InferProvider extends LlmProviderBase {
+  name: 'infer';
+  apiKey: string;
+}
+export const isInferProvider = (provider: LlmProviderBase): provider is InferProvider => provider.name === 'infer';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -415,6 +423,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | InferProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -437,6 +446,7 @@ export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> =
   minimax: 'MiniMax-M4',
   mistral: 'mistral-large-latest',
   neuralwatt: 'glm-5.3-flash',
+  infer: 'infer/gpt-6.2-sol:low-cost',
   'vertex-ai': 'gemini-4-neon',
 };
 
@@ -890,6 +900,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'infer':
+      provider = {
+        name: 'infer',
+        apiKey: '',
+      } satisfies InferProvider;
       break;
     case 'ollama':
       provider = {

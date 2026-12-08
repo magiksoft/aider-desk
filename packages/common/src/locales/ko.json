@@ -527,6 +527,10 @@
     "getApiKeyLink": "Morse API 키 받기",
     "apiKey": "API 키"
   },
+  "infer": {
+    "getApiKeyLink": "Infer API 키 받기",
+    "apiKey": "API 키"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Kimi Coding Plan API 키 받기",
     "apiKey": "API 키"
@@ -656,6 +660,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

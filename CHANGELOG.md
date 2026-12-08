@@ -10,6 +10,7 @@
 - updated Electron to 45.7.0
 - added persistent, collapsible project tab groups with custom colors
 - fixed user prompt appearing after all agent steps when opening a task that another agent created and ran in the background, and stopped buffering messages for tasks that were never opened
+- added Infer as first-class provider
 
 ## [0.95.0]
 

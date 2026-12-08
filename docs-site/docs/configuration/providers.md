@@ -53,6 +53,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Gemini](#gemini)
 - [GPUStack](#gpustack)
 - [Groq](#groq)
+- [Infer](#infer)
 - [Kimi Plan](#kimi-plan)
 - [LiteLLM](#litellm)
 - [LM Studio](#lm-studio)
@@ -383,6 +384,30 @@ Groq offers ultra-fast inference with specialized hardware acceleration.
 3. Enter the API key in the Model Library Groq configuration
 4. Add the models you want to use (e.g., `llama3-70b-8192`, `mixtral-8x7b-32768`)
 5. Or set the `GROQ_API_KEY` environment variable
+
+---
+
+## Infer
+
+[Infer](https://infer.flow7.org) by Flow7 is an OpenAI-compatible API for GPT, Claude, Gemini and Grok models, paid from a prepaid wallet. The suffix on each model ID picks the route: `:low-cost`, `:balanced` and `:stable` are discounted routes, and `:official` is the lab's own API.
+
+### Configuration Parameters
+
+- **API Key**: Your Infer API key
+  - Environment variable: `INFER_API_KEY`
+  - Create a key on the [Infer API keys page](https://infer.flow7.org/app#/keys)
+- **Models**: Discovered automatically from the API after the key is provided, with pricing. Model IDs and prices are also listed in the public [catalog](https://infer.flow7.org/api/public/catalog)
+
+### Setup
+
+1. Create an API key on the [Infer API keys page](https://infer.flow7.org/app#/keys) and add wallet credit
+2. Open the **Model Library**, add an **Infer** profile, and paste your API key
+3. Select a model from the discovered list, for example `infer/gpt-6.2-sol:low-cost`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+- **API Key Scope**: Only the Infer key (from the profile or `INFER_API_KEY`) is sent to Infer. An `OPENAI_API_KEY` from your environment is never used for this provider
 
 ---
 
@@ -953,6 +978,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Gemini | `gemini/` |
 | GPUStack | `openai/` |
 | Groq | `groq/` |
+| Infer | `openai/` |
 | Kimi Plan | `anthropic/` |
 | LiteLLM | `litellm/` |
 | LM Studio | `lmstudio/` |

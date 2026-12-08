@@ -523,6 +523,10 @@
     "getApiKeyLink": "Get Morse API key",
     "apiKey": "API Key"
   },
+  "infer": {
+    "getApiKeyLink": "Get Infer API key",
+    "apiKey": "API Key"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Get Kimi Coding Plan API Key",
     "apiKey": "API Key"
@@ -652,6 +656,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
