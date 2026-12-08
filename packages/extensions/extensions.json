@@ -51,7 +51,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 20
+      "installCount": 21
     },
     {
       "id": "jev",
@@ -76,7 +76,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 60
+      "installCount": 61
     },
     {
       "id": "wakatime",
@@ -125,7 +125,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 68
+      "installCount": 69
     },
     {
       "id": "theme",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 167
+      "installCount": 169
     },
     {
       "id": "protected-paths",
@@ -159,7 +159,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 71
+      "installCount": 72
     },
     {
       "id": "permission-gate",
@@ -324,7 +324,7 @@
         "context",
         "commands"
       ],
-      "installCount": 105
+      "installCount": 106
     },
     {
       "id": "context-autocompletion-words",
@@ -349,7 +349,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 117
+      "installCount": 118
     },
     {
       "id": "plannotator",
@@ -376,7 +376,7 @@
       "capabilities": [
         "tools"
       ],
-      "installCount": 55
+      "installCount": 56
     },
     {
       "id": "ui-placement-demo",
@@ -442,7 +442,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 62
+      "installCount": 63
     },
     {
       "id": "searxng-search",
@@ -484,7 +484,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 159
+      "installCount": 161
     },
     {
       "id": "verifier",
@@ -586,7 +586,7 @@
         "events",
         "ui"
       ],
-      "installCount": 59
+      "installCount": 60
     },
     {
       "id": "codegraph",
@@ -599,7 +599,7 @@
         "tools",
         "search"
       ],
-      "installCount": 123
+      "installCount": 124
     },
     {
       "id": "kanban",
@@ -636,7 +636,7 @@
         "agents",
         "example"
       ],
-      "installCount": 85
+      "installCount": 86
     },
     {
       "id": "wigolo",
@@ -686,7 +686,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 217
+      "installCount": 219
     },
     {
       "id": "task-scheduler",
@@ -712,7 +712,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 197
+      "installCount": 199
     },
     {
       "id": "dbx",
