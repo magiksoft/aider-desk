@@ -111,7 +111,7 @@
         "commands",
         "example"
       ],
-      "installCount": 34
+      "installCount": 35
     },
     {
       "id": "questions",
@@ -125,7 +125,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 72
+      "installCount": 73
     },
     {
       "id": "theme",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 174
+      "installCount": 175
     },
     {
       "id": "protected-paths",
@@ -181,7 +181,7 @@
       "capabilities": [
         "optimization"
       ],
-      "installCount": 71
+      "installCount": 72
     },
     {
       "id": "external-rules",
@@ -205,7 +205,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 104
+      "installCount": 105
     },
     {
       "id": "learn",
@@ -442,7 +442,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 67
+      "installCount": 68
     },
     {
       "id": "searxng-search",
@@ -455,7 +455,7 @@
         "tools",
         "search"
       ],
-      "installCount": 52
+      "installCount": 53
     },
     {
       "id": "seek",
@@ -472,7 +472,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 28
+      "installCount": 29
     },
     {
       "id": "tps-counter",
@@ -599,7 +599,7 @@
         "tools",
         "search"
       ],
-      "installCount": 131
+      "installCount": 133
     },
     {
       "id": "kanban",
@@ -649,7 +649,7 @@
         "tools",
         "search"
       ],
-      "installCount": 90
+      "installCount": 91
     },
     {
       "id": "destructive-command-guard",
@@ -763,7 +763,7 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/model-fallback/icon.png",
-      "installCount": 9
+      "installCount": 10
     }
   ]
 }
