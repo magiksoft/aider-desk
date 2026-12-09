@@ -1,5 +1,9 @@
 # Changelog
 
+## [UNRELEASED]
+
+- fixed AI_MissingToolResultsError after smart compaction by placing the compacted-edits note after the assistant step's tool results so non-edit tool calls stay adjacent to their results
+
 ## [0.95.0]
 
 - reduced chat scroll jumps after sending a prompt by updating the user message in place when the server confirms it
