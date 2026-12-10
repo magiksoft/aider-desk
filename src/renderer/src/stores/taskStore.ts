@@ -15,6 +15,9 @@ export interface TaskState {
   lastActiveAt: Date | null;
   queuedPrompts: QueuedPromptData[];
   canUndoContextChange: boolean;
+  hasMoreMessages?: boolean;
+  oldestLoadedIndex?: number;
+  loadingOlderMessages?: boolean;
 }
 
 export const EMPTY_TASK_STATE: TaskState = {
@@ -28,6 +31,9 @@ export const EMPTY_TASK_STATE: TaskState = {
   lastActiveAt: null,
   queuedPrompts: [],
   canUndoContextChange: false,
+  hasMoreMessages: false,
+  oldestLoadedIndex: 0,
+  loadingOlderMessages: false,
 };
 
 export const EMPTY_MESSAGES: Message[] = [];

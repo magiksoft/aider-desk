@@ -1053,6 +1053,23 @@ export class EventsHandler {
     );
   }
 
+  async getTaskMessagesData(baseDir: string, taskId: string): Promise<TaskStateData['messages']> {
+    const task = this.projectManager.getProject(baseDir).getTask(taskId);
+    if (!task) {
+      return [];
+    }
+    return task.getContextMessagesData();
+  }
+
+  async getTaskToolOutput(baseDir: string, taskId: string, toolCallId: string): Promise<string | null> {
+    const messages = await this.getTaskMessagesData(baseDir, taskId);
+    const toolMessage = messages.find((msg) => 'type' in msg && msg.type === 'tool' && msg.id === toolCallId);
+    if (!toolMessage || !('type' in toolMessage) || toolMessage.type !== 'tool') {
+      return null;
+    }
+    return toolMessage.response ?? null;
+  }
+
   async generateTaskMarkdown(baseDir: string, taskId: string): Promise<string | null> {
     return (await this.projectManager.getProject(baseDir).getTask(taskId)?.generateContextMarkdown()) || null;
   }

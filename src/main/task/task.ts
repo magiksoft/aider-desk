@@ -789,6 +789,11 @@ export class Task {
     return state;
   }
 
+  public async getContextMessagesData(): Promise<TaskStateData['messages']> {
+    await this.contextManager.getContextMessages();
+    return this.contextManager.getContextMessagesData();
+  }
+
   private async loadContext(removeMissingFiles = true) {
     logger.debug('Loading context for task', {
       baseDir: this.project.baseDir,

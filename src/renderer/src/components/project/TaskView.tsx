@@ -134,6 +134,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     const { models } = useModelProviders();
     const {
       loadTask,
+      loadOlderMessages,
       clearSession,
       resetTask,
       restartAiderConnector,
@@ -148,7 +149,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     } = useTask();
 
     const taskState = useOptimizedTaskState(task.id);
-    const { loading, loaded, contextFiles, question, aiderModelsData, canUndoContextChange } = taskState;
+    const { loading, loaded, contextFiles, question, aiderModelsData, canUndoContextChange, hasMoreMessages, loadingOlderMessages } = taskState;
     const allFiles = useTaskAllFiles(getTaskDir(task));
     const autocompletionWords = useTaskAutocompletionWords(getTaskDir(task));
 
@@ -897,6 +898,9 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
                       onInterrupt={handleInterruptResponse}
                       onForkFromMessage={handleForkFromMessage}
                       onRemoveUpToMessage={handleRemoveUpToMessage}
+                      hasMoreMessages={hasMoreMessages}
+                      loadingOlderMessages={loadingOlderMessages}
+                      onLoadOlderMessages={loadOlderMessages ? () => void loadOlderMessages(task.id) : undefined}
                     />
                   ) : (
                     <VirtualizedMessages
@@ -916,6 +920,9 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
                       onInterrupt={handleInterruptResponse}
                       onForkFromMessage={handleForkFromMessage}
                       onRemoveUpToMessage={handleRemoveUpToMessage}
+                      hasMoreMessages={hasMoreMessages}
+                      loadingOlderMessages={loadingOlderMessages}
+                      onLoadOlderMessages={loadOlderMessages ? () => void loadOlderMessages(task.id) : undefined}
                     />
                   )}
                 </>

@@ -52,6 +52,7 @@ import {
   SettingsData,
   TaskCreatedData,
   TaskData,
+  TaskMessagesPageData,
   TaskStateData,
   TerminalData,
   TerminalExitData,
@@ -243,6 +244,8 @@ export interface ApplicationAPI {
   forkTaskFromCheckpoint: (baseDir: string, taskId: string, checkpointId: string) => Promise<TaskData>;
   getTasks: (baseDir: string, includeArchived?: boolean) => Promise<TaskData[]>;
   loadTask: (baseDir: string, taskId: string) => Promise<TaskStateData>;
+  loadTaskMessagesPage?: (baseDir: string, taskId: string, beforeIndex: number, limit?: number) => Promise<TaskMessagesPageData>;
+  loadToolOutput?: (baseDir: string, taskId: string, toolCallId: string) => Promise<string | null>;
   exportTaskToMarkdown: (baseDir: string, taskId: string, copyOnly?: boolean) => Promise<string | void>;
   getRecentProjects: () => Promise<string[]>;
   addRecentProject: (baseDir: string) => Promise<void>;

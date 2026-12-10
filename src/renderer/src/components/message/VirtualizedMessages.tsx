@@ -38,6 +38,9 @@ type Props = {
   onInterrupt?: () => void;
   onForkFromMessage?: (message: Message) => void;
   onRemoveUpToMessage?: (message: Message) => void;
+  hasMoreMessages?: boolean;
+  loadingOlderMessages?: boolean;
+  onLoadOlderMessages?: () => void;
 };
 
 const VirtualizedMessagesComponent = forwardRef<VirtualizedMessagesRef, Props>(
@@ -58,6 +61,9 @@ const VirtualizedMessagesComponent = forwardRef<VirtualizedMessagesRef, Props>(
       onInterrupt,
       onForkFromMessage,
       onRemoveUpToMessage,
+      hasMoreMessages,
+      loadingOlderMessages,
+      onLoadOlderMessages,
     },
     ref,
   ) => {
@@ -392,6 +398,26 @@ const VirtualizedMessagesComponent = forwardRef<VirtualizedMessagesRef, Props>(
       ],
     );
 
+    const listHeader = useMemo(() => {
+      if (!hasMoreMessages || !onLoadOlderMessages) {
+        return undefined;
+      }
+      return (
+        <div className="flex justify-center pt-3 pb-1">
+          <button
+            type="button"
+            onClick={onLoadOlderMessages}
+            disabled={loadingOlderMessages}
+            className="px-3 py-1 text-xs rounded border border-border-default bg-bg-secondary hover:bg-bg-secondary-light text-text-secondary disabled:opacity-50"
+          >
+            {loadingOlderMessages
+              ? t('messages.loadingEarlier', { defaultValue: 'Loading earlier messages...' })
+              : t('messages.loadEarlier', { defaultValue: 'Load earlier messages' })}
+          </button>
+        </div>
+      );
+    }, [hasMoreMessages, loadingOlderMessages, onLoadOlderMessages, t]);
+
     return (
       <div className="relative h-full" data-messages-area data-message-style={messageStyle}>
         <LegendList
@@ -400,6 +426,7 @@ const VirtualizedMessagesComponent = forwardRef<VirtualizedMessagesRef, Props>(
           data={processedMessages}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
+          ListHeaderComponent={listHeader}
           extraData={extraData}
           estimatedItemSize={490}
           onScroll={handleScrollState}

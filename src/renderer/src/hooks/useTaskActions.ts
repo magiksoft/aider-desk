@@ -54,7 +54,7 @@ const loadTaskIntoStore = async (api: ReturnType<typeof useApi>, baseDir: string
   try {
     updateTaskState(taskId, { loading: true });
 
-    const { messages: stateMessages, files, todoItems, question, queuedPrompts } = await api.loadTask(baseDir, taskId);
+    const { messages: stateMessages, files, todoItems, question, queuedPrompts, hasMoreMessages, oldestLoadedIndex } = await api.loadTask(baseDir, taskId);
 
     if (loadGenerationMap.get(taskId) !== generation) {
       return;
@@ -62,9 +62,10 @@ const loadTaskIntoStore = async (api: ReturnType<typeof useApi>, baseDir: string
 
     const messages = convertTaskStateMessages(stateMessages);
     const alreadyLoaded = useTaskStore.getState().taskStateMap.get(taskId)?.loaded;
-    const { initialMessages, olderMessages } = alreadyLoaded
-      ? { initialMessages: messages, olderMessages: [] }
-      : splitTaskMessagesForInitialRender(messages, TASK_LOAD_MESSAGES_WINDOW);
+    const { initialMessages, olderMessages } =
+      alreadyLoaded || hasMoreMessages
+        ? { initialMessages: messages, olderMessages: [] }
+        : splitTaskMessagesForInitialRender(messages, TASK_LOAD_MESSAGES_WINDOW);
 
     setMessages(taskId, (existingMessages) => mergeTaskMessages(initialMessages, existingMessages));
     updateTaskState(taskId, {
@@ -75,6 +76,9 @@ const loadTaskIntoStore = async (api: ReturnType<typeof useApi>, baseDir: string
       question,
       queuedPrompts,
       lastActiveAt: new Date(),
+      hasMoreMessages: Boolean(hasMoreMessages),
+      oldestLoadedIndex: oldestLoadedIndex ?? 0,
+      loadingOlderMessages: false,
     });
 
     if (olderMessages.length > 0) {
@@ -104,6 +108,37 @@ export const useTaskActions = ({ baseDir }: UseTaskActionsParams) => {
   const loadTask = useCallback(
     async (taskId: string) => {
       await loadTaskIntoStore(api, baseDir, taskId);
+    },
+    [api, baseDir],
+  );
+
+  const loadOlderMessages = useCallback(
+    async (taskId: string) => {
+      if (!api.loadTaskMessagesPage) {
+        return;
+      }
+      const state = useTaskStore.getState().taskStateMap.get(taskId);
+      if (!state?.hasMoreMessages || state.loadingOlderMessages || !state.oldestLoadedIndex) {
+        return;
+      }
+
+      updateTaskState(taskId, { loadingOlderMessages: true });
+      try {
+        const page = await api.loadTaskMessagesPage(baseDir, taskId, state.oldestLoadedIndex);
+        const olderMessages = convertTaskStateMessages(page.messages);
+        if (olderMessages.length > 0) {
+          setMessages(taskId, (existingMessages) => prependOlderMessages(olderMessages, existingMessages));
+        }
+        updateTaskState(taskId, {
+          hasMoreMessages: page.hasMoreMessages,
+          oldestLoadedIndex: page.oldestLoadedIndex,
+          loadingOlderMessages: false,
+        });
+      } catch (error) {
+        updateTaskState(taskId, { loadingOlderMessages: false });
+        // eslint-disable-next-line no-console
+        console.error('Failed to load older messages:', error);
+      }
     },
     [api, baseDir],
   );
@@ -174,6 +209,7 @@ export const useTaskActions = ({ baseDir }: UseTaskActionsParams) => {
   return useMemo(
     () => ({
       loadTask,
+      loadOlderMessages,
       clearSession,
       resetTask,
       restartAiderConnector,
@@ -183,6 +219,16 @@ export const useTaskActions = ({ baseDir }: UseTaskActionsParams) => {
       refreshAllFiles,
       refreshContextFiles,
     }),
-    [loadTask, resetTask, restartAiderConnector, answerQuestion, interruptResponse, updateTaskAgentProfile, refreshAllFiles, refreshContextFiles],
+    [
+      loadTask,
+      loadOlderMessages,
+      resetTask,
+      restartAiderConnector,
+      answerQuestion,
+      interruptResponse,
+      updateTaskAgentProfile,
+      refreshAllFiles,
+      refreshContextFiles,
+    ],
   );
 };
