@@ -1,3 +1,5 @@
+import { createHash } from 'crypto';
+
 import { Router } from 'express';
 import { z } from 'zod';
 
@@ -50,7 +52,18 @@ export class ProvidersApi extends BaseApi {
       this.handleRequest(async (req, res) => {
         const reload = req.query.reload === 'true';
         const models = await this.eventsHandler.getProviderModels(reload);
-        res.status(200).json(models);
+        const body = JSON.stringify(models);
+        const etag = `W/"${createHash('sha256').update(body).digest('base64url').slice(0, 22)}"`;
+
+        res.setHeader('ETag', etag);
+        res.setHeader('Cache-Control', 'private, no-cache');
+
+        if (!reload && req.headers['if-none-match'] === etag) {
+          res.status(304).end();
+          return;
+        }
+
+        res.status(200).type('application/json').send(body);
       }),
     );
 

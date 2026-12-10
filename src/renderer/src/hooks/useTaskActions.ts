@@ -66,6 +66,11 @@ const loadTaskIntoStore = async (api: ReturnType<typeof useApi>, baseDir: string
       ? { initialMessages: messages, olderMessages: [] }
       : splitTaskMessagesForInitialRender(messages, TASK_LOAD_MESSAGES_WINDOW);
 
+    const currentTask = useProjectStore
+      .getState()
+      .projectTasksMap.get(baseDir)
+      ?.find((t) => t.id === taskId);
+
     setMessages(taskId, (existingMessages) => mergeTaskMessages(initialMessages, existingMessages));
     updateTaskState(taskId, {
       loading: false,
@@ -75,6 +80,7 @@ const loadTaskIntoStore = async (api: ReturnType<typeof useApi>, baseDir: string
       question,
       queuedPrompts,
       lastActiveAt: new Date(),
+      loadedUpdatedAt: currentTask?.updatedAt ?? null,
     });
 
     if (olderMessages.length > 0) {

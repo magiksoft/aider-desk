@@ -958,6 +958,7 @@ export interface InputHistoryData {
   baseDir: string;
   taskId: string;
   inputHistory: string[];
+  incremental?: boolean;
 }
 
 export interface UserMessageData {

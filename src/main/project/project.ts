@@ -37,6 +37,8 @@ import { PythonDependenciesInstaller } from '@/python-dependencies-installer';
 import { determineMainModel } from '@/utils';
 import { FileWatcherManager } from '@/file-watcher-manager';
 
+export const MAX_INPUT_HISTORY_ENTRIES = 200;
+
 export class Project {
   private readonly fileWatcherManager: FileWatcherManager;
   private readonly customCommandManager: CustomCommandManager;
@@ -100,7 +102,6 @@ export class Project {
         await this.agentProfileManager.initializeForProject(this.baseDir);
         await this.mcpConfigManager.initializeForProject(this.baseDir);
         await this.extensionManager.reloadProjectExtensions(this);
-        await this.sendInputHistoryUpdatedEvent();
 
         await this.extensionManager.dispatchEvent('onProjectStarted', { baseDir: this.baseDir }, this);
         this.eventManager.sendProjectStarted(this.baseDir);
@@ -459,7 +460,7 @@ export class Project {
     }
   }
 
-  public async loadInputHistory(): Promise<string[]> {
+  public async loadInputHistory(limit = MAX_INPUT_HISTORY_ENTRIES): Promise<string[]> {
     try {
       const historyPath = path.isAbsolute(this.inputHistoryFile) ? this.inputHistoryFile : path.join(this.baseDir, this.inputHistoryFile);
 
@@ -492,7 +493,8 @@ export class Project {
         history.push(currentInput.trim());
       }
 
-      return history.reverse();
+      const reversed = history.reverse();
+      return limit > 0 ? reversed.slice(0, limit) : reversed;
     } catch (error) {
       logger.error('Failed to load input history:', { error });
       return [];
@@ -501,7 +503,7 @@ export class Project {
 
   public async addToInputHistory(message: string) {
     try {
-      const history = await this.loadInputHistory();
+      const history = await this.loadInputHistory(1);
       if (history.length > 0 && history[0] === message) {
         return;
       }
@@ -513,7 +515,7 @@ export class Project {
 
       await fs.appendFile(historyPath, formattedMessage);
 
-      await this.sendInputHistoryUpdatedEvent();
+      this.eventManager.sendInputHistoryUpdated(this.baseDir, INTERNAL_TASK_ID, [message], true);
     } catch (error) {
       logger.error('Failed to add to input history:', { error });
     }

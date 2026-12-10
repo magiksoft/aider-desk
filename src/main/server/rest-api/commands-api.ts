@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { BaseApi } from './base-api';
+import { serializeCommandsForRest } from './payload-serializers';
 import { TaskOperationSchema, TaskOperations } from './task-operations';
 
 import { EventsHandler } from '@/events-handler';
@@ -36,7 +37,7 @@ export class CommandsApi extends BaseApi {
         }
 
         const { projectDir } = parsed;
-        const commandsData = await this.eventsHandler.getCommands(projectDir);
+        const commandsData = serializeCommandsForRest(await this.eventsHandler.getCommands(projectDir));
         res.status(200).json({
           extensionCommands: commandsData.extensionCommands,
           customCommands: commandsData.customCommands,

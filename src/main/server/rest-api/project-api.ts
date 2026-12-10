@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CreateTaskParams, ProjectSettingsSchema, TaskDataSchema, ModeDefinition, QueuedPromptData } from '@common/types';
 
 import { BaseApi } from './base-api';
+import { serializeTaskForRest, serializeTasksForRest, serializeTaskStateForRest } from './payload-serializers';
 import { TaskOperationSchema, TaskOperations } from './task-operations';
 
 import { EventsHandler } from '@/events-handler';
@@ -734,7 +735,7 @@ export class ProjectApi extends BaseApi {
         const { projectDir, parentId, name, activate } = parsed;
         const params: CreateTaskParams = { parentId, name, activate };
         const task = await this.eventsHandler.createNewTask(projectDir, params);
-        res.status(200).json(task);
+        res.status(200).json(serializeTaskForRest(task));
       }),
     );
 
@@ -749,7 +750,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, id, updates } = parsed;
         const savedTask = await this.eventsHandler.updateTask(projectDir, id, updates);
-        res.status(200).json(savedTask);
+        res.status(200).json(savedTask ? serializeTaskForRest(savedTask) : savedTask);
       }),
     );
 
@@ -764,7 +765,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, id } = parsed;
         const taskContextData = await this.eventsHandler.loadTask(projectDir, id);
-        res.status(200).json(taskContextData);
+        res.status(200).json(serializeTaskStateForRest(taskContextData));
       }),
     );
 
@@ -779,7 +780,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, includeArchived } = parsed;
         const tasks = await this.eventsHandler.getTasks(projectDir, includeArchived);
-        res.status(200).json(tasks);
+        res.status(200).json(serializeTasksForRest(tasks));
       }),
     );
 
@@ -794,7 +795,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, includeArchived } = parsed;
         const tasks = await this.eventsHandler.reloadTasks(projectDir, includeArchived);
-        res.status(200).json(tasks);
+        res.status(200).json(serializeTasksForRest(tasks));
       }),
     );
 
@@ -824,7 +825,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, taskId } = parsed;
         const duplicatedTask = await this.eventsHandler.duplicateTask(projectDir, taskId);
-        res.status(200).json(duplicatedTask);
+        res.status(200).json(serializeTaskForRest(duplicatedTask));
       }),
     );
 
@@ -839,7 +840,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, taskId, messageId } = parsed;
         const forkedTask = await this.eventsHandler.forkTask(projectDir, taskId, messageId);
-        res.status(200).json(forkedTask);
+        res.status(200).json(serializeTaskForRest(forkedTask));
       }),
     );
 
@@ -852,7 +853,7 @@ export class ProjectApi extends BaseApi {
         }
         const { projectDir, taskId, checkpointId } = parsed;
         const forkedTask = await this.eventsHandler.forkTaskFromCheckpoint(projectDir, taskId, checkpointId);
-        res.status(200).json(forkedTask);
+        res.status(200).json(serializeTaskForRest(forkedTask));
       }),
     );
 
@@ -896,7 +897,7 @@ export class ProjectApi extends BaseApi {
 
         const { projectDir, id } = parsed;
         const contextData = await this.eventsHandler.loadTask(projectDir, id);
-        res.status(200).json(contextData);
+        res.status(200).json(serializeTaskStateForRest(contextData));
       }),
     );
 

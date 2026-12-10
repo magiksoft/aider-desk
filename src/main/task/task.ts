@@ -584,7 +584,7 @@ export class Task {
     await this.updateAutocompletionData(undefined, true);
   }
 
-  public async init(readonly = false) {
+  public async init(readonly = false, emitContextFiles = true) {
     if (this.initialized) {
       logger.debug('Task already initialized, skipping', {
         baseDir: this.project.baseDir,
@@ -605,16 +605,16 @@ export class Task {
       return;
     }
 
-    this.initPromise = this.initInternal(readonly).finally(() => {
+    this.initPromise = this.initInternal(readonly, emitContextFiles).finally(() => {
       this.initPromise = null;
     });
     await this.initPromise;
   }
 
-  private async initInternal(readonly: boolean) {
+  private async initInternal(readonly: boolean, emitContextFiles = true) {
     if (readonly) {
       // Readonly init must not mutate worktrees, spawn connectors, or run expensive scans
-      await this.loadContext();
+      await this.loadContext(true, emitContextFiles);
       this.eventManager.sendTaskInitialized(this.task);
 
       this.initialized = true;
@@ -687,7 +687,7 @@ export class Task {
       void this.sendTaskGitStatusUpdated();
     }
 
-    await this.loadContext(!needsWorktreeCreation);
+    await this.loadContext(!needsWorktreeCreation, emitContextFiles);
     if (!needsWorktreeCreation && (await this.shouldStartAider())) {
       void this.aiderManager.start();
     }
@@ -767,7 +767,7 @@ export class Task {
       });
     }
 
-    await this.init(readonly);
+    await this.init(readonly, false);
 
     const mode = this.getCurrentMode();
     const state: TaskStateData = {
@@ -789,14 +789,16 @@ export class Task {
     return state;
   }
 
-  private async loadContext(removeMissingFiles = true) {
+  private async loadContext(removeMissingFiles = true, emitContextFiles = true) {
     logger.debug('Loading context for task', {
       baseDir: this.project.baseDir,
       taskId: this.taskId,
     });
 
     await this.contextManager.load(removeMissingFiles);
-    await this.sendContextFilesUpdated();
+    if (emitContextFiles) {
+      await this.sendContextFilesUpdated();
+    }
   }
 
   public addConnector(connector: Connector) {
