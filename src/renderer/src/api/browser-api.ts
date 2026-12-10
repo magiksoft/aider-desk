@@ -47,6 +47,7 @@ import {
   TaskData,
   TaskExecutionMode,
   CreateTaskParams,
+  TaskMessagesPageData,
   TaskStateData,
   TerminalData,
   TerminalExitData,
@@ -159,8 +160,11 @@ class UnsupportedError extends Error {
 }
 
 const TERMINAL_WRITE_FLUSH_INTERVAL_MS = 25;
+const INITIAL_TASK_MESSAGES_LIMIT = 20;
+const OLDER_TASK_MESSAGES_PAGE_SIZE = 40;
 
 export class BrowserApi implements ApplicationAPI {
+  private readonly baseUrl: string;
   private readonly socket: Socket;
   private readonly reconnectListeners = new Set<() => void>();
   private readonly listeners: {
@@ -176,6 +180,7 @@ export class BrowserApi implements ApplicationAPI {
     const apiPortOverride = new URLSearchParams(window.location.search).get('apiPort');
     const port = apiPortOverride || (window.location.port === '5173' ? '24337' : window.location.port);
     const baseUrl = `${window.location.protocol}//${window.location.hostname}${port ? `:${port}` : ''}`;
+    this.baseUrl = baseUrl;
 
     this.socket = io(baseUrl, {
       autoConnect: true,
@@ -832,8 +837,78 @@ export class BrowserApi implements ApplicationAPI {
   getTasks(baseDir: string, includeArchived = false): Promise<TaskData[]> {
     return this.get('/project/tasks', { projectDir: baseDir, includeArchived: String(includeArchived) });
   }
-  loadTask(baseDir: string, id: string): Promise<TaskStateData> {
-    return this.post('/project/tasks/load', { projectDir: baseDir, id });
+  private resolveExternalizedImages(messages: TaskStateData['messages']): TaskStateData['messages'] {
+    return messages.map((message) => {
+      if (!('type' in message) || message.type !== 'user' || !message.images?.length) {
+        return message;
+      }
+      let changed = false;
+      const resolved = message.images.map((src) => {
+        if (src.startsWith('/api/')) {
+          changed = true;
+          return `${this.baseUrl}${src}`;
+        }
+        return src;
+      });
+      return changed ? { ...message, images: resolved } : message;
+    });
+  }
+
+  async loadTask(baseDir: string, id: string): Promise<TaskStateData> {
+    const state = await this.post<
+      {
+        projectDir: string;
+        id: string;
+        messageLimit: number;
+        deferLargeToolOutputs: boolean;
+        externalizeImages: boolean;
+      },
+      TaskStateData
+    >('/project/tasks/load', {
+      projectDir: baseDir,
+      id,
+      messageLimit: INITIAL_TASK_MESSAGES_LIMIT,
+      deferLargeToolOutputs: true,
+      externalizeImages: true,
+    });
+    return {
+      ...state,
+      messages: this.resolveExternalizedImages(state.messages),
+    };
+  }
+
+  async loadTaskMessagesPage(baseDir: string, taskId: string, beforeIndex: number, limit = OLDER_TASK_MESSAGES_PAGE_SIZE): Promise<TaskMessagesPageData> {
+    const page = await this.post<
+      {
+        projectDir: string;
+        id: string;
+        beforeIndex: number;
+        limit: number;
+        deferLargeToolOutputs: boolean;
+        externalizeImages: boolean;
+      },
+      TaskMessagesPageData
+    >('/project/tasks/messages', {
+      projectDir: baseDir,
+      id: taskId,
+      beforeIndex,
+      limit,
+      deferLargeToolOutputs: true,
+      externalizeImages: true,
+    });
+    return {
+      ...page,
+      messages: this.resolveExternalizedImages(page.messages),
+    };
+  }
+
+  async loadToolOutput(baseDir: string, taskId: string, toolCallId: string): Promise<string | null> {
+    const data = await this.post<{ projectDir: string; taskId: string; toolCallId: string }, { response?: string }>('/project/tasks/tool-output', {
+      projectDir: baseDir,
+      taskId,
+      toolCallId,
+    });
+    return data?.response ?? null;
   }
 
   async exportTaskToMarkdown(baseDir: string, taskId: string, copyOnly: boolean = false): Promise<string | void> {

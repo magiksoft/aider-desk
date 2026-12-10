@@ -245,3 +245,83 @@ describe('BrowserApi task-state definitions', () => {
     expect(listener).toHaveBeenCalledWith(data);
   });
 });
+
+describe('BrowserApi structural task loading', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('requests paginated task load with deferred tool outputs and externalized images and resolves relative image URLs', async () => {
+    mocks.post.mockResolvedValueOnce({
+      data: {
+        messages: [
+          {
+            type: 'user',
+            id: 'u1',
+            baseDir: '/project',
+            taskId: 'task-1',
+            content: 'Check this',
+            images: ['/api/project/tasks/image/0123456789abcdef01234567?projectDir=%2Fproject&taskId=task-1'],
+          },
+        ],
+        files: [],
+        todoItems: [],
+        question: null,
+        queuedPrompts: [],
+        workingMode: 'local',
+        hasMoreMessages: true,
+        oldestLoadedIndex: 5,
+        totalMessages: 25,
+      },
+    });
+
+    const api = new BrowserApi();
+    const state = await api.loadTask('/project', 'task-1');
+
+    expect(mocks.post).toHaveBeenCalledWith('/project/tasks/load', {
+      projectDir: '/project',
+      id: 'task-1',
+      messageLimit: 20,
+      deferLargeToolOutputs: true,
+      externalizeImages: true,
+    });
+    expect(state.hasMoreMessages).toBe(true);
+    expect(state.oldestLoadedIndex).toBe(5);
+    expect((state.messages[0] as { images?: string[] }).images?.[0]).toMatch(/^http:\/\/.+\/api\/project\/tasks\/image\/0123456789abcdef01234567/);
+  });
+
+  it('loads older message pages and deferred tool outputs via dedicated endpoints', async () => {
+    mocks.post
+      .mockResolvedValueOnce({
+        data: {
+          messages: [],
+          totalMessages: 25,
+          hasMoreMessages: false,
+          oldestLoadedIndex: 0,
+        },
+      })
+      .mockResolvedValueOnce({
+        data: { response: '"full output"' },
+      });
+
+    const api = new BrowserApi();
+    const page = await api.loadTaskMessagesPage('/project', 'task-1', 5, 40);
+    expect(mocks.post).toHaveBeenCalledWith('/project/tasks/messages', {
+      projectDir: '/project',
+      id: 'task-1',
+      beforeIndex: 5,
+      limit: 40,
+      deferLargeToolOutputs: true,
+      externalizeImages: true,
+    });
+    expect(page.oldestLoadedIndex).toBe(0);
+
+    const output = await api.loadToolOutput('/project', 'task-1', 'tc-1');
+    expect(mocks.post).toHaveBeenCalledWith('/project/tasks/tool-output', {
+      projectDir: '/project',
+      taskId: 'task-1',
+      toolCallId: 'tc-1',
+    });
+    expect(output).toBe('"full output"');
+  });
+});

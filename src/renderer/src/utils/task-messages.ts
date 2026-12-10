@@ -71,6 +71,7 @@ const convertTool = (data: ToolData): ToolMessage => ({
   toolName: data.toolName,
   args: (data.args as Record<string, unknown> | undefined) ?? {},
   content: data.response ?? '',
+  ...(data.responseDeferred ? { responseDeferred: true, responseSize: data.responseSize, baseDir: data.baseDir, taskId: data.taskId } : {}),
   usageReport: data.usageReport,
   promptContext: data.promptContext,
   finished: data.finished,

@@ -70,6 +70,7 @@ TaskEventSubscriberWrapper.displayName = 'TaskEventSubscriberWrapper';
 
 export interface TaskContextType {
   loadTask: (taskId: string) => void;
+  loadOlderMessages?: (taskId: string) => Promise<void>;
   clearSession: (taskId: string, messagesOnly: boolean) => void;
   resetTask: (taskId: string) => void;
   restartAiderConnector: (taskId: string) => void;

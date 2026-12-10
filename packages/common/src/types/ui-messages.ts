@@ -67,6 +67,10 @@ export interface ToolMessage extends Message {
   toolName: string;
   args: Record<string, unknown>;
   content: string; // Empty while executing, contains result when complete
+  responseDeferred?: boolean;
+  responseSize?: number;
+  baseDir?: string;
+  taskId?: string;
   usageReport?: UsageReportData;
   finished?: boolean;
   isStreaming?: boolean;

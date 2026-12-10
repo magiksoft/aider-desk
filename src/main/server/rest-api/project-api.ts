@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { CreateTaskParams, ProjectSettingsSchema, TaskDataSchema, ModeDefinition, QueuedPromptData } from '@common/types';
 
 import { BaseApi } from './base-api';
+import { optimizeTaskMessagesPageForRest, optimizeTaskStateForRest, TaskImageStore } from './task-load-optimizer';
 import { TaskOperationSchema, TaskOperations } from './task-operations';
 
 import { EventsHandler } from '@/events-handler';
@@ -222,6 +223,30 @@ const UpdateTaskSchema = z.object({
 const LoadTaskSchema = z.object({
   projectDir: z.string().min(1, 'Project directory is required'),
   id: z.string().min(1, 'Task id is required'),
+  messageLimit: z.number().int().positive().optional(),
+  beforeMessageIndex: z.number().int().min(0).optional(),
+  deferLargeToolOutputs: z.boolean().optional(),
+  externalizeImages: z.boolean().optional(),
+});
+
+const LoadTaskMessagesPageSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+  id: z.string().min(1, 'Task id is required'),
+  beforeIndex: z.number().int().min(0),
+  limit: z.number().int().positive().optional().default(40),
+  deferLargeToolOutputs: z.boolean().optional(),
+  externalizeImages: z.boolean().optional(),
+});
+
+const LoadToolOutputSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+  taskId: z.string().min(1, 'Task id is required'),
+  toolCallId: z.string().min(1, 'Tool call id is required'),
+});
+
+const GetTaskImageQuerySchema = z.object({
+  projectDir: z.string().min(1).optional(),
+  taskId: z.string().min(1).optional(),
 });
 
 const ListTasksSchema = z.object({
@@ -521,6 +546,7 @@ const RenameWorktreeBranchSchema = RenameGitBranchSchema;
 
 export class ProjectApi extends BaseApi {
   private readonly taskOperations: TaskOperations;
+  private readonly imageStore = new TaskImageStore();
 
   constructor(private readonly eventsHandler: EventsHandler) {
     super();
@@ -562,7 +588,8 @@ export class ProjectApi extends BaseApi {
         }
 
         const { projectDir, taskId, messageId, mode, updatedPrompt, updatedImages } = parsed;
-        await this.eventsHandler.redoUserPrompt(projectDir, taskId, messageId, mode, updatedPrompt, updatedImages);
+        const resolvedImages = await this.imageStore.resolveImageUrls(updatedImages, () => this.eventsHandler.getTaskMessagesData(projectDir, taskId));
+        await this.eventsHandler.redoUserPrompt(projectDir, taskId, messageId, mode, updatedPrompt, resolvedImages);
         res.status(200).json({ message: 'Redo user prompt initiated' });
       }),
     );
@@ -762,9 +789,100 @@ export class ProjectApi extends BaseApi {
           return;
         }
 
-        const { projectDir, id } = parsed;
+        const { projectDir, id, messageLimit, beforeMessageIndex, deferLargeToolOutputs, externalizeImages } = parsed;
         const taskContextData = await this.eventsHandler.loadTask(projectDir, id);
-        res.status(200).json(taskContextData);
+        res.status(200).json(
+          optimizeTaskStateForRest(taskContextData, {
+            projectDir,
+            taskId: id,
+            messageLimit,
+            beforeMessageIndex,
+            deferLargeToolOutputs,
+            externalizeImages,
+            imageStore: this.imageStore,
+          }),
+        );
+      }),
+    );
+
+    // Load an older page of task messages
+    router.post(
+      '/project/tasks/messages',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(LoadTaskMessagesPageSchema, req.body, res);
+        if (!parsed) {
+          return;
+        }
+
+        const { projectDir, id, beforeIndex, limit, deferLargeToolOutputs, externalizeImages } = parsed;
+        const allMessages = await this.eventsHandler.getTaskMessagesData(projectDir, id);
+        res.status(200).json(
+          optimizeTaskMessagesPageForRest(allMessages, {
+            projectDir,
+            taskId: id,
+            messageLimit: limit,
+            beforeMessageIndex: beforeIndex,
+            deferLargeToolOutputs,
+            externalizeImages,
+            imageStore: this.imageStore,
+          }),
+        );
+      }),
+    );
+
+    // Fetch deferred full tool output on demand
+    router.post(
+      '/project/tasks/tool-output',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(LoadToolOutputSchema, req.body, res);
+        if (!parsed) {
+          return;
+        }
+
+        const { projectDir, taskId, toolCallId } = parsed;
+        const response = await this.eventsHandler.getTaskToolOutput(projectDir, taskId, toolCallId);
+        if (response === null) {
+          res.status(404).json({ error: 'Tool output not found' });
+          return;
+        }
+        res.status(200).json({ response });
+      }),
+    );
+
+    // Serve cacheable binary image attachment referenced by externalized task messages
+    router.get(
+      '/project/tasks/image/:imageId',
+      this.handleRequest(async (req, res) => {
+        const imageId = req.params.imageId;
+        if (!/^[a-f0-9]{24}$/.test(imageId)) {
+          res.status(400).json({ error: 'Invalid image ID' });
+          return;
+        }
+
+        const etag = `"${imageId}"`;
+        res.setHeader('ETag', etag);
+        res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+
+        if (req.headers['if-none-match'] === etag) {
+          res.status(304).end();
+          return;
+        }
+
+        let cached = this.imageStore.getById(imageId);
+        if (!cached) {
+          const parsedQuery = GetTaskImageQuerySchema.safeParse(req.query);
+          if (parsedQuery.success && parsedQuery.data.projectDir && parsedQuery.data.taskId) {
+            const messages = await this.eventsHandler.getTaskMessagesData(parsedQuery.data.projectDir, parsedQuery.data.taskId);
+            cached = this.imageStore.findInMessages(messages, imageId);
+          }
+        }
+
+        if (!cached) {
+          res.status(404).json({ error: 'Image not found' });
+          return;
+        }
+
+        res.status(200).type(cached.mediaType).send(cached.buffer);
       }),
     );
 

@@ -34,6 +34,9 @@ type Props = {
   onInterrupt?: () => void;
   onForkFromMessage?: (message: Message) => void;
   onRemoveUpToMessage?: (message: Message) => void;
+  hasMoreMessages?: boolean;
+  loadingOlderMessages?: boolean;
+  onLoadOlderMessages?: () => void;
 };
 
 const MessagesComponent = forwardRef<MessagesRef, Props>(
@@ -53,6 +56,9 @@ const MessagesComponent = forwardRef<MessagesRef, Props>(
       onInterrupt,
       onForkFromMessage,
       onRemoveUpToMessage,
+      hasMoreMessages,
+      loadingOlderMessages,
+      onLoadOlderMessages,
     },
     ref,
   ) => {
@@ -206,6 +212,20 @@ const MessagesComponent = forwardRef<MessagesRef, Props>(
           className="flex flex-col flex-grow overflow-y-auto max-h-full p-4 pb-2 scrollbar-thin scrollbar-track-bg-primary-light scrollbar-thumb-bg-tertiary hover:scrollbar-thumb-bg-fourth space-y-2"
           {...eventHandlers}
         >
+          {hasMoreMessages && onLoadOlderMessages && (
+            <div className="flex justify-center py-1">
+              <button
+                type="button"
+                onClick={onLoadOlderMessages}
+                disabled={loadingOlderMessages}
+                className="px-3 py-1 text-xs rounded border border-border-default bg-bg-secondary hover:bg-bg-secondary-light text-text-secondary disabled:opacity-50"
+              >
+                {loadingOlderMessages
+                  ? t('messages.loadingEarlier', { defaultValue: 'Loading earlier messages...' })
+                  : t('messages.loadEarlier', { defaultValue: 'Load earlier messages' })}
+              </button>
+            </div>
+          )}
           {processedMessages.map((message, index) => (
             <MessageBlockWrapper
               key={message.id}

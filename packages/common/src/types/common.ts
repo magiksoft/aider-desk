@@ -331,6 +331,8 @@ export interface ToolData {
   toolName: string;
   args?: unknown;
   response?: string;
+  responseDeferred?: boolean;
+  responseSize?: number;
   usageReport?: UsageReportData;
   promptContext?: PromptContext;
   finished?: boolean;
@@ -1097,6 +1099,16 @@ export interface TaskStateData {
   question: QuestionData | null;
   queuedPrompts: QueuedPromptData[];
   workingMode: WorkingMode;
+  totalMessages?: number;
+  hasMoreMessages?: boolean;
+  oldestLoadedIndex?: number;
+}
+
+export interface TaskMessagesPageData {
+  messages: (ResponseCompletedData | UserMessageData | ToolData | LogData)[];
+  totalMessages: number;
+  hasMoreMessages: boolean;
+  oldestLoadedIndex: number;
 }
 
 export const WorkingModeSchema = z.enum(['local', 'worktree']);
