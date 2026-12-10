@@ -17,6 +17,7 @@ export { LmStudioIcon } from './LmStudioIcon';
 export { MinimaxIcon } from './MinimaxIcon';
 export { MistralIcon } from './MistralIcon';
 export { MorseIcon } from './MorseIcon';
+export { WorldRouterIcon } from './WorldRouterIcon';
 export { NeuralwattIcon } from './NeuralwattIcon';
 export { OllamaIcon } from './OllamaIcon';
 export { OpenAiIcon } from './OpenAiIcon';

@@ -581,6 +581,10 @@
     "getApiKeyLink": "获取 Morse API 密钥",
     "apiKey": "API 密钥"
   },
+  "worldrouter": {
+    "getApiKeyLink": "获取 WorldRouter API 密钥",
+    "apiKey": "API 密钥"
+  },
   "kimiPlan": {
     "getApiKeyLink": "获取 Kimi Coding Plan API 密钥",
     "apiKey": "API 密钥"
@@ -665,6 +669,7 @@
     "minimax": "Minimax",
     "mistral": "Mistral",
     "morse": "Morse",
+    "worldrouter": "WorldRouter",
     "neuralwatt": "Neuralwatt",
     "ollama": "Ollama",
     "openai": "OpenAI",

@@ -761,6 +761,30 @@ Mistral AI provides powerful open and commercial models optimized for a variety 
 
 ---
 
+## WorldRouter
+
+[WorldRouter](https://router.worldclaw.ai) is an OpenAI-compatible multi-model gateway: Claude, GPT, DeepSeek, GLM and other models behind one API key.
+
+### Configuration Parameters
+
+- **API Key**: Your WorldRouter API key
+  - Environment variable: `WORLDROUTER_API_KEY`
+  - Get your API key from the [WorldRouter console](https://router.worldclaw.ai/)
+- **Models**: Discovered automatically from the API after the key is provided. Model ids are bare, for example `claude-sonnet-4-6:value-lite` or `deepseek-v4-flash`; the `:value-lite` suffix selects one of WorldRouter's pricing routes for the same model
+
+### Setup
+
+1. Create an API key in the [WorldRouter console](https://router.worldclaw.ai/)
+2. Open the **Model Library**, add a **WorldRouter** profile, and paste your API key
+3. Select a model from the discovered list, for example `claude-sonnet-4-6:value-lite`
+
+### Important Notes
+
+- **Model metadata**: `/v1/models` lists model ids only, so set the context window and pricing in the model overrides if you want cost tracking
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+
+---
+
 ## Neuralwatt
 
 Neuralwatt provides hosted models through an OpenAI-compatible API.
