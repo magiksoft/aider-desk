@@ -83,6 +83,9 @@ export class ConnectorManager {
       },
       pingTimeout: 600_000, // 10 minutes
       maxHttpBufferSize: 1e8, // Increase payload size to 100 MB
+      perMessageDeflate: {
+        threshold: 1024,
+      },
     });
 
     this.io.use((socket, next) => {
@@ -389,6 +392,7 @@ export class ConnectorManager {
         this.eventManager.subscribe(socket, {
           eventTypes: message.eventTypes,
           baseDirs: message.baseDirs,
+          eventScopes: message.eventScopes,
         });
       } else if (isUnsubscribeEventsMessage(message)) {
         logger.info('Unsubscribing from events');
