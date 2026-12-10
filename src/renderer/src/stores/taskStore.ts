@@ -13,6 +13,7 @@ export interface TaskState {
   contextFiles: ContextFile[];
   aiderModelsData: ModelsData | null;
   lastActiveAt: Date | null;
+  loadedUpdatedAt?: string | null;
   queuedPrompts: QueuedPromptData[];
   canUndoContextChange: boolean;
 }
@@ -26,6 +27,7 @@ export const EMPTY_TASK_STATE: TaskState = {
   contextFiles: [],
   aiderModelsData: null,
   lastActiveAt: null,
+  loadedUpdatedAt: null,
   queuedPrompts: [],
   canUndoContextChange: false,
 };

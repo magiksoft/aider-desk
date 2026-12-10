@@ -51,6 +51,7 @@ import {
 import type { WindowManager } from '@/window-manager';
 
 import logger from '@/logger';
+import { serializeCommandsForRest, serializeSkillsForRest, serializeTaskForRest } from '@/server/rest-api/payload-serializers';
 
 export interface EventsConnectorConfig {
   eventTypes?: string[];
@@ -135,7 +136,11 @@ export class EventManager {
       skills,
     };
     this.sendToWindows('skills-updated', data);
-    this.broadcastToEventConnectors('skills-updated', data);
+    this.broadcastToEventConnectors('skills-updated', {
+      baseDir,
+      taskId,
+      skills: serializeSkillsForRest(skills),
+    });
   }
 
   // Response events
@@ -252,11 +257,12 @@ export class EventManager {
   }
 
   // Input history events
-  sendInputHistoryUpdated(baseDir: string, taskId: string, inputHistory: string[]): void {
+  sendInputHistoryUpdated(baseDir: string, taskId: string, inputHistory: string[], incremental = false): void {
     const data: InputHistoryData = {
       baseDir,
       taskId,
       inputHistory,
+      ...(incremental ? { incremental: true } : {}),
     };
     this.sendToWindows('input-history-updated', data);
     this.broadcastToEventConnectors('input-history-updated', data);
@@ -265,7 +271,7 @@ export class EventManager {
   // Commands events
   sendCommandsUpdated(data: CommandsData): void {
     this.sendToWindows('commands-updated', data);
-    this.broadcastToEventConnectors('commands-updated', data);
+    this.broadcastToEventConnectors('commands-updated', serializeCommandsForRest(data));
   }
 
   sendCustomCommandError(baseDir: string, taskId: string, error: string): void {
@@ -361,37 +367,41 @@ export class EventManager {
       activate,
     };
     this.sendToWindows('task-created', eventData);
-    this.broadcastToEventConnectors('task-created', eventData);
+    this.broadcastToEventConnectors('task-created', {
+      baseDir: task.baseDir,
+      task: serializeTaskForRest(task),
+      activate,
+    });
   }
 
   sendTaskInitialized(task: TaskData): void {
     this.sendToWindows('task-initialized', task);
-    this.broadcastToEventConnectors('task-initialized', task);
+    this.broadcastToEventConnectors('task-initialized', serializeTaskForRest(task));
   }
 
   sendTaskUpdated(task: TaskData): void {
     this.sendToWindows('task-updated', task);
-    this.broadcastToEventConnectors('task-updated', task);
+    this.broadcastToEventConnectors('task-updated', serializeTaskForRest(task));
   }
 
   sendTaskStarted(task: TaskData): void {
     this.sendToWindows('task-started', task);
-    this.broadcastToEventConnectors('task-started', task);
+    this.broadcastToEventConnectors('task-started', serializeTaskForRest(task));
   }
 
   sendTaskCompleted(task: TaskData): void {
     this.sendToWindows('task-completed', task);
-    this.broadcastToEventConnectors('task-completed', task);
+    this.broadcastToEventConnectors('task-completed', serializeTaskForRest(task));
   }
 
   sendTaskCancelled(task: TaskData): void {
     this.sendToWindows('task-cancelled', task);
-    this.broadcastToEventConnectors('task-cancelled', task);
+    this.broadcastToEventConnectors('task-cancelled', serializeTaskForRest(task));
   }
 
   sendTaskDeleted(task: TaskData): void {
     this.sendToWindows('task-deleted', task);
-    this.broadcastToEventConnectors('task-deleted', task);
+    this.broadcastToEventConnectors('task-deleted', serializeTaskForRest(task));
   }
 
   sendTaskMessageRemoved(baseDir: string, taskId: string, messageIds: string[]): void {

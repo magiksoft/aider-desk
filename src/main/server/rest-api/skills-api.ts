@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 
 import { BaseApi } from './base-api';
+import { serializeSkillsForRest } from './payload-serializers';
 
 import { EventsHandler } from '@/events-handler';
 
@@ -32,7 +33,7 @@ export class SkillsApi extends BaseApi {
 
         const { projectDir, taskId } = parsed;
         const skills = await this.eventsHandler.getSkills(projectDir, taskId);
-        res.status(200).json(skills);
+        res.status(200).json(serializeSkillsForRest(skills));
       }),
     );
 

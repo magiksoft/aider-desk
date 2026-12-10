@@ -309,7 +309,11 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     };
 
     const handleInputHistoryUpdate = (data: InputHistoryData) => {
-      setInputHistory(data.inputHistory);
+      if (data.incremental) {
+        setInputHistory((prev) => [...data.inputHistory, ...prev.filter((item) => !data.inputHistory.includes(item))].slice(0, 200));
+      } else {
+        setInputHistory(data.inputHistory);
+      }
     };
 
     // Set up listeners

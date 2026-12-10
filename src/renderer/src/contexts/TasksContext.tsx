@@ -164,7 +164,20 @@ export const TasksProvider = ({ baseDir, tasks, activeTaskId, showArchived = fal
       setProjectTasks(baseDir, actualTasks);
 
       const taskStateMap = useTaskStore.getState().taskStateMap;
-      await Promise.all(actualTasks.filter((task) => taskStateMap.get(task.id)?.loaded).map((task) => taskActions.loadTask(task.id)));
+      await Promise.all(
+        actualTasks
+          .filter((task) => {
+            const state = taskStateMap.get(task.id);
+            if (!state?.loaded) {
+              return false;
+            }
+            if (task.state === DefaultTaskState.InProgress) {
+              return true;
+            }
+            return !state.loadedUpdatedAt || state.loadedUpdatedAt !== (task.updatedAt ?? null);
+          })
+          .map((task) => taskActions.loadTask(task.id)),
+      );
     } catch (error) {
       // eslint-disable-next-line no-console
       console.error('Failed to resync state after reconnect:', error);

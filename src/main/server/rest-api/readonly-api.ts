@@ -5,6 +5,7 @@ import { Request, Response, Router } from 'express';
 import { z } from 'zod';
 
 import { BaseApi } from '@/server/rest-api/base-api';
+import { serializeTasksForRest, serializeTaskStateForRest } from '@/server/rest-api/payload-serializers';
 import { isReadonlyExtensionUiEnabled } from '@/server/readonly';
 import { ProjectManager } from '@/project';
 import { EventsHandler } from '@/events-handler';
@@ -158,7 +159,7 @@ export class ReadonlyApi extends BaseApi {
         if (!project) {
           return;
         }
-        res.status(200).json(await project.getTasks(parsed.includeArchived === 'true'));
+        res.status(200).json(serializeTasksForRest(await project.getTasks(parsed.includeArchived === 'true')));
       }),
     );
 
@@ -178,7 +179,7 @@ export class ReadonlyApi extends BaseApi {
           res.status(404).json({ error: 'Task not found' });
           return;
         }
-        res.status(200).json(await task.load(READONLY_MODE));
+        res.status(200).json(serializeTaskStateForRest(await task.load(READONLY_MODE)));
       }),
     );
 
