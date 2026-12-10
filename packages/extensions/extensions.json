@@ -51,7 +51,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 26
+      "installCount": 27
     },
     {
       "id": "jev",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 177
+      "installCount": 179
     },
     {
       "id": "protected-paths",
@@ -159,7 +159,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 73
+      "installCount": 74
     },
     {
       "id": "permission-gate",
@@ -484,7 +484,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 166
+      "installCount": 169
     },
     {
       "id": "verifier",
@@ -686,7 +686,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 226
+      "installCount": 229
     },
     {
       "id": "task-scheduler",
@@ -700,7 +700,7 @@
         "commands",
         "events"
       ],
-      "installCount": 55
+      "installCount": 56
     },
     {
       "id": "reasoning-selector",
@@ -712,7 +712,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 205
+      "installCount": 207
     },
     {
       "id": "dbx",
