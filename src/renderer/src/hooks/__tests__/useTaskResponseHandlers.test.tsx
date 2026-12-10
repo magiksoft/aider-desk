@@ -208,4 +208,27 @@ describe('useTaskResponseHandlers', () => {
     await waitFor(() => expect(getMessages())?.toHaveLength(1));
     expect(getMessages()?.[0]).toMatchObject({ id: 'resp-1', content: 'recreated' });
   });
+
+  it('marks streamed completion as finished while preserving accumulated content and reasoning', async () => {
+    render(<TestComponent />);
+
+    act(() => {
+      chunkHandler?.(createChunkData({ chunk: 'hello world', reasoning: 'deep thought' }));
+    });
+    await waitFor(() => expect(getResponseMessage()).toMatchObject({ content: 'hello world', reasoning: 'deep thought' }));
+
+    const usageReport: UsageReportData = { model: 'test-model', sentTokens: 10, receivedTokens: 20, messageCost: 0.03 };
+    act(() => {
+      completedHandler?.(createCompletedData({ content: '', streamed: true, usageReport, timestamp: 999 }));
+    });
+
+    await waitFor(() => expect(getResponseMessage()?.finished).toBe(true));
+    expect(getResponseMessage()).toMatchObject({
+      content: 'hello world',
+      reasoning: 'deep thought',
+      finished: true,
+      usageReport,
+      timestamp: 999,
+    });
+  });
 });

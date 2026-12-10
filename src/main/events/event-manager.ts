@@ -65,11 +65,13 @@ export interface EventsConnector extends EventsConnectorConfig {
 type EventListener = (event: { type: string; data: unknown }) => void;
 
 const EVENT_BUFFER_SIZE = 200;
+export const REMOTE_RESPONSE_CHUNK_FLUSH_INTERVAL_MS = 50;
 
 export class EventManager {
   private eventsConnectors: EventsConnector[] = [];
   private sseListeners: Map<string, Set<EventListener>> = new Map();
   private eventBuffer: { type: string; data: unknown }[] = [];
+  private remoteResponseChunkBuffers: Map<string, { data: ResponseChunkData; timer: ReturnType<typeof setTimeout> }> = new Map();
 
   constructor(private readonly windowManager?: WindowManager) {}
 
@@ -141,12 +143,49 @@ export class EventManager {
   // Response events
   sendResponseChunk(data: ResponseChunkData): void {
     this.sendToWindows('response-chunk', data);
-    this.broadcastToEventConnectors('response-chunk', data);
+    this.notifySSEListeners('response-chunk', data);
+
+    if (this.eventsConnectors.length === 0) {
+      return;
+    }
+
+    const key = `${data.baseDir}\0${data.taskId}\0${data.messageId}`;
+    const existing = this.remoteResponseChunkBuffers.get(key);
+    if (existing) {
+      existing.data = {
+        ...existing.data,
+        chunk: existing.data.chunk + data.chunk,
+        reasoning: data.reasoning ? (existing.data.reasoning ?? '') + data.reasoning : existing.data.reasoning,
+        reflectedMessage: data.reflectedMessage ?? existing.data.reflectedMessage,
+        promptContext: data.promptContext ?? existing.data.promptContext,
+      };
+      return;
+    }
+
+    this.flushRemoteResponseChunksForTask(data.baseDir, data.taskId);
+    const timer = setTimeout(() => {
+      this.flushRemoteResponseChunk(key);
+    }, REMOTE_RESPONSE_CHUNK_FLUSH_INTERVAL_MS);
+    this.remoteResponseChunkBuffers.set(key, { data: { ...data }, timer });
   }
 
-  sendResponseCompleted(data: ResponseCompletedData): void {
+  sendResponseCompleted(data: ResponseCompletedData, omitStreamedBody = false): void {
     this.sendToWindows('response-completed', data);
-    this.broadcastToEventConnectors('response-completed', data);
+    const connectorData: ResponseCompletedData = omitStreamedBody
+      ? {
+          type: 'response-completed',
+          messageId: data.messageId,
+          baseDir: data.baseDir,
+          taskId: data.taskId,
+          content: '',
+          usageReport: data.usageReport,
+          sequenceNumber: data.sequenceNumber,
+          promptContext: data.promptContext,
+          timestamp: data.timestamp,
+          streamed: true,
+        }
+      : data;
+    this.broadcastToEventConnectors('response-completed', connectorData, true, data);
   }
 
   // Question events
@@ -465,7 +504,28 @@ export class EventManager {
     });
   }
 
-  private broadcastToEventConnectors(eventType: string, data: unknown, log = true): void {
+  private flushRemoteResponseChunk(key: string): void {
+    const entry = this.remoteResponseChunkBuffers.get(key);
+    if (!entry) {
+      return;
+    }
+    clearTimeout(entry.timer);
+    this.remoteResponseChunkBuffers.delete(key);
+    this.emitToEventConnectors('response-chunk', entry.data, true);
+  }
+
+  private flushRemoteResponseChunksForTask(baseDir?: string, taskId?: string): void {
+    if (!taskId || this.remoteResponseChunkBuffers.size === 0) {
+      return;
+    }
+    for (const [key, entry] of Array.from(this.remoteResponseChunkBuffers.entries())) {
+      if (entry.data.taskId === taskId && (!baseDir || entry.data.baseDir === baseDir)) {
+        this.flushRemoteResponseChunk(key);
+      }
+    }
+  }
+
+  private emitToEventConnectors(eventType: string, data: unknown, log = true): void {
     if (log) {
       logger.debug('Broadcasting event to connectors:', {
         connectors: this.eventsConnectors.length,
@@ -514,8 +574,9 @@ export class EventManager {
         this.unsubscribe(connector.socket, log);
       }
     });
+  }
 
-    // Notify SSE listeners
+  private notifySSEListeners(eventType: string, data: unknown): void {
     const event = { type: eventType, data };
     for (const listeners of this.sseListeners.values()) {
       for (const listener of listeners) {
@@ -532,6 +593,18 @@ export class EventManager {
     if (this.eventBuffer.length > EVENT_BUFFER_SIZE) {
       this.eventBuffer.shift();
     }
+  }
+
+  private broadcastToEventConnectors(eventType: string, data: unknown, log = true, sseData: unknown = data): void {
+    if (eventType !== 'response-chunk' && data && typeof data === 'object') {
+      const payload = data as { baseDir?: string; taskId?: string };
+      if (payload.taskId) {
+        this.flushRemoteResponseChunksForTask(payload.baseDir, payload.taskId);
+      }
+    }
+
+    this.emitToEventConnectors(eventType, data, log);
+    this.notifySSEListeners(eventType, sseData);
   }
 
   // Extension UI events

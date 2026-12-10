@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyReadonlyLogEvent, applyReadonlyTaskListEvent, isReadonlyTaskListEvent } from '../readonly-events';
+import { applyReadonlyEvent, applyReadonlyLogEvent, applyReadonlyTaskListEvent, isReadonlyTaskListEvent } from '../readonly-events';
 
-import type { LoadingMessage, LogMessage, Message, TaskData } from '@common/types';
+import type { LoadingMessage, LogMessage, Message, TaskData, TaskStateData } from '@common/types';
 import type { ReadonlyEvent } from '@/api/readonly-browser-api';
 
 const createTask = (id: string, name: string): TaskData =>
@@ -155,4 +155,98 @@ it('reuses backend log IDs and deduplicates repeated readonly events', () => {
   const second = applyReadonlyLogEvent(first, event, 'task-1', 'Thinking...');
   expect(second).toHaveLength(1);
   expect(second[0].id).toBe('persisted-log');
+});
+
+describe('applyReadonlyEvent incremental merges', () => {
+  const emptyState: TaskStateData = {
+    messages: [],
+    files: [],
+    todoItems: [],
+    question: null,
+    queuedPrompts: [],
+    workingMode: 'local',
+  };
+
+  it('preserves streamed content and reasoning when response-completed omits streamed body', () => {
+    let state = applyReadonlyEvent(
+      emptyState,
+      createEvent('response-chunk', { baseDir: '/project', taskId: 'task-1', messageId: 'm1', chunk: 'Hello ', reasoning: 'Step 1' }),
+      'task-1',
+    );
+    state = applyReadonlyEvent(state, createEvent('response-chunk', { baseDir: '/project', taskId: 'task-1', messageId: 'm1', chunk: 'world' }), 'task-1');
+    state = applyReadonlyEvent(
+      state,
+      createEvent('response-completed', {
+        type: 'response-completed',
+        baseDir: '/project',
+        taskId: 'task-1',
+        messageId: 'm1',
+        content: '',
+        streamed: true,
+        usageReport: { model: 'm', sentTokens: 1, receivedTokens: 2, messageCost: 0.01 },
+      }),
+      'task-1',
+    );
+
+    expect(state.messages).toHaveLength(1);
+    expect(state.messages[0]).toMatchObject({
+      messageId: 'm1',
+      content: 'Hello world',
+      reasoning: 'Step 1',
+      usageReport: { model: 'm', sentTokens: 1, receivedTokens: 2, messageCost: 0.01 },
+    });
+  });
+
+  it('preserves existing tool args and response on partial tool updates', () => {
+    let state = applyReadonlyEvent(
+      emptyState,
+      createEvent('tool', {
+        type: 'tool',
+        baseDir: '/project',
+        taskId: 'task-1',
+        id: 'tc-1',
+        serverName: 'power',
+        toolName: 'file_read',
+        args: { filePath: 'a.ts' },
+      }),
+      'task-1',
+    );
+    state = applyReadonlyEvent(
+      state,
+      createEvent('tool', {
+        type: 'tool',
+        baseDir: '/project',
+        taskId: 'task-1',
+        id: 'tc-1',
+        serverName: 'power',
+        toolName: 'file_read',
+        response: '"contents"',
+        finished: true,
+      }),
+      'task-1',
+    );
+    state = applyReadonlyEvent(
+      state,
+      createEvent('tool', {
+        type: 'tool',
+        baseDir: '/project',
+        taskId: 'task-1',
+        id: 'tc-1',
+        serverName: 'power',
+        toolName: 'file_read',
+        usageReport: { model: 'm', sentTokens: 5, receivedTokens: 6, messageCost: 0.02 },
+        finished: true,
+      }),
+      'task-1',
+    );
+
+    expect(state.messages).toHaveLength(1);
+    expect(state.messages[0]).toMatchObject({
+      id: 'tc-1',
+      args: { filePath: 'a.ts' },
+      response: '"contents"',
+      usageReport: { model: 'm', sentTokens: 5, receivedTokens: 6, messageCost: 0.02 },
+      finished: true,
+    });
+  });
 });

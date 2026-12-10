@@ -243,6 +243,11 @@ export interface ResponseChunkData {
   promptContext?: PromptContext;
 }
 
+export interface ToolInputArgsDelta {
+  set?: Record<string, unknown>;
+  append?: Record<string, string>;
+}
+
 export interface ToolInputChunkData {
   baseDir: string;
   taskId: string;
@@ -250,6 +255,7 @@ export interface ToolInputChunkData {
   serverName?: string;
   toolName?: string;
   partialArgs?: unknown;
+  argsDelta?: ToolInputArgsDelta;
   isComplete: boolean;
   promptContext?: PromptContext;
 }
@@ -270,6 +276,7 @@ export interface ResponseCompletedData {
   sequenceNumber?: number;
   promptContext?: PromptContext;
   timestamp?: number;
+  streamed?: boolean;
 }
 
 export interface CommandOutputData {
