@@ -51,7 +51,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 27
+      "installCount": 29
     },
     {
       "id": "jev",
@@ -76,7 +76,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 63
+      "installCount": 64
     },
     {
       "id": "wakatime",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 179
+      "installCount": 186
     },
     {
       "id": "protected-paths",
@@ -181,7 +181,7 @@
       "capabilities": [
         "optimization"
       ],
-      "installCount": 73
+      "installCount": 75
     },
     {
       "id": "external-rules",
@@ -205,7 +205,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 105
+      "installCount": 106
     },
     {
       "id": "learn",
@@ -218,7 +218,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 136
+      "installCount": 139
     },
     {
       "id": "legacy-system-prompt",
@@ -275,7 +275,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 52
+      "installCount": 53
     },
     {
       "id": "redact-secrets",
@@ -324,7 +324,7 @@
         "context",
         "commands"
       ],
-      "installCount": 111
+      "installCount": 112
     },
     {
       "id": "context-autocompletion-words",
@@ -425,7 +425,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 58
+      "installCount": 59
     },
     {
       "id": "fff",
@@ -455,7 +455,7 @@
         "tools",
         "search"
       ],
-      "installCount": 53
+      "installCount": 54
     },
     {
       "id": "seek",
@@ -484,7 +484,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 169
+      "installCount": 175
     },
     {
       "id": "verifier",
@@ -497,7 +497,7 @@
         "workflows",
         "ui"
       ],
-      "installCount": 83
+      "installCount": 84
     },
     {
       "id": "bmad",
@@ -547,7 +547,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 23
+      "installCount": 24
     },
     {
       "id": "cursor-sdk",
@@ -573,7 +573,7 @@
         "providers",
         "agent-loop"
       ],
-      "installCount": 25
+      "installCount": 26
     },
     {
       "id": "checkpoints",
@@ -586,7 +586,7 @@
         "events",
         "ui"
       ],
-      "installCount": 61
+      "installCount": 62
     },
     {
       "id": "codegraph",
@@ -599,7 +599,7 @@
         "tools",
         "search"
       ],
-      "installCount": 134
+      "installCount": 135
     },
     {
       "id": "kanban",
@@ -686,7 +686,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 229
+      "installCount": 231
     },
     {
       "id": "task-scheduler",
@@ -712,7 +712,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 207
+      "installCount": 213
     },
     {
       "id": "dbx",
