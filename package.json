@@ -270,7 +270,6 @@
     },
     "@tootallnate/once": "^3.0.1",
     "jsondiffpatch": "^0.7.3",
-    "tar": "$tar",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.5"
     }
