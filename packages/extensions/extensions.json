@@ -51,7 +51,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 29
+      "installCount": 31
     },
     {
       "id": "jev",
@@ -63,7 +63,7 @@
       "capabilities": [
         "tools"
       ],
-      "installCount": 30
+      "installCount": 31
     },
     {
       "id": "binary-files",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 186
+      "installCount": 187
     },
     {
       "id": "protected-paths",
@@ -159,7 +159,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 74
+      "installCount": 75
     },
     {
       "id": "permission-gate",
@@ -170,7 +170,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 49
+      "installCount": 50
     },
     {
       "id": "ultrathink",
@@ -349,7 +349,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 122
+      "installCount": 123
     },
     {
       "id": "plannotator",
@@ -364,7 +364,7 @@
         "commands",
         "workflows"
       ],
-      "installCount": 40
+      "installCount": 41
     },
     {
       "id": "programmatic-tool-calls",
@@ -425,7 +425,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 59
+      "installCount": 62
     },
     {
       "id": "fff",
@@ -674,7 +674,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 78
+      "installCount": 79
     },
     {
       "id": "skill-gallery",
@@ -749,7 +749,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 0
+      "installCount": 1
     },
     {
       "id": "model-fallback",
