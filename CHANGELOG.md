@@ -5,6 +5,7 @@
 - fixed AI_MissingToolResultsError after smart compaction by placing the compacted-edits note after the assistant step's tool results so non-edit tool calls stay adjacent to their results
 - fixed git branch info being lost after a task was auto-unloaded by keeping git state tied to the component lifecycle and skipping tasks from other open projects during inactivity unload
 - added task context search endpoint and delegation parameters to create task API
+- extended the MCP server (0.3.0) with multi-project support, task delegation (create task with prompt, agent profile, model and background execution), task search, get task message, delete/interrupt/answer tools and agent profile listing
 
 ## [0.95.0]
 

@@ -48,12 +48,26 @@ AiderDesk must be running for the MCP server to communicate with it.
 
 | Tool | Description |
 |------|-------------|
-| `add_context_file` | Add a file to AiderDesk's context. |
-| `drop_context_file` | Remove a file from AiderDesk's context. |
-| `get_context_files` | List files currently in AiderDesk's context. |
+| `list_projects` | List open projects in AiderDesk. |
+| `list_agent_profiles` | List available agent profiles. |
+| `list_tasks` | List tasks with filtering and pagination. |
+| `create_task` | Create a task, optionally with an initial prompt and execution mode. |
+| `get_task` | Get detailed task information (state, context files, message count). |
+| `delete_task` | Permanently delete a task. |
+| `get_task_message` | Get a single message from a task's conversation history. |
+| `get_context_messages` | Get a task's conversation history with pagination. |
+| `search_task` | Semantic search within a task's conversation history. |
+| `add_context_file` | Add a file to a task's context. |
+| `drop_context_file` | Remove a file from a task's context. |
+| `get_context_files` | List files currently in a task's context. |
 | `get_addable_files` | List project files available to be added to the context. |
-| `run_prompt` | Execute a prompt within AiderDesk. |
-| `clear_context` | Clear the context of AiderDesk. |
+| `get_updated_files` | List files changed during a task. |
+| `run_prompt` | Run a prompt in an existing task, or resume it without a new prompt. |
+| `interrupt_task` | Interrupt a running task. |
+| `answer_question` | Answer a question asked by a running task. |
+| `clear_context` | Clear a task's context messages. |
+
+Most task and context tools accept an optional `projectDir` parameter to operate on a different open project; they default to the project directory passed as the server's first argument.
 
 ## Development
 
