@@ -285,10 +285,18 @@ export const isWriteToTerminalMessage = (message: Message): message is WriteToTe
   return message.action === 'write-to-terminal';
 };
 
+export interface EventScopeFilter {
+  all?: boolean;
+  baseDirs?: string[];
+  tasks?: Array<{ baseDir?: string; taskId: string }>;
+  taskDirs?: Array<{ baseDir?: string; taskDir: string }>;
+}
+
 export interface SubscribeEventsMessage extends Message {
   action: 'subscribe-events';
   eventTypes?: string[];
   baseDirs?: string[];
+  eventScopes?: Record<string, EventScopeFilter>;
 }
 
 export const isSubscribeEventsMessage = (message: Message): message is SubscribeEventsMessage => {
