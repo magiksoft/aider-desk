@@ -6,6 +6,7 @@
 - fixed git branch info being lost after a task was auto-unloaded by keeping git state tied to the component lifecycle and skipping tasks from other open projects during inactivity unload
 - added task context search endpoint and delegation parameters to create task API
 - extended the MCP server (0.3.0) with multi-project support, task delegation (create task with prompt, agent profile, model and background execution), task search, get task message, delete/interrupt/answer tools and agent profile listing
+- extended the CLI with task management commands (aiderdesk tasks list/get/search/delete, interrupt, answer, context add/drop/list), run --project-dir and run --background options, and agent-friendly help with examples
 
 ## [0.95.0]
 
