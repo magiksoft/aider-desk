@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { applyToolInputArgsDelta } from '@common/streaming';
 import { TODO_TOOL_CLEAR_ITEMS, TODO_TOOL_GET_ITEMS, TODO_TOOL_GROUP_NAME, TODO_TOOL_SET_ITEMS, TODO_TOOL_UPDATE_ITEM_COMPLETION } from '@common/tools';
 
 import type { TodoItem, ToolData, ToolInputChunkData, ToolMessage } from '@common/types';
@@ -58,7 +59,7 @@ export const useTaskToolHandlers = (baseDir: string, taskId: string) => {
   );
 
   const handleToolInputChunk = useCallback(
-    ({ toolCallId, serverName, toolName, partialArgs, isComplete, promptContext }: ToolInputChunkData) => {
+    ({ toolCallId, serverName, toolName, partialArgs, argsDelta, isComplete, promptContext }: ToolInputChunkData) => {
       if (serverName === TODO_TOOL_GROUP_NAME) {
         return;
       }
@@ -69,20 +70,26 @@ export const useTaskToolHandlers = (baseDir: string, taskId: string) => {
         if (existingIndex !== -1) {
           const updated = [...prevMessages];
           const existing = updated[existingIndex] as ToolMessage;
+          const nextArgs = argsDelta
+            ? applyToolInputArgsDelta(existing.args, argsDelta)
+            : partialArgs !== undefined
+              ? (partialArgs as Record<string, unknown>)
+              : existing.args;
           updated[existingIndex] = {
             ...existing,
-            args: (partialArgs as Record<string, unknown>) || existing.args,
+            args: nextArgs,
             isStreaming: !isComplete,
             promptContext: promptContext ?? existing.promptContext,
           } as ToolMessage;
           return updated;
         }
+        const initialArgs = argsDelta ? applyToolInputArgsDelta({}, argsDelta) : (partialArgs as Record<string, unknown>) || {};
         const newToolMessage: ToolMessage = {
           id: toolCallId,
           type: 'tool',
           serverName: serverName || '',
           toolName: toolName || '',
-          args: (partialArgs as Record<string, unknown>) || {},
+          args: initialArgs,
           content: '',
           isStreaming: !isComplete,
           promptContext,
@@ -131,7 +138,7 @@ export const useTaskToolHandlers = (baseDir: string, taskId: string) => {
             ...createNewToolMessage(),
             ...toolMessage,
             args: args || toolMessage.args,
-            content: response || '',
+            content: response !== undefined ? response : toolMessage.content,
             usageReport,
             promptContext,
             finished,

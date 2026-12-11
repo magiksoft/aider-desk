@@ -67,11 +67,36 @@ export const applyReadonlyEvent = (state: TaskStateData, event: ReadonlyEvent, t
   }
   if (event.type === 'tool') {
     const message = event.data as ToolData;
-    return upsertMessage(state, message.id, message);
+    const existing = state.messages.find((item): item is ToolData => 'type' in item && item.type === 'tool' && item.id === message.id);
+    const merged: ToolData = existing
+      ? {
+          ...existing,
+          ...message,
+          args: message.args !== undefined ? message.args : existing.args,
+          response: message.response !== undefined ? message.response : existing.response,
+          usageReport: message.usageReport ?? existing.usageReport,
+          promptContext: message.promptContext ?? existing.promptContext,
+        }
+      : message;
+    return upsertMessage(state, message.id, merged);
   }
   if (event.type === 'response-completed') {
     const message = event.data as ResponseCompletedData;
-    return upsertMessage(state, message.messageId, message);
+    const existing = state.messages.find(
+      (item): item is ResponseCompletedData => 'type' in item && item.type === 'response-completed' && item.messageId === message.messageId,
+    );
+    const merged: ResponseCompletedData =
+      existing && (message.streamed || !message.content)
+        ? {
+            ...existing,
+            ...message,
+            content: message.content || existing.content,
+            reasoning: message.reasoning ?? existing.reasoning,
+            reflectedMessage: message.reflectedMessage ?? existing.reflectedMessage,
+            promptContext: message.promptContext ?? existing.promptContext,
+          }
+        : message;
+    return upsertMessage(state, message.messageId, merged);
   }
   if (event.type === 'response-chunk') {
     const chunk = event.data as ResponseChunkData;

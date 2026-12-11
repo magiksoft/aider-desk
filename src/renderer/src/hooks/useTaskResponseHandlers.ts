@@ -92,7 +92,7 @@ export const useTaskResponseHandlers = (baseDir: string, taskId: string) => {
   );
 
   const handleResponseCompleted = useCallback(
-    ({ messageId, usageReport, content, reasoning, reflectedMessage, promptContext, timestamp }: ResponseCompletedData) => {
+    ({ messageId, usageReport, content, reasoning, reflectedMessage, promptContext, timestamp, streamed }: ResponseCompletedData) => {
       touchTaskActivity(taskId);
       const processingMessage = processingResponseMessageMap.get(taskId);
 
@@ -148,8 +148,24 @@ export const useTaskResponseHandlers = (baseDir: string, taskId: string) => {
           reasoning: reasoning || processingMessage.reasoning,
           usageReport,
           promptContext,
+          finished: streamed ? true : processingMessage.finished,
+          timestamp: timestamp ?? processingMessage.timestamp,
         };
         setMessages(taskId, (prevMessages) => prevMessages.map((message) => (message.id === messageId ? completedMessage : message)));
+      } else if (streamed) {
+        setMessages(taskId, (prevMessages) =>
+          prevMessages.map((message) =>
+            message.id === messageId && isResponseMessage(message)
+              ? {
+                  ...message,
+                  usageReport: usageReport ?? message.usageReport,
+                  promptContext: promptContext ?? message.promptContext,
+                  finished: true,
+                  timestamp: timestamp ?? message.timestamp,
+                }
+              : message,
+          ),
+        );
       } else {
         setMessages(taskId, (prevMessages) => prevMessages.filter((message) => message.type !== 'loading'));
       }

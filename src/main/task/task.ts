@@ -47,6 +47,7 @@ import {
   ToolApprovalState,
   ToolCallPart,
   ToolData,
+  ToolInputArgsDelta,
   ToolInputChunkData,
   ToolResultPart,
   UpdatedFile,
@@ -138,10 +139,11 @@ import {
   smartCompactToTokenTarget,
   type TaskSmartCompactionOptions,
 } from '@/agent/compaction';
+import { computeToolInputArgsDelta, shouldIgnoreToolInput, shouldStreamToolInputArgs } from '@/task/streaming-utils';
 
 export const INTERNAL_TASK_ID = 'internal';
 export const RESPONSE_CHUNK_FLUSH_INTERVAL_MS = 10;
-export const TOOL_INPUT_FLUSH_INTERVAL_MS = 50;
+export const TOOL_INPUT_FLUSH_INTERVAL_MS = 100;
 
 export const EMPTY_TASK_DATA: TaskData = {
   id: '',
@@ -183,12 +185,19 @@ export class Task {
   private currentPromptResponses: ResponseCompletedData[] = [];
   private runPromptResolves: ((value: ResponseCompletedData[]) => void)[] = [];
   private autocompletionAllFiles: string[] | null = null;
+  private lastSentUpdatedFiles: { taskDir: string; files: UpdatedFile[] } | null = null;
+  private lastSentTaskGitStatus: { taskDir: string; status: TaskGitStatus | null } | null = null;
   private agentRunResolves: (() => void)[] = [];
   private responseChunkMap: Map<string, { contentBuffer: string; reasoningBuffer: string; interval: NodeJS.Timeout }> = new Map();
+  private streamedResponseMap: Map<string, { content: string; reasoning: string; reflectedMessage?: string }> = new Map();
+  private emittedToolStartArgs: Map<string, unknown> = new Map();
   private toolInputChunkMap: Map<
     string,
     {
       accumulatedDelta: string;
+      dirty: boolean;
+      lastSentArgs: Record<string, unknown>;
+      streamArgs: boolean;
       serverName: string;
       toolName: string;
       promptContext?: PromptContext;
@@ -480,7 +489,7 @@ export class Task {
     return this.taskId === INTERNAL_TASK_ID;
   }
 
-  public async saveTask(updates?: Partial<TaskData>, updateTimestamps = true): Promise<TaskData> {
+  public async saveTask(updates?: Partial<TaskData>, updateTimestamps = true, broadcast = true): Promise<TaskData> {
     if (this.isInternal()) {
       // Internal task is not saved
       return this.task;
@@ -519,7 +528,9 @@ export class Task {
       await atomicWriteJsonFile(this.taskDataPath, this.task);
     }
 
-    this.eventManager.sendTaskUpdated(this.task);
+    if (broadcast) {
+      this.eventManager.sendTaskUpdated(this.task);
+    }
     this.syncFileWatching(previousTaskState);
 
     logger.debug('Saved task data', {
@@ -581,7 +592,7 @@ export class Task {
 
     await this.sendUpdatedFilesUpdated();
     await this.sendTaskGitStatusUpdated();
-    await this.updateAutocompletionData(undefined, true);
+    await this.updateAutocompletionData(undefined, false);
   }
 
   public async init(readonly = false) {
@@ -922,6 +933,8 @@ export class Task {
       clearInterval(entry.interval);
     }
     this.responseChunkMap.clear();
+    this.streamedResponseMap.clear();
+    this.emittedToolStartArgs.clear();
 
     for (const entry of this.toolInputChunkMap.values()) {
       if (entry.interval) {
@@ -1787,31 +1800,43 @@ export class Task {
       messageData: message,
     });
 
-    if (!message.finished) {
-      const sendResponseChunk = async (content?: string, reasoning?: string) => {
-        let data: ResponseChunkData = {
-          messageId: message.id,
-          baseDir: this.project.baseDir,
-          taskId: this.taskId,
-          chunk: content || '',
-          reasoning,
-          reflectedMessage: message.reflectedMessage,
-          promptContext: message.promptContext,
-        };
-
-        const extensionResult = await this.extensionManager.dispatchEvent('onResponseChunk', { chunk: data }, this.project, this);
-        data = extensionResult.chunk;
-
-        try {
-          this.eventManager.sendResponseChunk(data);
-        } catch (error) {
-          logger.error('Failed to send response chunk', {
-            messageId: message.id,
-            error: error instanceof Error ? error.message : String(error),
-          });
-        }
+    const sendResponseChunk = async (content?: string, reasoning?: string) => {
+      let data: ResponseChunkData = {
+        messageId: message.id,
+        baseDir: this.project.baseDir,
+        taskId: this.taskId,
+        chunk: content || '',
+        reasoning,
+        reflectedMessage: message.reflectedMessage,
+        promptContext: message.promptContext,
       };
 
+      const extensionResult = await this.extensionManager.dispatchEvent('onResponseChunk', { chunk: data }, this.project, this);
+      data = extensionResult.chunk;
+
+      const streamed = this.streamedResponseMap.get(message.id) ?? { content: '', reasoning: '' };
+      if (data.chunk) {
+        streamed.content += data.chunk;
+      }
+      if (data.reasoning) {
+        streamed.reasoning += data.reasoning;
+      }
+      if (data.reflectedMessage !== undefined) {
+        streamed.reflectedMessage = data.reflectedMessage;
+      }
+      this.streamedResponseMap.set(message.id, streamed);
+
+      try {
+        this.eventManager.sendResponseChunk(data);
+      } catch (error) {
+        logger.error('Failed to send response chunk', {
+          messageId: message.id,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    };
+
+    if (!message.finished) {
       if (!this.responseChunkMap.has(message.id)) {
         // First chunk: send immediately and create interval
         logger.debug('Sending first chunk', {
@@ -1825,14 +1850,16 @@ export class Task {
         const interval = setInterval(async () => {
           const entry = this.responseChunkMap.get(messageId);
           if (entry && (entry.contentBuffer.length > 0 || entry.reasoningBuffer.length > 0)) {
-            await sendResponseChunk(entry.contentBuffer || undefined, entry.reasoningBuffer || undefined);
+            const contentToSend = entry.contentBuffer || undefined;
+            const reasoningToSend = entry.reasoningBuffer || undefined;
+            entry.contentBuffer = '';
+            entry.reasoningBuffer = '';
+            await sendResponseChunk(contentToSend, reasoningToSend);
             logger.debug('Sending buffered chunk', {
               baseDir: this.project.baseDir,
               taskId: this.taskId,
               messageId,
             });
-            entry.contentBuffer = '';
-            entry.reasoningBuffer = '';
           } else {
             logger.debug('No buffered chunk, stopping interval', {
               baseDir: this.project.baseDir,
@@ -1870,7 +1897,13 @@ export class Task {
       if (entry) {
         clearInterval(entry.interval);
         this.responseChunkMap.delete(message.id);
+        if (entry.contentBuffer.length > 0 || entry.reasoningBuffer.length > 0) {
+          await sendResponseChunk(entry.contentBuffer || undefined, entry.reasoningBuffer || undefined);
+        }
       }
+
+      const streamed = this.streamedResponseMap.get(message.id);
+      this.streamedResponseMap.delete(message.id);
 
       const usageReport = message.usageReport
         ? typeof message.usageReport === 'string'
@@ -1910,7 +1943,13 @@ export class Task {
       const extensionResult = await this.extensionManager.dispatchEvent('onResponseCompleted', { response: data }, this.project, this);
       data = extensionResult.response;
 
-      this.sendResponseCompleted(data);
+      const streamedMatches =
+        !!streamed &&
+        streamed.content === data.content &&
+        streamed.reasoning.trim() === (data.reasoning ?? '').trim() &&
+        streamed.reflectedMessage === data.reflectedMessage;
+
+      this.sendResponseCompleted(data, streamedMatches);
       this.closeCommandOutput();
 
       // Collect the completed response
@@ -1920,27 +1959,35 @@ export class Task {
     }
   }
 
-  sendResponseCompleted(data: ResponseCompletedData) {
-    this.eventManager.sendResponseCompleted(data);
+  sendResponseCompleted(data: ResponseCompletedData, omitStreamedBody = false) {
+    this.eventManager.sendResponseCompleted(data, omitStreamedBody);
   }
 
   public startToolInput(toolCallId: string, serverName: string, toolName: string, promptContext?: PromptContext): void {
+    if (shouldIgnoreToolInput(serverName)) {
+      return;
+    }
+
     this.toolInputChunkMap.set(toolCallId, {
       accumulatedDelta: '',
+      dirty: false,
+      lastSentArgs: {},
+      streamArgs: shouldStreamToolInputArgs(serverName, toolName),
       serverName,
       toolName,
       promptContext,
       interval: null,
     });
-    this.sendToolInputChunk(toolCallId, {}, false);
+    this.sendToolInputChunk(toolCallId, { partialArgs: {} }, false);
   }
 
   public processToolInputDelta(toolCallId: string, delta: string): void {
     const entry = this.toolInputChunkMap.get(toolCallId);
-    if (!entry) {
+    if (!entry || !entry.streamArgs) {
       return;
     }
     entry.accumulatedDelta += delta;
+    entry.dirty = true;
     if (!entry.interval) {
       entry.interval = setInterval(async () => {
         await this.flushToolInput(toolCallId, false);
@@ -1966,22 +2013,50 @@ export class Task {
       return;
     }
 
-    let partialArgs: unknown = undefined;
-    try {
-      const result = await parsePartialJson(entry.accumulatedDelta);
-      if (result.state !== 'failed-parse' && result.state !== 'undefined-input') {
-        partialArgs = result.value;
+    if (!entry.streamArgs) {
+      if (isComplete) {
+        this.sendToolInputChunk(toolCallId, {}, true);
       }
-    } catch {
-      // Graceful fallback — skip this flush
+      return;
     }
 
-    if (partialArgs !== undefined || isComplete) {
-      this.sendToolInputChunk(toolCallId, partialArgs, isComplete);
+    if (!isComplete && !entry.dirty) {
+      return;
+    }
+    entry.dirty = false;
+
+    let parsedArgs: unknown = undefined;
+    if (entry.accumulatedDelta.length > 0) {
+      try {
+        const result = await parsePartialJson(entry.accumulatedDelta);
+        if (result.state !== 'failed-parse' && result.state !== 'undefined-input') {
+          parsedArgs = result.value;
+        }
+      } catch {
+        // Graceful fallback — skip this flush
+      }
+    }
+
+    if (parsedArgs && typeof parsedArgs === 'object' && !Array.isArray(parsedArgs)) {
+      const nextArgs = parsedArgs as Record<string, unknown>;
+      const argsDelta = computeToolInputArgsDelta(entry.lastSentArgs, nextArgs);
+      if (argsDelta) {
+        entry.lastSentArgs = { ...nextArgs };
+        this.sendToolInputChunk(toolCallId, { argsDelta }, isComplete);
+        return;
+      }
+      if (isComplete) {
+        this.sendToolInputChunk(toolCallId, {}, true);
+      }
+      return;
+    }
+
+    if (parsedArgs !== undefined || isComplete) {
+      this.sendToolInputChunk(toolCallId, parsedArgs !== undefined ? { partialArgs: parsedArgs } : {}, isComplete);
     }
   }
 
-  private sendToolInputChunk(toolCallId: string, partialArgs: unknown, isComplete: boolean): void {
+  private sendToolInputChunk(toolCallId: string, payload: { partialArgs?: unknown; argsDelta?: ToolInputArgsDelta }, isComplete: boolean): void {
     const entry = this.toolInputChunkMap.get(toolCallId);
     if (!entry) {
       return;
@@ -1992,7 +2067,8 @@ export class Task {
       toolCallId,
       serverName: entry.serverName,
       toolName: entry.toolName,
-      partialArgs,
+      ...(payload.partialArgs !== undefined ? { partialArgs: payload.partialArgs } : {}),
+      ...(payload.argsDelta !== undefined ? { argsDelta: payload.argsDelta } : {}),
       isComplete,
       promptContext: entry.promptContext,
     };
@@ -3491,6 +3567,18 @@ export class Task {
       promptContext,
       finished,
     });
+    let emittedArgs = args;
+    if (response === undefined) {
+      this.emittedToolStartArgs.set(id, args);
+    } else {
+      if (this.emittedToolStartArgs.has(id)) {
+        if (isEqual(this.emittedToolStartArgs.get(id), args)) {
+          emittedArgs = undefined;
+        }
+        this.emittedToolStartArgs.delete(id);
+      }
+    }
+
     const data: ToolData = {
       type: 'tool',
       baseDir: this.project.baseDir,
@@ -3498,7 +3586,7 @@ export class Task {
       id,
       serverName,
       toolName,
-      args,
+      args: emittedArgs,
       response,
       usageReport,
       promptContext,
@@ -3519,6 +3607,50 @@ export class Task {
       this.updateTotalCosts(usageReport, promptContext);
     }
 
+    this.eventManager.sendTool(data);
+  }
+
+  /**
+   * Records DB usage & updates task costs for a tool call whose result was already
+   * streamed to clients, emitting only a lightweight metadata update (without re-sending
+   * `args` or `response`).
+   */
+  public finalizeToolMessageUsage(
+    id: string,
+    serverName: string,
+    toolName: string,
+    args: unknown,
+    response: string | undefined,
+    usageReport: UsageReportData,
+    promptContext?: PromptContext,
+    saveToDb = true,
+  ) {
+    if (!id) {
+      return;
+    }
+
+    if (response && saveToDb) {
+      this.dataManager.saveMessage(id, 'tool', this.project.baseDir, this.taskId, usageReport.model, usageReport, {
+        toolName,
+        args,
+        response,
+      });
+    }
+
+    this.updateTotalCosts(usageReport, promptContext);
+
+    const data: ToolData = {
+      type: 'tool',
+      baseDir: this.project.baseDir,
+      taskId: this.taskId,
+      id,
+      serverName,
+      toolName,
+      usageReport,
+      promptContext,
+      finished: true,
+      timestamp: Date.now(),
+    };
     this.eventManager.sendTool(data);
   }
 
@@ -4217,9 +4349,6 @@ export class Task {
       taskId: this.taskId,
       words: words?.length,
     });
-    if (words) {
-      this.eventManager.sendUpdateAutocompletion(this.project.baseDir, this.taskId, words);
-    }
 
     const projectFiles = await getAllFiles(this.getTaskDir(), useGit);
     // include context files that are outside of the project so they are offered in autocompletion as well
@@ -4232,8 +4361,11 @@ export class Task {
       });
     const allFiles = [...new Set([...projectFiles, ...outsideContextFiles])];
 
-    if (force || !this.autocompletionAllFiles || !isEqual(this.autocompletionAllFiles, allFiles)) {
+    const allFilesChanged = force || !this.autocompletionAllFiles || !isEqual(this.autocompletionAllFiles, allFiles);
+    if (allFilesChanged) {
       this.eventManager.sendUpdateAutocompletion(this.project.baseDir, this.taskId, words, allFiles);
+    } else if (words) {
+      this.eventManager.sendUpdateAutocompletion(this.project.baseDir, this.taskId, words);
     }
     this.autocompletionAllFiles = allFiles;
   }
@@ -4686,7 +4818,7 @@ ${error.stderr}`,
     await this.aiderManager.start(true);
   }
 
-  public async updateTask(updates: Partial<TaskData>, updateTimestamps = true): Promise<TaskData> {
+  public async updateTask(updates: Partial<TaskData>, updateTimestamps = true, broadcast = true): Promise<TaskData> {
     const previousTaskString = JSON.stringify(this.task);
 
     // Handle worktree configuration changes
@@ -4738,13 +4870,19 @@ ${error.stderr}`,
       this.task.updatedAt = new Date().toISOString();
     }
 
-    return this.saveTask(updates, updateTimestamps && !!this.task.createdAt);
+    return this.saveTask(updates, updateTimestamps && !!this.task.createdAt, broadcast);
   }
 
   private async sendTaskGitStatusUpdated() {
     // These methods are often invoked fire-and-forget (void); never let them produce unhandled rejections
     try {
-      this.eventManager.sendTaskGitStatusUpdated(this.project.baseDir, this.taskId, this.getTaskDir(), await this.getTaskGitStatus());
+      const taskDir = this.getTaskDir();
+      const status = await this.getTaskGitStatus();
+      if (this.lastSentTaskGitStatus && this.lastSentTaskGitStatus.taskDir === taskDir && isEqual(this.lastSentTaskGitStatus.status, status)) {
+        return;
+      }
+      this.lastSentTaskGitStatus = { taskDir, status };
+      this.eventManager.sendTaskGitStatusUpdated(this.project.baseDir, this.taskId, taskDir, status);
     } catch (error) {
       logger.error('Failed to send task git status update:', error);
     }
@@ -4754,6 +4892,10 @@ ${error.stderr}`,
     try {
       const updatedFiles = await this.getUpdatedFiles();
       const taskDir = this.getTaskDir();
+      if (this.lastSentUpdatedFiles && this.lastSentUpdatedFiles.taskDir === taskDir && isEqual(this.lastSentUpdatedFiles.files, updatedFiles)) {
+        return;
+      }
+      this.lastSentUpdatedFiles = { taskDir, files: updatedFiles };
       logger.debug('Sending updated files', {
         baseDir: this.project.baseDir,
         taskId: this.taskId,
