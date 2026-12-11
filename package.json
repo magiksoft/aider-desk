@@ -230,7 +230,7 @@
     "autoprefixer": "10.4.24",
     "concurrently": "10.0.6",
     "dts-bundle-generator": "9.5.1",
-    "electron": "44.9.1",
+    "electron": "45.7.0",
     "electron-builder": "26.15.7",
     "electron-vite": "5.0.0",
     "encoding": "0.1.13",
@@ -270,6 +270,7 @@
     },
     "@tootallnate/once": "^3.0.1",
     "jsondiffpatch": "^0.7.3",
+    "node-abi": "4.43.0",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.5"
     }
@@ -282,5 +283,16 @@
   ],
   "lint-staged": {
     "*.{ts,tsx}": "npm run lint"
+  },
+  "allowScripts": {
+    "@google/genai": true,
+    "@homebridge/node-pty-prebuilt-multiarch": true,
+    "@parcel/watcher": true,
+    "cloudflared": true,
+    "electron-winstaller": true,
+    "esbuild": true,
+    "onnxruntime-node": true,
+    "protobufjs": true,
+    "unrs-resolver": true
   }
 }
