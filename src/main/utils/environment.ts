@@ -69,6 +69,7 @@ const readApiKeyFromConfFile = (filePath: string, envVarName: string): string | 
           MORSE_API_KEY: ['morse'],
           NEURALWATT_API_KEY: ['neuralwatt'],
           LLMAPI_API_KEY: ['llmapi'],
+          ATLARA_API_KEY: ['atlara'],
           ATLASCLOUD_API_KEY: ['atlascloud'],
           OPENLLM_API_KEY: ['openllm'],
         };

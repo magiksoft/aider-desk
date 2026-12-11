@@ -653,6 +653,7 @@
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
+    "atlara": "Atlara",
     "atlascloud": "Atlas Cloud",
     "minimax": "MiniMax",
     "mistral": "Mistral",
@@ -2516,6 +2517,10 @@
     "actionNotAvailableInWorktree": "Diese Aktion ist im Worktree-Modus nicht verfügbar",
     "updateFromRemote": "Von '{{upstream}}' aktualisieren",
     "branchUpdated": "Zweig '{{branch}}' vom Remote aktualisiert"
+  },
+  "atlara": {
+    "getApiKeyLink": "Atlara API-Schlüssel erhalten",
+    "apiKey": "API-Schlüssel"
   },
   "atlasCloud": {
     "getApiKeyLink": "Atlas Cloud API-Schlüssel erhalten",

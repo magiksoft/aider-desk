@@ -23,6 +23,7 @@ import { resolveStreamingConfig } from '@common/streaming';
 
 import { anthropicProviderStrategy } from './providers/anthropic';
 import { anthropicCompatibleProviderStrategy } from './providers/anthropic-compatible';
+import { atlaraProviderStrategy } from './providers/atlara';
 import { atlasCloudProviderStrategy } from './providers/atlascloud';
 import { azureProviderStrategy } from './providers/azure';
 import { bedrockProviderStrategy } from './providers/bedrock';
@@ -112,6 +113,7 @@ export class ModelManager {
   private providerRegistry: LlmProviderRegistry = {
     anthropic: anthropicProviderStrategy,
     'anthropic-compatible': anthropicCompatibleProviderStrategy,
+    atlara: atlaraProviderStrategy,
     atlascloud: atlasCloudProviderStrategy,
     azure: azureProviderStrategy,
     bedrock: bedrockProviderStrategy,

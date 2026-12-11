@@ -597,6 +597,10 @@
     "getApiKeyLink": "Obtener clave de LLM API",
     "apiKey": "Clave de API"
   },
+  "atlara": {
+    "getApiKeyLink": "Obtener clave de API de Atlara",
+    "apiKey": "Clave de API"
+  },
   "atlasCloud": {
     "getApiKeyLink": "Obtener clave de API de Atlas Cloud",
     "apiKey": "Clave de API"
@@ -657,6 +661,7 @@
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
+    "atlara": "Atlara",
     "atlascloud": "Atlas Cloud",
     "minimax": "MiniMax",
     "mistral": "Mistral",

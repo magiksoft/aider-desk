@@ -42,6 +42,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Alibaba Plan](#alibaba-plan)
 - [Anthropic](#anthropic)
 - [Anthropic Compatible](#anthropic-compatible)
+- [Atlara](#atlara)
 - [Atlas Cloud](#atlas-cloud)
 - [Auggie (Extension)](#auggie)
 - [Azure](#azure)
@@ -137,6 +138,31 @@ Use any Anthropic-compatible API endpoint (e.g., third-party proxies, self-hoste
 
 - **Model Discovery**: Models are auto-discovered from the `/v1/models` endpoint
 - **Aider Prefix**: Uses `anthropic/` prefix for Aider mode
+
+---
+
+## Atlara
+
+[Atlara](https://atlara.ai/) is a local-first, OpenAI-compatible AI API. The Atlara desktop app runs open models on your own computer, and the same API at `https://api.atlara.ai/v1` serves them in the cloud when you need more.
+
+### Configuration Parameters
+
+- **API Key**: Your Atlara API key
+  - Environment variable: `ATLARA_API_KEY`
+  - Get your API key from [cloud.atlara.ai](https://cloud.atlara.ai/)
+- **Models**: Discovered automatically from the `/v1/models` endpoint after the key is provided
+
+### Setup
+
+1. Create an API key at [cloud.atlara.ai](https://cloud.atlara.ai/)
+2. Open the **Model Library**, add an **Atlara** profile, and paste your API key
+3. Or set the `ATLARA_API_KEY` environment variable (a profile is then added automatically)
+4. Select a model from the discovered list, for example `DeepSeek-V4.1-Flash`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with `OPENAI_API_KEY` and `OPENAI_API_BASE` set automatically
+- **Model IDs** are case-sensitive (for example `DeepSeek-V4.1-Flash`, `GLM-5.3`)
 
 ---
 
@@ -941,6 +967,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Alibaba Plan | `openai/` |
 | Anthropic | `anthropic/` |
 | Anthropic Compatible | `anthropic/` |
+| Atlara | `openai/` |
 | Atlas Cloud | `openai/` |
 | Auggie (Extension) | `auggie/` |
 | OpenAI | `openai/` |

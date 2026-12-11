@@ -601,6 +601,10 @@
     "getApiKeyLink": "LLM API 키 받기",
     "apiKey": "API 키"
   },
+  "atlara": {
+    "getApiKeyLink": "Atlara API 키 받기",
+    "apiKey": "API 키"
+  },
   "atlasCloud": {
     "getApiKeyLink": "Atlas Cloud API 키 받기",
     "apiKey": "API 키"
@@ -661,6 +665,7 @@
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
+    "atlara": "Atlara",
     "atlascloud": "Atlas Cloud",
     "minimax": "MiniMax",
     "mistral": "Mistral",

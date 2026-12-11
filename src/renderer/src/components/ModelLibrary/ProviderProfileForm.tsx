@@ -12,6 +12,7 @@ import { DisableToolCallStreaming } from './DisableToolCallStreaming';
 import {
   AnthropicParameters,
   AnthropicCompatibleParameters,
+  AtlaraParameters,
   AtlasCloudParameters,
   AzureParameters,
   BedrockParameters,
@@ -55,6 +56,7 @@ type ProviderParametersProps<T extends LlmProvider> = {
 const PROVIDER_PARAMETERS_MAP: Record<LlmProviderName, ComponentType<ProviderParametersProps>> = {
   anthropic: AnthropicParameters,
   'anthropic-compatible': AnthropicCompatibleParameters,
+  atlara: AtlaraParameters,
   atlascloud: AtlasCloudParameters,
   azure: AzureParameters,
   bedrock: BedrockParameters,

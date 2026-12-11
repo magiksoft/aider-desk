@@ -548,6 +548,10 @@
     "getApiKeyLink": "获取 LLM API 密钥",
     "apiKey": "API 密钥"
   },
+  "atlara": {
+    "getApiKeyLink": "获取 Atlara API 密钥",
+    "apiKey": "API 密钥"
+  },
   "atlasCloud": {
     "getApiKeyLink": "获取 Atlas Cloud API 密钥",
     "apiKey": "API 密钥"
@@ -661,6 +665,7 @@
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
+    "atlara": "Atlara",
     "atlascloud": "Atlas Cloud",
     "minimax": "Minimax",
     "mistral": "Mistral",

@@ -653,6 +653,7 @@
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
     "llmapi": "API LLM",
+    "atlara": "Atlara",
     "atlascloud": "Atlas Cloud",
     "minimax": "MiniMax",
     "mistral": "Mistral",
@@ -2539,6 +2540,10 @@
       "noOutput": "Non è stato conservato nessun altro risultato."
     },
     "missingProfile": "Impossibile ripristinare il compito: il profilo dell'agente non è disponibile."
+  },
+  "atlara": {
+    "getApiKeyLink": "Ottieni chiave API Atlara",
+    "apiKey": "Chiave API"
   },
   "atlasCloud": {
     "getApiKeyLink": "Ottieni chiave API Atlas Cloud",
