@@ -42,6 +42,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Alibaba Plan](#alibaba-plan)
 - [Anthropic](#anthropic)
 - [Anthropic Compatible](#anthropic-compatible)
+- [Atlas Cloud](#atlas-cloud)
 - [Auggie (Extension)](#auggie)
 - [Azure](#azure)
 - [Bedrock](#bedrock)
@@ -136,6 +137,30 @@ Use any Anthropic-compatible API endpoint (e.g., third-party proxies, self-hoste
 
 - **Model Discovery**: Models are auto-discovered from the `/v1/models` endpoint
 - **Aider Prefix**: Uses `anthropic/` prefix for Aider mode
+
+---
+
+## Atlas Cloud
+
+[Atlas Cloud](https://www.atlascloud.ai/) provides access to open-weight and proprietary models (for example DeepSeek, Qwen, Kimi and GLM) through an OpenAI-compatible API at `https://api.atlascloud.ai/v1`.
+
+### Configuration Parameters
+
+- **API Key**: Your Atlas Cloud API key
+  - Environment variable: `ATLASCLOUD_API_KEY`
+  - Get your API key from the [Atlas Cloud console](https://www.atlascloud.ai/)
+- **Models**: Discovered automatically from the `/v1/models` endpoint after the key is provided
+
+### Setup
+
+1. Create an API key in the [Atlas Cloud console](https://www.atlascloud.ai/)
+2. Open the **Model Library**, add an **Atlas Cloud** profile, and paste your API key
+3. Or set the `ATLASCLOUD_API_KEY` environment variable (a profile is then added automatically)
+4. Select a model from the discovered list, for example `deepseek-ai/deepseek-v4-flash`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with `OPENAI_API_KEY` and `OPENAI_API_BASE` set automatically
 
 ---
 
@@ -916,6 +941,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Alibaba Plan | `openai/` |
 | Anthropic | `anthropic/` |
 | Anthropic Compatible | `anthropic/` |
+| Atlas Cloud | `openai/` |
 | Auggie (Extension) | `auggie/` |
 | OpenAI | `openai/` |
 | Azure | `azure/` |
