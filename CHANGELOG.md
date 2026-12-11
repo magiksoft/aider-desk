@@ -3,6 +3,7 @@
 ## [UNRELEASED]
 
 - fixed AI_MissingToolResultsError after smart compaction by placing the compacted-edits note after the assistant step's tool results so non-edit tool calls stay adjacent to their results
+- fixed git branch info being lost after a task was auto-unloaded by keeping git state tied to the component lifecycle and skipping tasks from other open projects during inactivity unload
 
 ## [0.95.0]
 

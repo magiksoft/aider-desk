@@ -18,7 +18,6 @@ import {
 } from '@/stores/projectStore';
 import { unloadTasks } from '@/stores/taskStore';
 import { releaseTaskFiles, useTaskAllFiles } from '@/stores/taskFilesStore';
-import { releaseTaskGitState } from '@/stores/gitStateStore';
 import { getTaskDir, getSortedVisibleTasks } from '@/utils/task-utils';
 import { cleanupProjectCache, cleanupTaskCache } from '@/stores/extensionUIStore';
 import { cleanupProcessingResponseMessage } from '@/hooks/useTaskResponseHandlers';
@@ -110,7 +109,6 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     (taskId: string) => {
       unloadTasks([taskId]);
       releaseTaskFiles(taskId);
-      releaseTaskGitState(taskId);
       cleanupProcessingResponseMessage(taskId);
       cleanupTaskCache(projectDir, taskId);
     },
@@ -273,7 +271,6 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
         ?.find((t) => t.id === taskData.id);
       if (existingTask && getTaskDir(existingTask) !== getTaskDir(taskData)) {
         releaseTaskFiles(taskData.id);
-        releaseTaskGitState(taskData.id);
       }
       addProjectTask(projectDir, taskData);
       if ((!existingTask || existingTask.archived) && !taskData.archived) {
@@ -304,7 +301,6 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     const handleTaskDeleted = (taskData: TaskData) => {
       removeProjectTask(projectDir, taskData.id);
       releaseTaskFiles(taskData.id);
-      releaseTaskGitState(taskData.id);
       setMountedTaskIds((current) => (current.includes(taskData.id) ? current.filter((id) => id !== taskData.id) : current));
     };
 
@@ -382,7 +378,6 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       clearProjectTasks(projectDir);
       unloadTasks(taskIds);
       taskIds.forEach(releaseTaskFiles);
-      taskIds.forEach(releaseTaskGitState);
       taskIds.forEach(cleanupProcessingResponseMessage);
       cleanupProjectCache(projectDir);
     };
