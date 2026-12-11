@@ -90,9 +90,14 @@ describe('remote task completion: loading cleanup', () => {
     await waitFor(() => expect(messages().some((message) => message.type === 'loading')).toBe(true));
   };
 
-  it('clears Thinking when opening a previously unopened completed task', async () => {
+  it('does not buffer events for a previously unopened task and shows no Thinking after opening', async () => {
     const client = mountClient(null);
-    await sendFinalAgentStep();
+    act(() => {
+      responseListener?.(response);
+      logListener?.({ baseDir, taskId, level: 'loading', timestamp: 2 });
+    });
+    // events for a task that was never opened are dropped instead of buffered
+    expect(messages()).toEqual([]);
 
     const completedTask = { ...task, state: DefaultTaskState.ReadyForReview };
     client.rerender(
@@ -113,7 +118,7 @@ describe('remote task completion: loading cleanup', () => {
     });
 
     expect(useTaskStore.getState().taskStateMap.get(taskId)?.loaded).toBe(true);
-    expect(messages().find((message) => message.id === response.messageId)).toMatchObject({ finished: true });
+    await waitFor(() => expect(messages().find((message) => message.id === response.messageId)).toMatchObject({ finished: true }));
     await waitFor(() => expect(messages().some((message) => message.type === 'loading')).toBe(false));
   });
 
@@ -133,6 +138,7 @@ describe('remote task completion: loading cleanup', () => {
   });
 
   it('clears pending loading messages even when completion arrives before the animation frame', async () => {
+    updateTaskState(taskId, { loaded: true });
     const client = mountClient(null);
 
     act(() => {
