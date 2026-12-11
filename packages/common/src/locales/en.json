@@ -521,7 +521,8 @@
   },
   "morse": {
     "getApiKeyLink": "Get Morse API key",
-    "apiKey": "API Key"
+    "apiKey": "API Key",
+    "affiliateDisclosure": "Using the link above to get the API key is a referral link — AiderDesk earns a commission on sign-ups at no extra cost to you."
   },
   "kimiPlan": {
     "getApiKeyLink": "Get Kimi Coding Plan API Key",

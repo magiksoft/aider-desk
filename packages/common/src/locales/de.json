@@ -521,7 +521,8 @@
   },
   "morse": {
     "getApiKeyLink": "Morse-API-Schlüssel abrufen",
-    "apiKey": "API-Schlüssel"
+    "apiKey": "API-Schlüssel",
+    "affiliateDisclosure": "Der obige Link zum Abrufen des API-Schlüssels ist ein Empfehlungslink – AiderDesk erhält eine Provision bei Anmeldungen, ohne Mehrkosten für Sie."
   },
   "kimiPlan": {
     "getApiKeyLink": "Kimi Coding Plan API-Schlüssel abrufen",

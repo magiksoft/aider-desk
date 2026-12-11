@@ -525,7 +525,8 @@
   },
   "morse": {
     "getApiKeyLink": "Получить API-ключ Morse",
-    "apiKey": "API-ключ"
+    "apiKey": "API-ключ",
+    "affiliateDisclosure": "Использование ссылки выше для получения API-ключа — это реферальная ссылка: AiderDesk получает комиссию за регистрации без дополнительных затрат для вас."
   },
   "kimiPlan": {
     "getApiKeyLink": "Получить API-ключ Kimi Coding Plan",

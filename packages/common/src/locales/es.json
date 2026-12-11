@@ -521,7 +521,8 @@
   },
   "morse": {
     "getApiKeyLink": "Obtener clave de API de Morse",
-    "apiKey": "Clave de API"
+    "apiKey": "Clave de API",
+    "affiliateDisclosure": "Usar el enlace de arriba para obtener la clave de API es un enlace de referencia: AiderDesk gana una comisión por los registros sin costo adicional para ti."
   },
   "kimiPlan": {
     "getApiKeyLink": "Obtener clave de API de Kimi Coding Plan",

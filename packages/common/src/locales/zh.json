@@ -579,7 +579,8 @@
   },
   "morse": {
     "getApiKeyLink": "获取 Morse API 密钥",
-    "apiKey": "API 密钥"
+    "apiKey": "API 密钥",
+    "affiliateDisclosure": "使用上方链接获取 API 密钥即为推荐链接 — AiderDesk 会从注册中获得佣金，且不会给您带来额外费用。"
   },
   "kimiPlan": {
     "getApiKeyLink": "获取 Kimi Coding Plan API 密钥",

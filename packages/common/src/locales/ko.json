@@ -525,7 +525,8 @@
   },
   "morse": {
     "getApiKeyLink": "Morse API 키 받기",
-    "apiKey": "API 키"
+    "apiKey": "API 키",
+    "affiliateDisclosure": "위 링크를 사용하여 API 키를 받는 것은 추천 링크입니다. AiderDesk는 가입 시 추가 비용 없이 커미션을 받습니다."
   },
   "kimiPlan": {
     "getApiKeyLink": "Kimi Coding Plan API 키 받기",
