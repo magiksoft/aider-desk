@@ -3,7 +3,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import axios from 'axios';
-import { z } from 'zod/v3';
+import { z } from 'zod';
 
 const projectDir = process.argv[2] || '.';
 
