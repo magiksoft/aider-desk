@@ -32,6 +32,9 @@ import {
   OpenDialogResult,
   OS,
   ProjectData,
+  ProjectTabGroup,
+  ProjectTabGroupAction,
+  ProjectTabLayout,
   ProjectCheckResult,
   ProjectSettings,
   ProjectStartedData,
@@ -525,6 +528,12 @@ export class BrowserApi implements ApplicationAPI {
   }
   getOpenProjects(): Promise<ProjectData[]> {
     return this.get('/projects');
+  }
+  getProjectTabGroups(): Promise<ProjectTabGroup[]> {
+    return this.get('/project/tab-groups');
+  }
+  updateProjectTabGroups(action: ProjectTabGroupAction): Promise<ProjectTabLayout> {
+    return this.post('/project/tab-groups', action);
   }
   checkProject(baseDir: string): Promise<ProjectCheckResult> {
     return this.post('/project/check', { projectDir: baseDir });

@@ -2186,7 +2186,19 @@
   },
   "projectTabs": {
     "confirmCloseTitle": "Chiudi progetto",
-    "confirmCloseMessage": "Sei sicuro di voler chiudere \"{{project}}\"?"
+    "confirmCloseMessage": "Sei sicuro di voler chiudere \"{{project}}\"?",
+    "groups": {
+      "create": "Nuovo gruppo di schede",
+      "edit": "Modifica gruppo di schede",
+      "moveTo": "Sposta nel gruppo: {{name}}",
+      "remove": "Rimuovi dal gruppo",
+      "ungroup": "Separa le schede",
+      "collapse": "Comprimi il gruppo {{name}}",
+      "expand": "Espandi il gruppo {{name}}",
+      "name": "Nome del gruppo",
+      "color": "Colore del gruppo",
+      "updateFailed": "Impossibile aggiornare i gruppi di schede."
+    }
   },
   "contextMenu": {
     "copy": "Copia",

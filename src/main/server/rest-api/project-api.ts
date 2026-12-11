@@ -1,6 +1,15 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { AutonomyMode, CreateTaskParams, Mode, ProjectSettingsSchema, TaskDataSchema, ModeDefinition, QueuedPromptData } from '@common/types';
+import {
+  AutonomyMode,
+  CreateTaskParams,
+  Mode,
+  ProjectSettingsSchema,
+  TaskDataSchema,
+  ModeDefinition,
+  QueuedPromptData,
+  ProjectTabGroupActionSchema,
+} from '@common/types';
 
 import { BaseApi } from './base-api';
 import { TaskOperationSchema, TaskOperations } from './task-operations';
@@ -1708,6 +1717,23 @@ export class ProjectApi extends BaseApi {
         const { projectDir, taskId, newBranchName } = parsed;
         await this.eventsHandler.renameGitBranch(projectDir, taskId, newBranchName);
         res.status(200).json({ message: 'Branch renamed' });
+      }),
+    );
+
+    router.get(
+      '/project/tab-groups',
+      this.handleRequest(async (_req, res) => {
+        res.json(this.eventsHandler.getProjectTabGroups());
+      }),
+    );
+
+    router.post(
+      '/project/tab-groups',
+      this.handleRequest(async (req, res) => {
+        const action = this.validateRequest(ProjectTabGroupActionSchema, req.body, res);
+        if (action) {
+          res.json(this.eventsHandler.updateProjectTabGroups(action));
+        }
       }),
     );
 

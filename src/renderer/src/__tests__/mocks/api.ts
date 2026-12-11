@@ -88,6 +88,8 @@ export const createMockApi = (overrides: Partial<ApplicationAPI> = {}): MockedOb
 
     // Open projects operations
     getOpenProjects: vi.fn((): Promise<ProjectData[]> => Promise.resolve([])),
+    getProjectTabGroups: vi.fn(() => Promise.resolve([])),
+    updateProjectTabGroups: vi.fn(() => Promise.resolve({ groups: [], projects: [] })),
     checkProject: vi.fn(() => Promise.resolve({ agents: [], mcpServers: [], extensions: [] })),
     trackOnboarding: vi.fn(async () => {}),
     addOpenProject: vi.fn((): Promise<ProjectData[]> => Promise.resolve([])),

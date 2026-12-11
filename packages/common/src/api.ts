@@ -37,6 +37,9 @@ import {
   OpenDialogResult,
   OS,
   ProjectData,
+  ProjectTabGroup,
+  ProjectTabGroupAction,
+  ProjectTabLayout,
   ProjectCheckResult,
   ProjectSettings,
   ProjectStartedData,
@@ -134,6 +137,8 @@ export interface ApplicationAPI {
   isGetPathForFileSupported: () => boolean;
   getPathForFile: (file: File) => string;
   getOpenProjects: () => Promise<ProjectData[]>;
+  getProjectTabGroups: () => Promise<ProjectTabGroup[]>;
+  updateProjectTabGroups: (action: ProjectTabGroupAction) => Promise<ProjectTabLayout>;
   checkProject: (baseDir: string) => Promise<ProjectCheckResult>;
   addOpenProject: (baseDir: string) => Promise<ProjectData[]>;
   setActiveProject: (baseDir: string) => Promise<ProjectData[]>;

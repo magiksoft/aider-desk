@@ -1,4 +1,4 @@
-import { ProjectData } from '@common/types';
+import { ProjectData, ProjectTabGroup, ProjectTabGroupAction } from '@common/types';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, Suspense, lazy, startTransition, useCallback, useEffect, useOptimistic, useRef, useState, useTransition } from 'react';
 import { MdBarChart, MdSettings, MdUpload } from 'react-icons/md';
@@ -23,7 +23,7 @@ import { ExtensionComponentWrapper } from '@/components/extensions/ExtensionComp
 import { FloatingExtensionPanels } from '@/components/extensions/FloatingExtensionPanels';
 import { HtmlInfoDialog } from '@/components/common/HtmlInfoDialog';
 import { ProjectSettingsProvider } from '@/contexts/ProjectSettingsContext';
-import { showInfoNotification } from '@/utils/notifications';
+import { showErrorNotification, showInfoNotification } from '@/utils/notifications';
 import { useApi } from '@/contexts/ApiContext';
 import { URL_PARAMS, encodeBaseDir, decodeBaseDir, ROUTES } from '@/utils/routes';
 import { useBooleanState } from '@/hooks/useBooleanState';
@@ -47,6 +47,7 @@ export const Home = () => {
   const clearItems = useCommandPaletteStore((state) => state.clearItems);
   const [searchParams, setSearchParams] = useSearchParams();
   const [openProjects, setOpenProjects] = useState<ProjectData[]>([]);
+  const [projectTabGroups, setProjectTabGroups] = useState<ProjectTabGroup[]>([]);
   const [optimisticOpenProjects, setOptimisticOpenProjects] = useOptimistic(openProjects);
   const [previousProjectBaseDir, setPreviousProjectBaseDir] = useState<string | null>(null);
   const [isOpenProjectDialogVisible, setIsOpenProjectDialogVisible] = useState(false);
@@ -83,6 +84,18 @@ export const Home = () => {
     [api, setOptimisticOpenProjects],
   );
 
+  const handleUpdateProjectTabGroups = async (action: ProjectTabGroupAction) => {
+    try {
+      const layout = await api.updateProjectTabGroups(action);
+      setProjectTabGroups(layout.groups);
+      setOpenProjects(layout.projects);
+      return true;
+    } catch {
+      showErrorNotification(t('projectTabs.groups.updateFailed'));
+      return false;
+    }
+  };
+
   const isAiderDeskUpdateAvailable = versions?.aiderDeskAvailableVersion && versions.aiderDeskAvailableVersion !== versions.aiderDeskCurrentVersion;
   const isAiderUpdateAvailable = versions?.aiderAvailableVersion && versions.aiderAvailableVersion !== versions.aiderCurrentVersion;
   const isUpdateAvailable = isAiderDeskUpdateAvailable || isAiderUpdateAvailable;
@@ -99,8 +112,16 @@ export const Home = () => {
   useEffect(() => {
     const loadProjects = async () => {
       try {
-        const openProjects = await api.getOpenProjects();
-        setOpenProjects(openProjects);
+        const [projects, groups] = await Promise.all([
+          api.getOpenProjects(),
+          api.getProjectTabGroups().catch((error: unknown) => {
+            // eslint-disable-next-line no-console
+            console.error('Error loading project tab groups:', error);
+            return [];
+          }),
+        ]);
+        setOpenProjects(projects);
+        setProjectTabGroups(groups);
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error loading projects:', error);
@@ -173,6 +194,11 @@ export const Home = () => {
           setOptimisticOpenProjects(remaining);
           const updatedProjects = await api.removeOpenProject(projectBaseDir);
           setOpenProjects(updatedProjects);
+          setProjectTabGroups((groups) =>
+            groups
+              .map((group) => ({ ...group, projectDirs: group.projectDirs.filter((dir) => !compareBaseDirs(dir, projectBaseDir, os ?? undefined)) }))
+              .filter((group) => group.projectDirs.length > 0),
+          );
         };
 
         return closeProject().finally(() => {
@@ -571,6 +597,8 @@ export const Home = () => {
             onCloseAllProjects={handleCloseAllProjects}
             onCloseOtherProjects={handleCloseOtherProjects}
             onReorderProjects={handleReorderProjects}
+            groups={projectTabGroups}
+            onUpdateGroups={handleUpdateProjectTabGroups}
           />
           <div className="flex items-center flex-shrink-0">
             <ExtensionComponentWrapper placement="header-right" projectDir={activeProject ?? undefined} />

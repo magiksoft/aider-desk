@@ -2190,7 +2190,19 @@
   },
   "projectTabs": {
     "confirmCloseTitle": "关闭项目",
-    "confirmCloseMessage": "确定要关闭“{{project}}”吗？"
+    "confirmCloseMessage": "确定要关闭“{{project}}”吗？",
+    "groups": {
+      "create": "新建标签页分组",
+      "edit": "编辑标签页分组",
+      "moveTo": "移至分组：{{name}}",
+      "remove": "从分组中移除",
+      "ungroup": "取消标签页分组",
+      "collapse": "折叠分组「{{name}}」",
+      "expand": "展开分组「{{name}}」",
+      "name": "分组名称",
+      "color": "分组颜色",
+      "updateFailed": "无法更新标签页分组。"
+    }
   },
   "contextMenu": {
     "copy": "复制",

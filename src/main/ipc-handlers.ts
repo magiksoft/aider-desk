@@ -118,6 +118,9 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     return eventsHandler.getOpenProjects();
   });
 
+  ipcMain.handle('get-project-tab-groups', () => eventsHandler.getProjectTabGroups());
+  ipcMain.handle('update-project-tab-groups', (_, action: unknown) => eventsHandler.updateProjectTabGroups(action));
+
   ipcMain.handle('check-project', async (_, baseDir: string) => {
     return eventsHandler.checkProject(baseDir);
   });

@@ -8,6 +8,7 @@
 - extended the MCP server (0.3.0) with multi-project support, task delegation (create task with prompt, agent profile, model and background execution), task search, get task message, delete/interrupt/answer tools and agent profile listing
 - extended the CLI with task management commands (aiderdesk tasks list/get/search/delete, interrupt, answer, context add/drop/list), run --project-dir and run --background options, and agent-friendly help with examples
 - updated Electron to 45.7.0
+- added persistent, collapsible project tab groups with custom colors
 
 ## [0.95.0]
 

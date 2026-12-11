@@ -485,6 +485,49 @@ export interface ProjectData {
   settings: ProjectSettings;
 }
 
+export const DEFAULT_PROJECT_TAB_GROUP_COLOR = '#3b82f6';
+
+export const ProjectTabGroupColorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+export interface ProjectTabGroup {
+  id: string;
+  name: string;
+  color: string;
+  collapsed: boolean;
+  projectDirs: string[];
+}
+
+export enum ProjectTabGroupActionType {
+  Create = 'create',
+  Edit = 'edit',
+  Move = 'move',
+  SetCollapsed = 'setCollapsed',
+  Ungroup = 'ungroup',
+}
+
+const ProjectTabGroupDetailsSchema = z.object({
+  name: z.string().trim().min(1).max(64),
+  color: ProjectTabGroupColorSchema,
+});
+
+const ProjectTabGroupIdSchema = z.string().min(1);
+const ProjectTabGroupProjectDirSchema = z.string().min(1);
+
+export const ProjectTabGroupActionSchema = z.discriminatedUnion('type', [
+  ProjectTabGroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Create), projectDir: ProjectTabGroupProjectDirSchema }),
+  ProjectTabGroupDetailsSchema.extend({ type: z.literal(ProjectTabGroupActionType.Edit), groupId: ProjectTabGroupIdSchema }),
+  z.object({ type: z.literal(ProjectTabGroupActionType.Move), projectDir: ProjectTabGroupProjectDirSchema, groupId: ProjectTabGroupIdSchema.nullable() }),
+  z.object({ type: z.literal(ProjectTabGroupActionType.SetCollapsed), groupId: ProjectTabGroupIdSchema, collapsed: z.boolean() }),
+  z.object({ type: z.literal(ProjectTabGroupActionType.Ungroup), groupId: ProjectTabGroupIdSchema }),
+]);
+
+export type ProjectTabGroupAction = z.infer<typeof ProjectTabGroupActionSchema>;
+
+export interface ProjectTabLayout {
+  groups: ProjectTabGroup[];
+  projects: ProjectData[];
+}
+
 export interface ReadonlyProjectData {
   active: boolean;
   baseDir: string;

@@ -2190,7 +2190,19 @@
   },
   "projectTabs": {
     "confirmCloseTitle": "Close Project",
-    "confirmCloseMessage": "Are you sure you want to close \"{{project}}\"?"
+    "confirmCloseMessage": "Are you sure you want to close \"{{project}}\"?",
+    "groups": {
+      "create": "New tab group",
+      "edit": "Edit tab group",
+      "moveTo": "Move to group: {{name}}",
+      "remove": "Remove from group",
+      "ungroup": "Ungroup tabs",
+      "collapse": "Collapse group {{name}}",
+      "expand": "Expand group {{name}}",
+      "name": "Group name",
+      "color": "Group color",
+      "updateFailed": "Could not update tab groups."
+    }
   },
   "contextMenu": {
     "copy": "Copy",

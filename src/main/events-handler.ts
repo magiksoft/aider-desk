@@ -26,6 +26,9 @@ import {
   OpenDialogResult,
   OS,
   ProjectData,
+  ProjectTabGroup,
+  ProjectTabGroupActionSchema,
+  ProjectTabLayout,
   ProjectSettings,
   ProviderModelsData,
   ProviderProfile,
@@ -207,6 +210,14 @@ export class EventsHandler {
 
   getOpenProjects(): ProjectData[] {
     return this.store.getOpenProjects();
+  }
+
+  getProjectTabGroups(): ProjectTabGroup[] {
+    return this.store.getProjectTabGroups();
+  }
+
+  updateProjectTabGroups(action: unknown): ProjectTabLayout {
+    return this.store.updateProjectTabGroups(ProjectTabGroupActionSchema.parse(action));
   }
 
   checkProject = checkProject;

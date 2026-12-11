@@ -2186,7 +2186,19 @@
   },
   "projectTabs": {
     "confirmCloseTitle": "Projekt schließen",
-    "confirmCloseMessage": "Möchten Sie \"{{project}}\" wirklich schließen?"
+    "confirmCloseMessage": "Möchten Sie \"{{project}}\" wirklich schließen?",
+    "groups": {
+      "create": "Neue Tab-Gruppe",
+      "edit": "Tab-Gruppe bearbeiten",
+      "moveTo": "In Gruppe verschieben: {{name}}",
+      "remove": "Aus Gruppe entfernen",
+      "ungroup": "Tab-Gruppierung aufheben",
+      "collapse": "Gruppe {{name}} einklappen",
+      "expand": "Gruppe {{name}} ausklappen",
+      "name": "Gruppenname",
+      "color": "Gruppenfarbe",
+      "updateFailed": "Tab-Gruppen konnten nicht aktualisiert werden."
+    }
   },
   "contextMenu": {
     "copy": "Kopieren",
