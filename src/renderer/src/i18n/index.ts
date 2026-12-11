@@ -9,6 +9,7 @@ import ru from '@common/locales/ru.json';
 import ko from '@common/locales/ko.json';
 import it from '@common/locales/it.json';
 import es from '@common/locales/es.json';
+import ar from '@common/locales/ar.json';
 
 export const SUPPORTED_LANGUAGES = {
   en: {
@@ -39,6 +40,10 @@ export const SUPPORTED_LANGUAGES = {
     label: 'Español',
     countryCode: 'ES',
   },
+  ar: {
+    label: 'العربية',
+    countryCode: 'EG',
+  },
 };
 
 // eslint-disable-next-line import/no-named-as-default-member
@@ -54,6 +59,7 @@ void i18n
       ko: { translation: ko },
       it: { translation: it },
       es: { translation: es },
+      ar: { translation: ar },
     },
     fallbackLng: 'en',
     interpolation: {
