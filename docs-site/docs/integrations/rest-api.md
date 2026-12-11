@@ -452,13 +452,17 @@ Creates a new task within a project. The new task inherits model, mode, and othe
     "parentId": null,
     "name": "Implement login feature"
   }
-  ```
   | Field | Type | Required | Description |
   |-------|------|----------|-------------|
   | `projectDir` | string | Yes | Absolute path to the project directory |
   | `parentId` | string \| null | No | Parent task ID for creating subtasks |
   | `name` | string | No | Display name for the task |
   | `activate` | boolean | No | Whether to activate the task after creation |
+  | `agentProfileId` | string | No | Agent profile ID to execute the task with |
+  | `model` | string | No | Model ID in `provider/model` format to use for the task |
+  | `autonomyMode` | string | No | `manual`, `guided`, or `autonomous` |
+  | `workingMode` | string | No | `local` or `worktree` |
+  | `mode` | string | No | Task mode (e.g. `agent`, `code`) |
 - **Response**: `200 OK` (returns `TaskData` object)
   ```json
   {
@@ -537,6 +541,32 @@ Loads a task's runtime state including messages, context files, and queued promp
 - **Response**: `200 OK` (returns `TaskStateData` with `messages`, `files`, `workingMode`, etc.)
 
 The returned object contains the conversation state but **not** the full `worktree` metadata. Use `GET /api/project/git/status` (or its legacy alias `GET /api/project/worktree/status`) or `POST /api/project/tasks` (update) to get worktree details.
+
+#### Search Task Context
+Performs a semantic search within a task's conversation history. Useful for finding relevant prior work before deciding whether to reuse or reference a task.
+
+- **Endpoint**: `POST /api/project/tasks/search`
+- **Request Body**:
+  ```json
+  {
+    "projectDir": "/path/to/project",
+    "taskId": "a1b2c3d4",
+    "query": "refactor +utils",
+    "maxTokens": 10000
+  }
+  ```
+  | Field | Type | Required | Description |
+  |-------|------|----------|-------------|
+  | `projectDir` | string | Yes | Absolute path to the project directory |
+  | `taskId` | string | Yes | Task ID whose context should be searched |
+  | `query` | string | Yes | Search query (supports `+` for important terms) |
+  | `maxTokens` | number | No | Maximum number of tokens to return (default: 10000) |
+- **Response**: `200 OK`
+  ```json
+  {
+    "results": "search result text"
+  }
+  ```
 
 ### Settings Management
 

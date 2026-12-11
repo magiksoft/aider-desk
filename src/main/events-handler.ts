@@ -44,7 +44,7 @@ import {
   ChangeRequestItem,
   SwitchToWorktreeOptions,
 } from '@common/types';
-import { compareBaseDirs, normalizeBaseDir } from '@common/utils';
+import { compareBaseDirs, fileExists, normalizeBaseDir } from '@common/utils';
 import { mergeTaskStateDefinitions } from '@common/task-states';
 // @ts-expect-error istextorbinary is not typed properly
 import { isBinary } from 'istextorbinary';
@@ -79,8 +79,9 @@ import {
   scrapeWeb,
   openUrl,
 } from '@/utils';
+import { search } from '@/utils/probe';
 import { expandTilde } from '@/agent/utils';
-import { AIDER_DESK_TMP_DIR, LOGS_DIR } from '@/constants';
+import { AIDER_DESK_TASKS_DIR, AIDER_DESK_TMP_DIR, LOGS_DIR } from '@/constants';
 import { EventManager } from '@/events';
 import { getInputPromptBroker } from '@/extensions/input-prompt-broker';
 import { isElectron } from '@/app';
@@ -1038,6 +1039,20 @@ export class EventsHandler {
 
   async reloadTasks(baseDir: string, includeArchived = true): Promise<TaskData[]> {
     return this.projectManager.getProject(baseDir).reloadTasks(includeArchived);
+  }
+
+  async searchTaskContext(baseDir: string, taskId: string, query: string, maxTokens = 10000): Promise<string | unknown> {
+    const task = this.projectManager.getProject(baseDir).getTask(taskId);
+    if (!task) {
+      throw new Error(`Task with ID ${taskId} not found`);
+    }
+
+    const contextFilePath = path.join(baseDir, AIDER_DESK_TASKS_DIR, taskId, 'context.json');
+    if (!(await fileExists(contextFilePath))) {
+      throw new Error(`Task context file not found at ${contextFilePath}`);
+    }
+
+    return search({ query, path: contextFilePath, json: false, maxTokens });
   }
 
   async loadTask(baseDir: string, taskId: string): Promise<TaskStateData> {

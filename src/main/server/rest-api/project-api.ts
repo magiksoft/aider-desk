@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { CreateTaskParams, ProjectSettingsSchema, TaskDataSchema, ModeDefinition, QueuedPromptData } from '@common/types';
+import { AutonomyMode, CreateTaskParams, Mode, ProjectSettingsSchema, TaskDataSchema, ModeDefinition, QueuedPromptData } from '@common/types';
 
 import { BaseApi } from './base-api';
 import { TaskOperationSchema, TaskOperations } from './task-operations';
@@ -211,6 +211,18 @@ const CreateNewTaskSchema = z.object({
   parentId: z.string().nullable().optional(),
   name: z.string().optional(),
   activate: z.boolean().optional(),
+  agentProfileId: z.string().optional(),
+  model: z.string().optional(),
+  autonomyMode: z.enum(AutonomyMode).optional(),
+  workingMode: z.enum(['local', 'worktree']).optional(),
+  mode: z.string().optional(),
+});
+
+const TaskSearchSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+  taskId: z.string().min(1, 'Task id is required'),
+  query: z.string().min(1, 'Query is required'),
+  maxTokens: z.number().int().min(1).optional().default(10000),
 });
 
 const UpdateTaskSchema = z.object({
@@ -731,8 +743,25 @@ export class ProjectApi extends BaseApi {
           return;
         }
 
-        const { projectDir, parentId, name, activate } = parsed;
-        const params: CreateTaskParams = { parentId, name, activate };
+        const { projectDir, parentId, name, activate, agentProfileId, model, autonomyMode, workingMode, mode } = parsed;
+        const params: CreateTaskParams = {
+          parentId,
+          name,
+          activate,
+          agentProfileId,
+          autonomyMode,
+          ...(workingMode !== undefined && { workingMode }),
+          ...(mode !== undefined && { mode: mode as Mode }),
+        };
+        if (model) {
+          const slashIndex = model.indexOf('/');
+          if (slashIndex > 0) {
+            params.provider = model.substring(0, slashIndex);
+            params.model = model.substring(slashIndex + 1);
+          } else {
+            params.model = model;
+          }
+        }
         const task = await this.eventsHandler.createNewTask(projectDir, params);
         res.status(200).json(task);
       }),
@@ -810,6 +839,21 @@ export class ProjectApi extends BaseApi {
         const { projectDir, id } = parsed;
         await this.eventsHandler.deleteTask(projectDir, id);
         res.status(200).json({ message: 'Task deleted' });
+      }),
+    );
+
+    // Search task context
+    router.post(
+      '/project/tasks/search',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(TaskSearchSchema, req.body, res);
+        if (!parsed) {
+          return;
+        }
+
+        const { projectDir, taskId, query, maxTokens } = parsed;
+        const results = await this.eventsHandler.searchTaskContext(projectDir, taskId, query, maxTokens);
+        res.status(200).json({ results });
       }),
     );
 
