@@ -21,11 +21,13 @@ export const ProjectTabGroupDialog = ({ initialName, initialColor, editing, pend
   const colorId = useId();
   const [name, setName] = useState(initialName);
   const [color, setColor] = useState(initialColor);
+  const [showColorPicker, setShowColorPicker] = useState(false);
   const parsedColor = ProjectTabGroupColorSchema.safeParse(color);
 
   const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => setName(event.target.value);
   const handleColorInput = (event: ChangeEvent<HTMLInputElement>) => setColor(event.target.value);
   const handleColorPick = ({ hex }: { hex: string }) => setColor(hex);
+  const handleToggleColorPicker = () => setShowColorPicker(!showColorPicker);
   const handleSave = () => {
     if (parsedColor.success && name.trim()) {
       onSave(name.trim(), parsedColor.data);
@@ -52,18 +54,42 @@ export const ProjectTabGroupDialog = ({ initialName, initialColor, editing, pend
           <label htmlFor={colorId} className="block text-sm font-medium">
             {t('projectTabs.groups.color')}
           </label>
-          <Input
-            id={colorId}
-            value={color}
-            onChange={handleColorInput}
-            maxLength={7}
-            placeholder="#000000"
-            aria-invalid={!parsedColor.success}
-            className="font-mono"
-          />
-          <Sketch color={parsedColor.data} disableAlpha editableDisable={false} presetColors={false} onChange={handleColorPick} />
+          <div className="flex items-center gap-2">
+            <Input
+              id={colorId}
+              value={color}
+              onChange={handleColorInput}
+              maxLength={7}
+              placeholder="#000000"
+              aria-invalid={!parsedColor.success}
+              wrapperClassName="flex-1"
+              className="font-mono"
+            />
+            <div
+              className="w-8 h-8 shrink-0 rounded border border-border-default cursor-pointer"
+              style={{ backgroundColor: parsedColor.success ? parsedColor.data : 'transparent' }}
+              onClick={handleToggleColorPicker}
+            />
+          </div>
         </div>
       </div>
+
+      {showColorPicker && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={() => setShowColorPicker(false)}>
+          <div className="relative bg-bg-secondary border border-border-default rounded-lg shadow-lg p-4">
+            <Sketch
+              color={parsedColor.data}
+              disableAlpha
+              editableDisable={false}
+              presetColors={false}
+              onChange={handleColorPick}
+              onClick={(e) => {
+                e.stopPropagation();
+              }}
+            />
+          </div>
+        </div>
+      )}
     </ConfirmDialog>
   );
 };
