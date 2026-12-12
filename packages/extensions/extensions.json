@@ -125,7 +125,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 75
+      "installCount": 76
     },
     {
       "id": "theme",
@@ -147,7 +147,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 187
+      "installCount": 189
     },
     {
       "id": "protected-paths",
@@ -159,7 +159,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 75
+      "installCount": 77
     },
     {
       "id": "permission-gate",
@@ -205,7 +205,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 106
+      "installCount": 107
     },
     {
       "id": "learn",
@@ -218,7 +218,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 139
+      "installCount": 140
     },
     {
       "id": "legacy-system-prompt",
@@ -275,7 +275,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 53
+      "installCount": 54
     },
     {
       "id": "redact-secrets",
@@ -324,7 +324,7 @@
         "context",
         "commands"
       ],
-      "installCount": 112
+      "installCount": 113
     },
     {
       "id": "context-autocompletion-words",
@@ -349,7 +349,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 123
+      "installCount": 126
     },
     {
       "id": "plannotator",
@@ -484,7 +484,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 175
+      "installCount": 176
     },
     {
       "id": "verifier",
@@ -497,7 +497,7 @@
         "workflows",
         "ui"
       ],
-      "installCount": 84
+      "installCount": 85
     },
     {
       "id": "bmad",
@@ -599,7 +599,7 @@
         "tools",
         "search"
       ],
-      "installCount": 135
+      "installCount": 137
     },
     {
       "id": "kanban",
@@ -611,7 +611,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 78
+      "installCount": 79
     },
     {
       "id": "doom",
@@ -674,7 +674,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 79
+      "installCount": 80
     },
     {
       "id": "skill-gallery",
@@ -686,7 +686,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 231
+      "installCount": 232
     },
     {
       "id": "task-scheduler",
@@ -712,7 +712,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 213
+      "installCount": 215
     },
     {
       "id": "dbx",
@@ -763,7 +763,7 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/model-fallback/icon.png",
-      "installCount": 10
+      "installCount": 11
     }
   ]
 }
