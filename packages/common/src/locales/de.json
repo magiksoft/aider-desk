@@ -598,6 +598,10 @@
     "getApiKeyLink": "LLM-API-Schlüssel abrufen",
     "apiKey": "API-Schlüssel"
   },
+  "aigrow": {
+    "getApiKeyLink": "AIGROW-API-Schlüssel abrufen",
+    "apiKey": "API-Schlüssel"
+  },
   "openLlm": {
     "docsLink": "OpenLLM-Einrichtungsanleitung",
     "baseUrl": "Basis-URL",
@@ -655,6 +659,7 @@
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
+    "aigrow": "AIGROW",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
