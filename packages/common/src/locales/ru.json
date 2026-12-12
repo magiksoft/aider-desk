@@ -528,6 +528,10 @@
     "apiKey": "API-ключ",
     "affiliateDisclosure": "Использование ссылки выше для получения API-ключа — это реферальная ссылка: AiderDesk получает комиссию за регистрации без дополнительных затрат для вас."
   },
+  "infer": {
+    "getApiKeyLink": "Получить API-ключ Infer",
+    "apiKey": "API-ключ"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Получить API-ключ Kimi Coding Plan",
     "apiKey": "API-ключ"
@@ -657,6 +661,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

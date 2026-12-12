@@ -524,6 +524,10 @@
     "apiKey": "Chiave API",
     "affiliateDisclosure": "Usando il link qui sopra per ottenere la chiave API si utilizza un link di affiliazione: AiderDesk guadagna una commissione sulle iscrizioni senza costi aggiuntivi per te."
   },
+  "infer": {
+    "getApiKeyLink": "Ottieni la chiave API Infer",
+    "apiKey": "Chiave API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Ottieni la chiave API del piano Kimi Coding",
     "apiKey": "Chiave API"
@@ -649,6 +653,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Piano di codifica Kimi",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

@@ -582,6 +582,10 @@
     "apiKey": "API 密钥",
     "affiliateDisclosure": "使用上方链接获取 API 密钥即为推荐链接 — AiderDesk 会从注册中获得佣金，且不会给您带来额外费用。"
   },
+  "infer": {
+    "getApiKeyLink": "获取 Infer API 密钥",
+    "apiKey": "API 密钥"
+  },
   "kimiPlan": {
     "getApiKeyLink": "获取 Kimi Coding Plan API 密钥",
     "apiKey": "API 密钥"
@@ -657,6 +661,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "infer": "Infer",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
