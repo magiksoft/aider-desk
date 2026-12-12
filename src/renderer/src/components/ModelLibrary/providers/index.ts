@@ -1,5 +1,6 @@
 export * from './AnthropicParameters';
 export * from './AnthropicCompatibleParameters';
+export * from './AtlaraParameters';
 export * from './AtlasCloudParameters';
 export * from './AzureParameters';
 export * from './BedrockParameters';

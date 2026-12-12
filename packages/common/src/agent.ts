@@ -36,6 +36,7 @@ import {
 export type LlmProviderName =
   | 'anthropic'
   | 'anthropic-compatible'
+  | 'atlara'
   | 'atlascloud'
   | 'azure'
   | 'bedrock'
@@ -91,6 +92,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'alibaba-plan',
   'anthropic',
   'anthropic-compatible',
+  'atlara',
   'atlascloud',
   'azure',
   'bedrock',
@@ -354,6 +356,12 @@ export interface SyntheticProvider extends LlmProviderBase {
 }
 export const isSyntheticProvider = (provider: LlmProviderBase): provider is SyntheticProvider => provider.name === 'synthetic';
 
+export interface AtlaraProvider extends LlmProviderBase {
+  name: 'atlara';
+  apiKey: string;
+}
+export const isAtlaraProvider = (provider: LlmProviderBase): provider is AtlaraProvider => provider.name === 'atlara';
+
 export interface AtlasCloudProvider extends LlmProviderBase {
   name: 'atlascloud';
   apiKey: string;
@@ -412,6 +420,7 @@ export type LlmProvider =
   | MistralProvider
   | NeuralwattProvider
   | LlmApiProvider
+  | AtlaraProvider
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
@@ -878,6 +887,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'llmapi',
         apiKey: '',
       } satisfies LlmApiProvider;
+      break;
+    case 'atlara':
+      provider = {
+        name: 'atlara',
+        apiKey: '',
+      } satisfies AtlaraProvider;
       break;
     case 'atlascloud':
       provider = {
