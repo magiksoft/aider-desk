@@ -664,6 +664,7 @@
     "litellm": "LiteLLM",
     "llmapi": "API LLM",
     "atlascloud": "Atlas Cloud",
+    "atmorouter": "AtmoRouter",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
@@ -2553,6 +2554,10 @@
   },
   "atlasCloud": {
     "getApiKeyLink": "Ottieni chiave API Atlas Cloud",
+    "apiKey": "Chiave API"
+  },
+  "atmoRouter": {
+    "getApiKeyLink": "Ottieni chiave API AtmoRouter",
     "apiKey": "Chiave API"
   }
 }

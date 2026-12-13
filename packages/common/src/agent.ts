@@ -37,6 +37,7 @@ export type LlmProviderName =
   | 'anthropic'
   | 'anthropic-compatible'
   | 'atlascloud'
+  | 'atmorouter'
   | 'azure'
   | 'bedrock'
   | 'cerebras'
@@ -92,6 +93,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'anthropic',
   'anthropic-compatible',
   'atlascloud',
+  'atmorouter',
   'azure',
   'bedrock',
   'cerebras',
@@ -360,6 +362,12 @@ export interface AtlasCloudProvider extends LlmProviderBase {
 }
 export const isAtlasCloudProvider = (provider: LlmProviderBase): provider is AtlasCloudProvider => provider.name === 'atlascloud';
 
+export interface AtmoRouterProvider extends LlmProviderBase {
+  name: 'atmorouter';
+  apiKey: string;
+}
+export const isAtmoRouterProvider = (provider: LlmProviderBase): provider is AtmoRouterProvider => provider.name === 'atmorouter';
+
 export interface MorseProvider extends LlmProviderBase {
   name: 'morse';
   apiKey: string;
@@ -413,6 +421,7 @@ export type LlmProvider =
   | NeuralwattProvider
   | LlmApiProvider
   | AtlasCloudProvider
+  | AtmoRouterProvider
   | OpenLlmProvider
   | MorseProvider
   | ExtensionLlmProvider;
@@ -884,6 +893,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'atlascloud',
         apiKey: '',
       } satisfies AtlasCloudProvider;
+      break;
+    case 'atmorouter':
+      provider = {
+        name: 'atmorouter',
+        apiKey: '',
+      } satisfies AtmoRouterProvider;
       break;
     case 'morse':
       provider = {

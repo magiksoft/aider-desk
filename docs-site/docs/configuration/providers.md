@@ -43,6 +43,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Anthropic](#anthropic)
 - [Anthropic Compatible](#anthropic-compatible)
 - [Atlas Cloud](#atlas-cloud)
+- [AtmoRouter](#atmorouter)
 - [Auggie (Extension)](#auggie)
 - [Azure](#azure)
 - [Bedrock](#bedrock)
@@ -161,6 +162,31 @@ Use any Anthropic-compatible API endpoint (e.g., third-party proxies, self-hoste
 ### Important Notes
 
 - **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with `OPENAI_API_KEY` and `OPENAI_API_BASE` set automatically
+
+---
+
+## AtmoRouter
+
+[AtmoRouter](https://atmorouter.dev) is a prepaid, pay-as-you-go gateway with an OpenAI-compatible API at `https://atmorouter.dev/v1`. Model IDs keep a family prefix, for example `zai/glm-5.3` or `ds/deepseek-v4-pro`.
+
+### Configuration Parameters
+
+- **API Key**: Your AtmoRouter API key
+  - Environment variable: `ATMOROUTER_API_KEY`
+  - Get your API key from the [AtmoRouter dashboard](https://atmorouter.dev/dashboard/keys)
+- **Models**: Discovered automatically from the `/v1/models` endpoint after the key is provided, with context window and output limit
+
+### Setup
+
+1. Create an API key in the [AtmoRouter dashboard](https://atmorouter.dev/dashboard/keys)
+2. Open the **Model Library**, add an **AtmoRouter** profile, and paste your API key
+3. Or set the `ATMOROUTER_API_KEY` environment variable (a profile is then added automatically)
+4. Select a model from the discovered list, for example `zai/glm-5.3`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with `OPENAI_API_KEY` and `OPENAI_API_BASE` set automatically
+- **Costs**: AtmoRouter bills per price tier, so per-token costs are not filled in from the API; check actual spend in the AtmoRouter dashboard
 
 ---
 
@@ -944,6 +970,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Anthropic | `anthropic/` |
 | Anthropic Compatible | `anthropic/` |
 | Atlas Cloud | `openai/` |
+| AtmoRouter | `openai/` |
 | Auggie (Extension) | `auggie/` |
 | OpenAI | `openai/` |
 | Azure | `azure/` |

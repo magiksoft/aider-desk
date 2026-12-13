@@ -611,6 +611,10 @@
     "getApiKeyLink": "Получить API-ключ Atlas Cloud",
     "apiKey": "API-ключ"
   },
+  "atmoRouter": {
+    "getApiKeyLink": "Получить API-ключ AtmoRouter",
+    "apiKey": "API-ключ"
+  },
   "openLlm": {
     "docsLink": "Руководство по настройке OpenLLM",
     "baseUrl": "Базовый URL",
@@ -672,6 +676,7 @@
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
+    "atmorouter": "AtmoRouter",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",

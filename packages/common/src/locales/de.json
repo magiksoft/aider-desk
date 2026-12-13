@@ -664,6 +664,7 @@
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
+    "atmorouter": "AtmoRouter",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
@@ -2530,6 +2531,10 @@
   },
   "atlasCloud": {
     "getApiKeyLink": "Atlas Cloud API-Schlüssel erhalten",
+    "apiKey": "API-Schlüssel"
+  },
+  "atmoRouter": {
+    "getApiKeyLink": "AtmoRouter API-Schlüssel erhalten",
     "apiKey": "API-Schlüssel"
   },
   "durability": {

@@ -24,6 +24,7 @@ import { resolveStreamingConfig } from '@common/streaming';
 import { anthropicProviderStrategy } from './providers/anthropic';
 import { anthropicCompatibleProviderStrategy } from './providers/anthropic-compatible';
 import { atlasCloudProviderStrategy } from './providers/atlascloud';
+import { atmoRouterProviderStrategy } from './providers/atmorouter';
 import { azureProviderStrategy } from './providers/azure';
 import { bedrockProviderStrategy } from './providers/bedrock';
 import { cerebrasProviderStrategy } from './providers/cerebras';
@@ -113,6 +114,7 @@ export class ModelManager {
     anthropic: anthropicProviderStrategy,
     'anthropic-compatible': anthropicCompatibleProviderStrategy,
     atlascloud: atlasCloudProviderStrategy,
+    atmorouter: atmoRouterProviderStrategy,
     azure: azureProviderStrategy,
     bedrock: bedrockProviderStrategy,
     cerebras: cerebrasProviderStrategy,

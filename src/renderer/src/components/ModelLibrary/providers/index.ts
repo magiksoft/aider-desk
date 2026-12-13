@@ -1,6 +1,7 @@
 export * from './AnthropicParameters';
 export * from './AnthropicCompatibleParameters';
 export * from './AtlasCloudParameters';
+export * from './AtmoRouterParameters';
 export * from './AzureParameters';
 export * from './BedrockParameters';
 export * from './CerebrasParameters';

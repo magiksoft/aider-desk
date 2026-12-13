@@ -611,6 +611,10 @@
     "getApiKeyLink": "Get Atlas Cloud API key",
     "apiKey": "API Key"
   },
+  "atmoRouter": {
+    "getApiKeyLink": "Get AtmoRouter API key",
+    "apiKey": "API Key"
+  },
   "openLlm": {
     "docsLink": "OpenLLM setup guide",
     "baseUrl": "Base URL",
@@ -668,6 +672,7 @@
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
+    "atmorouter": "AtmoRouter",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",

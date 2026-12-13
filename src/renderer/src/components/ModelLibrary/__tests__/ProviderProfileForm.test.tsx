@@ -35,6 +35,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   AnthropicParameters: () => <div>Anthropic Parameters</div>,
   AnthropicCompatibleParameters: () => <div>Anthropic Compatible Parameters</div>,
   AtlasCloudParameters: () => <div>AtlasCloud Parameters</div>,
+  AtmoRouterParameters: () => <div>AtmoRouter Parameters</div>,
   AzureParameters: () => <div>Azure Parameters</div>,
   BedrockParameters: () => <div>Bedrock Parameters</div>,
   ClinePassParameters: () => <div>ClinePass Parameters</div>,

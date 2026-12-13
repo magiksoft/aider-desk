@@ -70,6 +70,7 @@ const readApiKeyFromConfFile = (filePath: string, envVarName: string): string | 
           NEURALWATT_API_KEY: ['neuralwatt'],
           LLMAPI_API_KEY: ['llmapi'],
           ATLASCLOUD_API_KEY: ['atlascloud'],
+          ATMOROUTER_API_KEY: ['atmorouter'],
           OPENLLM_API_KEY: ['openllm'],
         };
 
