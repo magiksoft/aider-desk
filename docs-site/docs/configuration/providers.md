@@ -60,6 +60,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Mistral](#mistral)
 - [Morse](#morse)
 - [Neuralwatt](#neuralwatt)
+- [NotHoly](#notholy)
 - [Ollama](#ollama)
 - [OpenAI](#openai)
 - [OpenAI Compatible](#openai-compatible)
@@ -811,6 +812,29 @@ Neuralwatt provides hosted models through an OpenAI-compatible API.
 
 ---
 
+## NotHoly
+
+[NotHoly](https://notholy.com) hosts abliterated open-weight models behind an OpenAI-compatible API, for offensive security work such as reverse engineering, pentesting, bug bounty and malware analysis. The API does not store prompts or responses. It keeps metadata only: time, model, token counts, cost, latency and status.
+
+### Configuration Parameters
+
+- **API Key**: Your NotHoly API key
+  - Environment variable: `NOTHOLY_API_KEY`
+  - Get your API key from the [NotHoly console](https://notholy.com/console/api-keys)
+- **Models**: Discovered automatically from the API after the key is provided, with context window, output limit, pricing and input modalities
+
+### Setup
+
+1. Create an API key in the [NotHoly console](https://notholy.com/console/api-keys)
+2. Open the **Model Library**, add a **NotHoly** profile, and paste your API key
+3. Select a model from the discovered list, for example `notholy-vector`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+
+---
+
 ## OpenRouter
 
 OpenRouter provides access to multiple models from various providers through a single API.
@@ -961,6 +985,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Minimax | `openai/` |
 | Mistral | `mistral/` |
 | Morse | `openai/` |
+| NotHoly | `openai/` |
 | Ollama | `ollama/` |
 | OpenAI Compatible | `openai-compatible/` |
 | OpenCode ZEN | `opencode/` |

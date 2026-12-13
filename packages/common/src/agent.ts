@@ -54,6 +54,7 @@ export type LlmProviderName =
   | 'mistral'
   | 'morse'
   | 'neuralwatt'
+  | 'notholy'
   | 'ollama'
   | 'openai'
   | 'openai-compatible'
@@ -108,6 +109,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'mistral',
   'morse',
   'neuralwatt',
+  'notholy',
   'ollama',
   'openai',
   'openai-compatible',
@@ -366,6 +368,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface NotHolyProvider extends LlmProviderBase {
+  name: 'notholy';
+  apiKey: string;
+}
+export const isNotHolyProvider = (provider: LlmProviderBase): provider is NotHolyProvider => provider.name === 'notholy';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -415,6 +423,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | NotHolyProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -890,6 +899,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'notholy':
+      provider = {
+        name: 'notholy',
+        apiKey: '',
+      } satisfies NotHolyProvider;
       break;
     case 'ollama':
       provider = {

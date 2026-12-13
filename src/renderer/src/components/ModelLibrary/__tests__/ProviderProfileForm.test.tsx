@@ -50,6 +50,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   MistralParameters: () => <div>Mistral Parameters</div>,
   MorseParameters: () => <div>Morse Parameters</div>,
   NeuralwattParameters: () => <div>Neuralwatt Parameters</div>,
+  NotHolyParameters: () => <div>NotHoly Parameters</div>,
   OllamaParameters: () => <div>Ollama Parameters</div>,
   OpenAiParameters: () => <div data-testid="openai-params">OpenAI Parameters</div>,
   OpenAiCompatibleParameters: () => <div>OpenAI Compatible Parameters</div>,

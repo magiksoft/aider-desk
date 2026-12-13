@@ -18,6 +18,7 @@ export { MinimaxIcon } from './MinimaxIcon';
 export { MistralIcon } from './MistralIcon';
 export { MorseIcon } from './MorseIcon';
 export { NeuralwattIcon } from './NeuralwattIcon';
+export { NotHolyIcon } from './NotHolyIcon';
 export { OllamaIcon } from './OllamaIcon';
 export { OpenAiIcon } from './OpenAiIcon';
 export { OpenAiCompatibleIcon } from './OpenAiCompatibleIcon';

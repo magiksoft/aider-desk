@@ -41,6 +41,7 @@ import { minimaxProviderStrategy } from './providers/minimax';
 import { mistralProviderStrategy } from './providers/mistral';
 import { morseProviderStrategy } from './providers/morse';
 import { neuralwattProviderStrategy } from './providers/neuralwatt';
+import { notholyProviderStrategy } from './providers/notholy';
 import { ollamaProviderStrategy } from './providers/ollama';
 import { openaiProviderStrategy } from './providers/openai';
 import { openaiCompatibleProviderStrategy } from './providers/openai-compatible';
@@ -130,6 +131,7 @@ export class ModelManager {
     mistral: mistralProviderStrategy,
     morse: morseProviderStrategy,
     neuralwatt: neuralwattProviderStrategy,
+    notholy: notholyProviderStrategy,
     ollama: ollamaProviderStrategy,
     openai: openaiProviderStrategy,
     'openai-compatible': openaiCompatibleProviderStrategy,
