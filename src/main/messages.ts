@@ -3,6 +3,7 @@ import {
   ContextFile,
   ContextFileSourceType,
   EditFormat,
+  EventScopeFilter,
   FileEdit,
   LogLevel,
   MessageRole,
@@ -289,6 +290,7 @@ export interface SubscribeEventsMessage extends Message {
   action: 'subscribe-events';
   eventTypes?: string[];
   baseDirs?: string[];
+  eventScopes?: Record<string, EventScopeFilter>;
 }
 
 export const isSubscribeEventsMessage = (message: Message): message is SubscribeEventsMessage => {

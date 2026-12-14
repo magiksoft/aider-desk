@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   on: vi.fn(),
+  emit: vi.fn(),
 }));
 
 vi.mock('axios', () => ({
@@ -21,6 +22,7 @@ vi.mock('socket.io-client', () => ({
   io: () => ({
     connected: true,
     on: mocks.on,
+    emit: mocks.emit,
     io: { on: vi.fn() },
   }),
 }));
@@ -243,5 +245,68 @@ describe('BrowserApi task-state definitions', () => {
     const data = { projectDir: '/project', reloadTaskStates: true };
     event({ type: 'extension-ui-refresh', data });
     expect(listener).toHaveBeenCalledWith(data);
+  });
+});
+
+describe('BrowserApi scoped event subscriptions', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.get.mockResolvedValue({ data: { os: 'linux' } });
+  });
+
+  it('coalesces listener registrations and subscribes only to active eventTypes and scopes', async () => {
+    const api = new BrowserApi();
+    const removeSettings = api.addSettingsUpdatedListener(vi.fn());
+    const removeChunk = api.addResponseChunkListener('/project', 'task-1', vi.fn());
+    const removeTaskUpdated = api.addTaskUpdatedListener('/project', vi.fn());
+    const removeUpdatedFiles = api.addUpdatedFilesUpdatedListener('/project', '/project/wt-1', vi.fn());
+
+    await Promise.resolve();
+
+    expect(mocks.emit).toHaveBeenCalledTimes(1);
+    expect(mocks.emit).toHaveBeenCalledWith('message', {
+      action: 'subscribe-events',
+      eventTypes: ['response-chunk', 'settings-updated', 'task-updated', 'updated-files-updated'],
+      eventScopes: {
+        'settings-updated': { all: true },
+        'task-updated': { baseDirs: ['/project'] },
+        'response-chunk': { tasks: [{ baseDir: '/project', taskId: 'task-1' }] },
+        'updated-files-updated': { taskDirs: [{ baseDir: '/project', taskDir: '/project/wt-1' }] },
+      },
+    });
+
+    // Unsubscribing removes eventTypes and re-syncs
+    removeSettings();
+    removeChunk();
+    removeTaskUpdated();
+    removeUpdatedFiles();
+
+    await Promise.resolve();
+
+    expect(mocks.emit).toHaveBeenCalledTimes(2);
+    expect(mocks.emit).toHaveBeenLastCalledWith('message', {
+      action: 'subscribe-events',
+      eventTypes: [],
+      eventScopes: {},
+    });
+  });
+
+  it('re-emits current active subscriptions on socket connect/reconnect', async () => {
+    const api = new BrowserApi();
+    api.addLogListener('/project', 'task-1', vi.fn());
+    await Promise.resolve();
+    mocks.emit.mockClear();
+
+    const onConnect = mocks.on.mock.calls.find((call) => call[0] === 'connect')?.[1];
+    onConnect();
+
+    expect(mocks.emit).toHaveBeenCalledTimes(1);
+    expect(mocks.emit).toHaveBeenCalledWith('message', {
+      action: 'subscribe-events',
+      eventTypes: ['log'],
+      eventScopes: {
+        log: { tasks: [{ baseDir: '/project', taskId: 'task-1' }] },
+      },
+    });
   });
 });

@@ -11,6 +11,7 @@ import {
   CommandsData,
   EditFormat,
   EnvironmentVariable,
+  EventScopeFilter,
   ExtensionUIRefreshData,
   TaskStateDefinition,
   FileEdit,
@@ -174,6 +175,8 @@ export class BrowserApi implements ApplicationAPI {
   private appOS: OS | null = null;
   private readonly terminalWriteQueue = new Map<string, string>();
   private readonly terminalWriteTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private subscriptionSyncScheduled = false;
+  private lastSubscriptionPayload: string | null = null;
 
   constructor() {
     // Allow overriding the API port via query param (e.g. when opening the dev renderer in a browser against a dev server)
@@ -254,15 +257,13 @@ export class BrowserApi implements ApplicationAPI {
       },
     );
     this.socket.on('connect', () => {
-      this.socket.emit('message', {
-        action: 'subscribe-events',
-        eventTypes: Object.keys(this.listeners),
-      });
+      this.syncSubscriptions(true);
       this.getOS().then((os) => {
         this.appOS = os;
       });
     });
     this.socket.on('disconnect', () => {
+      this.lastSubscriptionPayload = null;
       // eslint-disable-next-line no-console
       console.log('Disconnected from Socket.IO server');
     });
@@ -336,6 +337,90 @@ export class BrowserApi implements ApplicationAPI {
     });
   }
 
+  private buildSubscription(): { eventTypes: string[]; eventScopes: Record<string, EventScopeFilter> } {
+    const eventTypes: string[] = [];
+    const eventScopes: Record<string, EventScopeFilter> = {};
+
+    for (const [eventType, listenerMap] of Object.entries(this.listeners)) {
+      if (listenerMap.size === 0) {
+        continue;
+      }
+      eventTypes.push(eventType);
+
+      let hasGlobal = false;
+      const baseDirs = new Set<string>();
+      const tasks = new Map<string, { baseDir?: string; taskId: string }>();
+      const taskDirs = new Map<string, { baseDir?: string; taskDir: string }>();
+
+      for (const entry of listenerMap.values()) {
+        if (!entry.baseDir && !entry.taskId && !entry.taskDir) {
+          hasGlobal = true;
+          break;
+        }
+        // Listener registrations scope by either taskId or taskDir (mutually exclusive);
+        // taskId takes precedence if both were ever provided.
+        if (entry.taskId) {
+          const key = `${entry.baseDir ?? ''}\0${entry.taskId}`;
+          tasks.set(key, entry.baseDir ? { baseDir: entry.baseDir, taskId: entry.taskId } : { taskId: entry.taskId });
+        } else if (entry.taskDir) {
+          const key = `${entry.baseDir ?? ''}\0${entry.taskDir}`;
+          taskDirs.set(key, entry.baseDir ? { baseDir: entry.baseDir, taskDir: entry.taskDir } : { taskDir: entry.taskDir });
+        } else if (entry.baseDir) {
+          baseDirs.add(entry.baseDir);
+        }
+      }
+
+      if (hasGlobal) {
+        eventScopes[eventType] = { all: true };
+      } else {
+        const scope: EventScopeFilter = {};
+        if (baseDirs.size > 0) {
+          scope.baseDirs = [...baseDirs].sort();
+        }
+        if (tasks.size > 0) {
+          scope.tasks = [...tasks.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, value]) => value);
+        }
+        if (taskDirs.size > 0) {
+          scope.taskDirs = [...taskDirs.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, value]) => value);
+        }
+        eventScopes[eventType] = scope;
+      }
+    }
+
+    eventTypes.sort();
+    return { eventTypes, eventScopes };
+  }
+
+  private syncSubscriptions(force = false): void {
+    if (!this.socket.connected || typeof this.socket.emit !== 'function') {
+      return;
+    }
+
+    const { eventTypes, eventScopes } = this.buildSubscription();
+    const message = {
+      action: 'subscribe-events',
+      eventTypes,
+      eventScopes,
+    };
+    const serialized = JSON.stringify(message);
+    if (!force && serialized === this.lastSubscriptionPayload) {
+      return;
+    }
+    this.lastSubscriptionPayload = serialized;
+    this.socket.emit('message', message);
+  }
+
+  private scheduleSubscriptionSync(): void {
+    if (this.subscriptionSyncScheduled) {
+      return;
+    }
+    this.subscriptionSyncScheduled = true;
+    queueMicrotask(() => {
+      this.subscriptionSyncScheduled = false;
+      this.syncSubscriptions();
+    });
+  }
+
   private addListener<T extends keyof EventDataMap>(
     eventType: T,
     callback: EventCallback<EventDataMap[T]>,
@@ -347,9 +432,11 @@ export class BrowserApi implements ApplicationAPI {
     const eventListeners = this.listeners[eventType];
     const id = uuidv4();
     eventListeners.set(id, { callback, baseDir, taskId, taskDir });
+    this.scheduleSubscriptionSync();
 
     return () => {
       eventListeners.delete(id);
+      this.scheduleSubscriptionSync();
     };
   }
 
