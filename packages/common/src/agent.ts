@@ -61,6 +61,7 @@ export type LlmProviderName =
   | 'opencode-go'
   | 'openllm'
   | 'openrouter'
+  | 'rapid-mlx'
   | 'requesty'
   | 'synthetic'
   | 'vertex-ai'
@@ -115,6 +116,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'opencode-go',
   'openllm',
   'openrouter',
+  'rapid-mlx',
   'requesty',
   'synthetic',
   'vertex-ai',
@@ -301,6 +303,12 @@ export interface OpenRouterProvider extends LlmProviderBase {
 }
 export const isOpenRouterProvider = (provider: LlmProviderBase): provider is OpenRouterProvider => provider.name === 'openrouter';
 
+export interface RapidMlxProvider extends LlmProviderBase {
+  name: 'rapid-mlx';
+  baseUrl: string;
+}
+export const isRapidMlxProvider = (provider: LlmProviderBase): provider is RapidMlxProvider => provider.name === 'rapid-mlx';
+
 export interface RequestyProvider extends LlmProviderBase {
   name: 'requesty';
   apiKey: string;
@@ -405,6 +413,7 @@ export type LlmProvider =
   | OpenCodeProvider
   | OpenCodeGoProvider
   | OpenRouterProvider
+  | RapidMlxProvider
   | RequestyProvider
   | SyntheticProvider
   | ZaiPlanProvider
@@ -936,6 +945,13 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'lmstudio',
         baseUrl: 'http://localhost:1234/v1',
       } satisfies LmStudioProvider;
+      break;
+    case 'rapid-mlx':
+      provider = {
+        name: 'rapid-mlx',
+        // Empty so RAPID_MLX_API_BASE or the local default (http://localhost:8000/v1) is resolved at runtime
+        baseUrl: '',
+      } satisfies RapidMlxProvider;
       break;
     case 'requesty':
       provider = {

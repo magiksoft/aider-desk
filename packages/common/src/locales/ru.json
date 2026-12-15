@@ -593,6 +593,10 @@
     "baseUrl": "Базовый URL",
     "baseUrlPlaceholder": "например, http://localhost:1234/v1"
   },
+  "rapidMlx": {
+    "baseUrl": "Базовый URL",
+    "baseUrlPlaceholder": "например, http://localhost:8000/v1"
+  },
   "gpustack": {
     "name": "GPUStack",
     "baseUrl": "Базовый URL",
@@ -682,6 +686,7 @@
     "openllm": "OpenLLM",
     "openai-compatible": "Совместимый с OpenAI",
     "openrouter": "OpenRouter",
+    "rapid-mlx": "Rapid-MLX",
     "requesty": "Requesty",
     "clinepass": "ClinePass",
     "synthetic": "Синтетический",
