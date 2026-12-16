@@ -30,7 +30,7 @@ describe('notholy provider', () => {
       json: async () => ({
         data: [
           {
-            id: 'notholy-vector',
+            id: 'notholy-vector-1214',
             status: 'active',
             context_length: 1048576,
             max_output_tokens: 131072,
@@ -48,9 +48,9 @@ describe('notholy provider', () => {
 
     expect(fetchMock).toHaveBeenCalledWith('https://api.notholy.com/v1/models', { headers: { Authorization: 'Bearer test-key' } });
     expect(result.success).toBe(true);
-    expect(result.models.map((model) => model.id)).toEqual(['notholy-vector', 'bare-model']);
+    expect(result.models.map((model) => model.id)).toEqual(['notholy-vector-1214', 'bare-model']);
     expect(result.models[0]).toEqual({
-      id: 'notholy-vector',
+      id: 'notholy-vector-1214',
       providerId: 'notholy-test',
       maxInputTokens: 1048576,
       maxOutputTokensLimit: 131072,
@@ -72,9 +72,9 @@ describe('notholy provider', () => {
   });
 
   it('maps Aider models through the OpenAI-compatible prefix and NotHoly base URL', () => {
-    const mapping = notholyProviderStrategy.getAiderMapping(profile, 'notholy-vector', settings, '/project');
+    const mapping = notholyProviderStrategy.getAiderMapping(profile, 'notholy-vector-1214', settings, '/project');
     expect(mapping).toEqual({
-      modelName: 'openai/notholy-vector',
+      modelName: 'openai/notholy-vector-1214',
       environmentVariables: { OPENAI_API_KEY: 'test-key', OPENAI_API_BASE: 'https://api.notholy.com/v1' },
     });
   });
