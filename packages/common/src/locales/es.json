@@ -533,6 +533,10 @@
     "apiKey": "Clave de API",
     "affiliateDisclosure": "Usar el enlace de arriba para obtener la clave de API es un enlace de referencia: AiderDesk gana una comisión por los registros sin costo adicional para ti."
   },
+  "notholy": {
+    "getApiKeyLink": "Obtener clave de API de NotHoly",
+    "apiKey": "Clave de API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Obtener clave de API de Kimi Coding Plan",
     "apiKey": "Clave de API"
@@ -672,6 +676,7 @@
     "mistral": "Mistral",
     "morse": "Morse",
     "neuralwatt": "Neuralwatt",
+    "notholy": "NotHoly",
     "ollama": "Ollama",
     "openai": "OpenAI",
     "opencode": "OpenCode ZEN",

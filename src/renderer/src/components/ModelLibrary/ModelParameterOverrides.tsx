@@ -55,6 +55,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   mistral: DefaultModelOverrides,
   morse: DefaultModelOverrides,
   neuralwatt: NeuralwattModelOverrides,
+  notholy: DefaultModelOverrides,
   ollama: DefaultModelOverrides,
   synthetic: DefaultModelOverrides,
   'zai-plan': ZaiPlanModelOverrides,

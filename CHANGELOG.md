@@ -1,5 +1,9 @@
 # Changelog
 
+## [UNRELEASED]
+
+- added NotHoly as first-class provider
+
 ## [0.96.0]
 
 - fixed AI_MissingToolResultsError after smart compaction
