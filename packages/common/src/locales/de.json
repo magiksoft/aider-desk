@@ -1782,6 +1782,8 @@
       "createSubtask": "Unteraufgabe erstellen",
       "deleteTask": "Aufgabe löschen",
       "runPrompt": "Aufgabe ausführen",
+      "updateTask": "Aufgabe aktualisieren",
+      "taskUpdated": "Aufgabe erfolgreich aktualisiert",
       "searchTask": "Aufgabe durchsuchen:",
       "inTask": "in",
       "searchTaskNoMatches": "Keine Übereinstimmungen gefunden.",

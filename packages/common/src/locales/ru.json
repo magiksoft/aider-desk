@@ -1788,6 +1788,8 @@
       "createTask": "Создать задачу",
       "createSubtask": "Создать подзадачу",
       "deleteTask": "Удалить задачу",
+      "updateTask": "Обновить задачу",
+      "taskUpdated": "Задача успешно обновлена",
       "searchTask": "Поиск задачи:",
       "inTask": "в",
       "searchTaskNoMatches": "Совпадений не найдено.",
