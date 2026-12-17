@@ -5,6 +5,7 @@
 - added `update_task` agent tool to rename tasks, change state (including custom states), archive/unarchive, pin/unpin and change autonomy mode, agent profile or model
 - added `update_task` to the default tool recovery modes so interrupted calls replay instead of being silently dropped
 - updated agent tool guardrails to require registering a default tool recovery mode for every new tool
+- added Hopscotch as first-class provider
 
 ## [0.96.0]
 
