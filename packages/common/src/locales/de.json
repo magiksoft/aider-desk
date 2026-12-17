@@ -533,6 +533,10 @@
     "apiKey": "API-Schlüssel",
     "affiliateDisclosure": "Der obige Link zum Abrufen des API-Schlüssels ist ein Empfehlungslink – AiderDesk erhält eine Provision bei Anmeldungen, ohne Mehrkosten für Sie."
   },
+  "hopscotch": {
+    "getApiKeyLink": "Hopscotch-API-Schlüssel abrufen",
+    "apiKey": "API-Schlüssel"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Kimi Coding Plan API-Schlüssel abrufen",
     "apiKey": "API-Schlüssel"
@@ -658,6 +662,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "hopscotch": "Hopscotch",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
