@@ -533,6 +533,10 @@
     "apiKey": "Clave de API",
     "affiliateDisclosure": "Usar el enlace de arriba para obtener la clave de API es un enlace de referencia: AiderDesk gana una comisión por los registros sin costo adicional para ti."
   },
+  "hopscotch": {
+    "getApiKeyLink": "Obtener clave de API de Hopscotch",
+    "apiKey": "Clave de API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Obtener clave de API de Kimi Coding Plan",
     "apiKey": "Clave de API"
@@ -662,6 +666,7 @@
     "deepseek": "Deepseek",
     "gemini": "Gemini",
     "groq": "Groq",
+    "hopscotch": "Hopscotch",
     "kimi-plan": "Kimi Coding Plan",
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",

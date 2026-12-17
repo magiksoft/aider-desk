@@ -46,6 +46,7 @@ export type LlmProviderName =
   | 'gemini'
   | 'gpustack'
   | 'groq'
+  | 'hopscotch'
   | 'alibaba-plan'
   | 'kimi-plan'
   | 'litellm'
@@ -101,6 +102,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'gemini',
   'gpustack',
   'groq',
+  'hopscotch',
   'kimi-plan',
   'litellm',
   'llmapi',
@@ -367,6 +369,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface HopscotchProvider extends LlmProviderBase {
+  name: 'hopscotch';
+  apiKey: string;
+}
+export const isHopscotchProvider = (provider: LlmProviderBase): provider is HopscotchProvider => provider.name === 'hopscotch';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -416,6 +424,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | HopscotchProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -892,6 +901,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'hopscotch':
+      provider = {
+        name: 'hopscotch',
+        apiKey: '',
+      } satisfies HopscotchProvider;
       break;
     case 'ollama':
       provider = {
