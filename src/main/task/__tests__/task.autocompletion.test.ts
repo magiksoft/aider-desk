@@ -268,4 +268,14 @@ describe('Task - autocompletion data', () => {
     expect((task as any).contextManager.dropContextFile).toHaveBeenCalledWith(OUTSIDE_FILE);
     expect((task as any).eventManager.sendUpdateAutocompletion).toHaveBeenCalled();
   });
+
+  it('emits update-autocompletion only once when both words and allFiles change', async () => {
+    const task = createTask();
+
+    await task.updateAutocompletionData(['symbolA', 'symbolB']);
+
+    const eventManager = (task as any).eventManager;
+    expect(eventManager.sendUpdateAutocompletion).toHaveBeenCalledTimes(1);
+    expect(eventManager.sendUpdateAutocompletion).toHaveBeenCalledWith(baseDir, taskId, ['symbolA', 'symbolB'], [IN_PROJECT_FILE]);
+  });
 });

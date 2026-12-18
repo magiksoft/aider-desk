@@ -95,6 +95,7 @@ import type { LanguageModelV4 } from '@ai-sdk/provider';
 import { MemoryManager } from '@/memory/memory-manager';
 import { PromptsManager } from '@/prompts';
 import { AIDER_DESK_PROJECT_RULES_DIR } from '@/constants';
+import { formatToolOutputForUI } from '@/task/streaming-utils';
 import { Task } from '@/task';
 import { Store } from '@/store';
 import logger from '@/logger';
@@ -1275,6 +1276,7 @@ export class Agent {
         let hasOutput = false;
         let hasToolCalls = false;
         const assistantMessage = new AssistantMessageState();
+        const emittedToolResultIds = new Set<string>();
 
         const onStepEnd = async (stepResult: StepResult<typeof toolSet>) => {
           finishReason = stepResult.finishReason;
@@ -1299,6 +1301,7 @@ export class Agent {
               promptContext,
               effectiveAbortSignal,
               !switchedModel,
+              emittedToolResultIds,
             );
             completedStepResult = stepResult;
           } catch (error) {
@@ -1494,7 +1497,16 @@ export class Agent {
                 const [serverName, toolName] = extractServerNameToolName(chunk.toolName);
                 const toolPromptContext = extractPromptContextFromToolResult(chunk.output) ?? promptContext;
                 streamingMessageIds.add(chunk.toolCallId);
-                task.addToolMessage(chunk.toolCallId, serverName, toolName, chunk.input, safeStringifyToolOutput(chunk.output), undefined, toolPromptContext);
+                emittedToolResultIds.add(chunk.toolCallId);
+                task.addToolMessage(
+                  chunk.toolCallId,
+                  serverName,
+                  toolName,
+                  chunk.input,
+                  formatToolOutputForUI(serverName, toolName, chunk.output),
+                  undefined,
+                  toolPromptContext,
+                );
                 task.addLogMessage('loading', undefined, false, promptContext);
               }
             }
@@ -2617,6 +2629,7 @@ export class Agent {
     promptContext?: PromptContext,
     abortSignal?: AbortSignal,
     persistProviderMetadata = true,
+    emittedToolResultIds?: Set<string>,
   ): Promise<ContextMessage[]> {
     logger.info(`Step finished. Reason: ${finishReason} (${rawFinishReason})`, {
       currentResponseId,
@@ -2637,8 +2650,8 @@ export class Agent {
     const usageReport: UsageReportData = this.modelManager.getUsageReport(task, provider, model, usage, providerMetadata);
 
     if (providerMetadata && persistProviderMetadata) {
-      // per-step metadata must not bump updatedAt, otherwise running tasks keep re-sorting in the task list
-      await task.updateTask({ lastAgentProviderMetadata: providerMetadata }, false);
+      // per-step metadata must not bump updatedAt or broadcast task-updated over Socket.IO
+      await task.updateTask({ lastAgentProviderMetadata: providerMetadata }, false, false);
     }
 
     const hasAssistantMessage = content.some((part) => (part.type === 'text' || part.type === 'reasoning') && part.text?.trim());
@@ -2650,6 +2663,25 @@ export class Agent {
     const processToolResult = (toolResult: TypedToolResult<TOOLS>, isLast: boolean) => {
       const [serverName, toolName] = extractServerNameToolName(toolResult.toolName);
       const toolPromptContext = extractPromptContextFromToolResult(toolResult.output) ?? promptContext;
+      const toolUsageReport = !hasAssistantMessage && isLast ? usageReport : undefined;
+
+      if (emittedToolResultIds?.has(toolResult.toolCallId)) {
+        if (!toolUsageReport) {
+          return;
+        }
+        if (typeof task.finalizeToolMessageUsage === 'function') {
+          task.finalizeToolMessageUsage(
+            toolResult.toolCallId,
+            serverName,
+            toolName,
+            toolResult.input,
+            safeStringifyToolOutput(toolResult.output),
+            toolUsageReport,
+            toolPromptContext,
+          );
+          return;
+        }
+      }
 
       // Update the existing tool message with the result
       // Only attach usage report to the last tool message when there is no assistant message
@@ -2658,8 +2690,8 @@ export class Agent {
         serverName,
         toolName,
         toolResult.input,
-        safeStringifyToolOutput(toolResult.output),
-        !hasAssistantMessage && isLast ? usageReport : undefined,
+        formatToolOutputForUI(serverName, toolName, toolResult.output),
+        toolUsageReport,
         toolPromptContext,
       );
     };

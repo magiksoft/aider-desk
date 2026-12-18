@@ -96,3 +96,64 @@ describe('EventManager log identity', () => {
     expect(send).toHaveBeenCalledWith('log', { ...input, id: id ?? expect.any(String) });
   });
 });
+
+describe('EventManager remote response streaming optimizations', () => {
+  it('coalesces remote response-chunk events and flushes them before response-completed while omitting streamed body on Socket.IO', () => {
+    vi.useFakeTimers();
+    try {
+      const send = vi.fn();
+      const windowManager = {
+        getAllWindows: () => [{ isDestroyed: () => false, webContents: { isDestroyed: () => false, isCrashed: () => false, send } }],
+      } as unknown as WindowManager;
+      const manager = new EventManager(windowManager);
+      const socket = { id: 'sock-1', emit: vi.fn() };
+      const sseListener = vi.fn();
+
+      manager.subscribe(socket as any, { eventTypes: ['response-chunk', 'response-completed'] });
+      manager.subscribeSSE('sse-1', sseListener);
+
+      manager.sendResponseChunk({ messageId: 'm1', baseDir: '/p', taskId: 't1', chunk: 'Hello ' });
+      manager.sendResponseChunk({ messageId: 'm1', baseDir: '/p', taskId: 't1', chunk: 'world', reasoning: 'think' });
+
+      // Electron IPC and SSE receive immediately; Socket.IO is coalesced
+      expect(send).toHaveBeenCalledTimes(2);
+      expect(sseListener).toHaveBeenCalledTimes(2);
+      expect(socket.emit).not.toHaveBeenCalled();
+
+      // Completing flushes coalesced chunk FIRST, then sends slim response-completed to Socket.IO
+      const completed = {
+        type: 'response-completed' as const,
+        messageId: 'm1',
+        baseDir: '/p',
+        taskId: 't1',
+        content: 'Hello world',
+        reasoning: 'think',
+        diff: '+diff',
+      };
+      manager.sendResponseCompleted(completed, true);
+
+      expect(socket.emit).toHaveBeenCalledTimes(2);
+      expect(socket.emit).toHaveBeenNthCalledWith(1, 'event', {
+        type: 'response-chunk',
+        data: { messageId: 'm1', baseDir: '/p', taskId: 't1', chunk: 'Hello world', reasoning: 'think' },
+      });
+      expect(socket.emit).toHaveBeenNthCalledWith(2, 'event', {
+        type: 'response-completed',
+        data: {
+          type: 'response-completed',
+          messageId: 'm1',
+          baseDir: '/p',
+          taskId: 't1',
+          content: '',
+          streamed: true,
+        },
+      });
+
+      // Electron IPC and SSE still receive full content/diff
+      expect(send).toHaveBeenLastCalledWith('response-completed', completed);
+      expect(sseListener).toHaveBeenLastCalledWith({ type: 'response-completed', data: completed });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
