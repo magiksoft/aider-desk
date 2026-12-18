@@ -67,6 +67,7 @@ const readApiKeyFromConfFile = (filePath: string, envVarName: string): string | 
           SYNTHETIC_API_KEY: ['synthetic'],
           MISTRAL_API_KEY: ['mistral'],
           MORSE_API_KEY: ['morse'],
+          WORLDROUTER_API_KEY: ['worldrouter'],
           NEURALWATT_API_KEY: ['neuralwatt'],
           LLMAPI_API_KEY: ['llmapi'],
           ATLASCLOUD_API_KEY: ['atlascloud'],
