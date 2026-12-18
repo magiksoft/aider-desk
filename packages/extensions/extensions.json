@@ -12,7 +12,23 @@
         "ui",
         "commands"
       ],
-      "installCount": 13
+      "installCount": 14
+    },
+    {
+      "id": "agent-browser",
+      "name": "Agent Browser",
+      "description": "Browser automation for agents via the agent-browser CLI: navigate, snapshot pages as accessibility trees with element refs, click, fill, screenshot, and run any CLI command. Uses a globally installed agent-browser when available, otherwise the CLI bundled with this extension, and ships version-fresh agent-browser skills.",
+      "folder": "agent-browser",
+      "type": "folder",
+      "hasDependencies": true,
+      "capabilities": [
+        "tools",
+        "skills",
+        "multimodal",
+        "ui"
+      ],
+      "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
+      "installCount": 34
     },
     {
       "id": "custom-task-statuses",
@@ -51,7 +67,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 38
+      "installCount": 40
     },
     {
       "id": "jev",
@@ -125,7 +141,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 81
+      "installCount": 82
     },
     {
       "id": "theme",
@@ -147,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 216
+      "installCount": 220
     },
     {
       "id": "protected-paths",
@@ -205,7 +221,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 118
+      "installCount": 119
     },
     {
       "id": "learn",
@@ -218,7 +234,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 156
+      "installCount": 158
     },
     {
       "id": "legacy-system-prompt",
@@ -324,7 +340,7 @@
         "context",
         "commands"
       ],
-      "installCount": 123
+      "installCount": 125
     },
     {
       "id": "context-autocompletion-words",
@@ -336,7 +352,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 50
+      "installCount": 51
     },
     {
       "id": "lsp",
@@ -349,7 +365,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 137
+      "installCount": 139
     },
     {
       "id": "plannotator",
@@ -364,7 +380,7 @@
         "commands",
         "workflows"
       ],
-      "installCount": 49
+      "installCount": 50
     },
     {
       "id": "programmatic-tool-calls",
@@ -376,7 +392,7 @@
       "capabilities": [
         "tools"
       ],
-      "installCount": 66
+      "installCount": 67
     },
     {
       "id": "ui-placement-demo",
@@ -401,7 +417,7 @@
         "ui",
         "workflows"
       ],
-      "installCount": 33
+      "installCount": 34
     },
     {
       "id": "providers-quota-extension",
@@ -455,7 +471,7 @@
         "tools",
         "search"
       ],
-      "installCount": 59
+      "installCount": 60
     },
     {
       "id": "seek",
@@ -484,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 197
+      "installCount": 198
     },
     {
       "id": "verifier",
@@ -523,7 +539,7 @@
         "providers",
         "agent-loop"
       ],
-      "installCount": 44
+      "installCount": 45
     },
     {
       "id": "auggie-sdk",
@@ -547,7 +563,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 25
+      "installCount": 26
     },
     {
       "id": "cursor-sdk",
@@ -586,7 +602,7 @@
         "events",
         "ui"
       ],
-      "installCount": 68
+      "installCount": 69
     },
     {
       "id": "codegraph",
@@ -599,7 +615,7 @@
         "tools",
         "search"
       ],
-      "installCount": 154
+      "installCount": 156
     },
     {
       "id": "kanban",
@@ -636,7 +652,7 @@
         "agents",
         "example"
       ],
-      "installCount": 97
+      "installCount": 98
     },
     {
       "id": "wigolo",
@@ -686,7 +702,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 256
+      "installCount": 258
     },
     {
       "id": "task-scheduler",
@@ -700,7 +716,7 @@
         "commands",
         "events"
       ],
-      "installCount": 58
+      "installCount": 59
     },
     {
       "id": "reasoning-selector",
@@ -712,7 +728,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 243
+      "installCount": 247
     },
     {
       "id": "dbx",
@@ -763,7 +779,7 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/model-fallback/icon.png",
-      "installCount": 13
+      "installCount": 14
     }
   ]
 }
