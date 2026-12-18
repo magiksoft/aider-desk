@@ -2,9 +2,13 @@
 
 ## [UNRELEASED]
 
+- added configurable Bind Address for the REST API server (overridable via `AIDER_DESK_HOST`) with live rebinding on start/stop, loopback-only binding while stopped, and persisting edited server settings when starting
+- fixed unauthenticated Socket.IO access bypassing server enabled state, Basic Auth and connector token checks, and switched secret comparisons to timing-safe equality
+- fixed disabled Checkbox components still accepting clicks and added disabled styling to Checkbox and Input
 - added `update_task` agent tool to rename tasks, change state (including custom states), archive/unarchive, pin/unpin and change autonomy mode, agent profile or model
 - added `update_task` to the default tool recovery modes so interrupted calls replay instead of being silently dropped
 - updated agent tool guardrails to require registering a default tool recovery mode for every new tool
+- hardened external URL handling by validating http/https schemes before opening links externally or in new windows, replaced shell command strings with argument arrays on Windows/WSL (no more `cmd.exe /c start`), and enforced safe `webPreferences` for embedded `<webview>` elements
 - added Rapid-MLX provider
 
 ## [0.96.0]
