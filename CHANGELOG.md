@@ -14,6 +14,7 @@
 - hardened preload bridge exposure so privileged `window.api`/`window.electron` APIs are only exposed to the trusted application renderer: external pages, other local servers, unrelated file paths and subframes loaded in an application window no longer receive the bridge (fail-closed even if navigation restrictions are bypassed)
 - added extension marketplace at /extensions with automatic discovery of official and community extensions, search, filters, install counts, READMEs and per-extension detail pages, and replaced the manual extensions gallery
 - added a stage (+) button on folders in Updated Files so all untracked files in the folder can be staged with a single click
+- added Rapid-MLX provider
 
 ## [0.96.0]
 

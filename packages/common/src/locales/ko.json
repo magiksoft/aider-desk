@@ -597,6 +597,10 @@
     "baseUrl": "기본 URL",
     "baseUrlPlaceholder": "예: http://localhost:1234/v1"
   },
+  "rapidMlx": {
+    "baseUrl": "기본 URL",
+    "baseUrlPlaceholder": "예: http://localhost:8000/v1"
+  },
   "gpustack": {
     "name": "GPUStack",
     "baseUrl": "기본 URL",
@@ -683,6 +687,7 @@
     "openllm": "OpenLLM",
     "openai-compatible": "OpenAI 호환",
     "openrouter": "OpenRouter",
+    "rapid-mlx": "Rapid-MLX",
     "requesty": "Requesty",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
