@@ -124,8 +124,8 @@ export interface ApplicationAPI {
   resetTask: (baseDir: string, taskId: string) => void;
   restartAiderConnector: (baseDir: string, taskId: string) => void;
   runPrompt: (baseDir: string, taskId: string, prompt: string, mode?: Mode, images?: string[], userMessageId?: string) => void;
-  savePrompt: (baseDir: string, taskId: string, prompt: string) => Promise<void>;
-  saveEditedPrompt: (baseDir: string, taskId: string, messageId: string, prompt: string) => Promise<void>;
+  savePrompt: (baseDir: string, taskId: string, prompt: string, images?: string[]) => Promise<void>;
+  saveEditedPrompt: (baseDir: string, taskId: string, messageId: string, prompt: string, images?: string[]) => Promise<void>;
   redoUserPrompt: (baseDir: string, taskId: string, messageId: string, mode: Mode, updatedPrompt?: string, updatedImages?: string[]) => void;
   resumeTask: (baseDir: string, taskId: string) => void;
   answerQuestion: (baseDir: string, taskId: string, answer: string) => void;
@@ -222,7 +222,7 @@ export interface ApplicationAPI {
   updateExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) => Promise<ExtensionOperationResult>;
   reloadExtension: (filePath: string, projectDir?: string) => Promise<boolean>;
   getTaskStateDefinitions: (projectDir?: string) => Promise<TaskStateDefinition[]>;
-  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string) => Promise<ExtensionUIComponent[]>;
+  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string, extensionId?: string) => Promise<ExtensionUIComponent[]>;
   getUIExtensionData: (extensionId: string, componentId: string, projectDir?: string, taskId?: string) => Promise<unknown>;
   executeUIExtensionAction: (
     extensionId: string,

@@ -74,8 +74,8 @@ const api: ApplicationAPI = {
   resetTask: (baseDir, taskId) => ipcRenderer.send('reset-task', baseDir, taskId),
   restartAiderConnector: (baseDir, taskId) => ipcRenderer.send('restart-aider-connector', baseDir, taskId),
   runPrompt: (baseDir, taskId, prompt, mode, images, userMessageId) => ipcRenderer.send('run-prompt', baseDir, taskId, prompt, mode, images, userMessageId),
-  savePrompt: (baseDir, taskId, prompt) => ipcRenderer.invoke('save-prompt', baseDir, taskId, prompt),
-  saveEditedPrompt: (baseDir, taskId, messageId, prompt) => ipcRenderer.invoke('save-edited-prompt', baseDir, taskId, messageId, prompt),
+  savePrompt: (baseDir, taskId, prompt, images) => ipcRenderer.invoke('save-prompt', baseDir, taskId, prompt, images),
+  saveEditedPrompt: (baseDir, taskId, messageId, prompt, images) => ipcRenderer.invoke('save-edited-prompt', baseDir, taskId, messageId, prompt, images),
   redoUserPrompt: (baseDir, taskId, messageId, mode, updatedPrompt?, updatedImages?) =>
     ipcRenderer.send('redo-user-prompt', baseDir, taskId, messageId, mode, updatedPrompt, updatedImages),
   resumeTask: (baseDir, taskId) => ipcRenderer.send('resume-task', baseDir, taskId),
@@ -182,8 +182,8 @@ const api: ApplicationAPI = {
     ipcRenderer.invoke('update-extension', extensionId, repositoryUrl, projectDir),
   reloadExtension: (filePath: string, projectDir?: string) => ipcRenderer.invoke('reload-extension', filePath, projectDir),
   getTaskStateDefinitions: (projectDir?: string) => ipcRenderer.invoke('get-task-state-definitions', projectDir),
-  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string) =>
-    ipcRenderer.invoke('get-extension-ui-components', placement, projectDir, taskId),
+  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string, extensionId?: string) =>
+    ipcRenderer.invoke('get-extension-ui-components', placement, projectDir, taskId, extensionId),
   getUIExtensionData: (extensionId: string, componentId: string, projectDir?: string, taskId?: string) =>
     ipcRenderer.invoke('get-extension-ui-data', extensionId, componentId, projectDir, taskId),
   executeUIExtensionAction: (extensionId: string, componentId: string, action: string, args: unknown[], projectDir?: string, taskId?: string) =>

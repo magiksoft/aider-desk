@@ -47,12 +47,12 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     void eventsHandler.runPrompt(baseDir, taskId, prompt, mode, images, userMessageId);
   });
 
-  ipcMain.handle('save-prompt', async (_, baseDir: string, taskId: string, prompt: string) => {
-    return await eventsHandler.savePrompt(baseDir, taskId, prompt);
+  ipcMain.handle('save-prompt', async (_, baseDir: string, taskId: string, prompt: string, images?: string[]) => {
+    return await eventsHandler.savePrompt(baseDir, taskId, prompt, images);
   });
 
-  ipcMain.handle('save-edited-prompt', async (_, baseDir: string, taskId: string, messageId: string, prompt: string) => {
-    return await eventsHandler.saveEditedPrompt(baseDir, taskId, messageId, prompt);
+  ipcMain.handle('save-edited-prompt', async (_, baseDir: string, taskId: string, messageId: string, prompt: string, images?: string[]) => {
+    return await eventsHandler.saveEditedPrompt(baseDir, taskId, messageId, prompt, images);
   });
 
   ipcMain.on('answer-question', (_, baseDir: string, taskId: string, answer: string) => {
@@ -421,8 +421,8 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
 
   ipcMain.handle('get-task-state-definitions', (_, projectDir?: string) => eventsHandler.getTaskStateDefinitions(projectDir));
 
-  ipcMain.handle('get-extension-ui-components', (_, placement?: string, projectDir?: string, taskId?: string) => {
-    return eventsHandler.getUIComponents(placement, projectDir, taskId);
+  ipcMain.handle('get-extension-ui-components', (_, placement?: string, projectDir?: string, taskId?: string, extensionId?: string) => {
+    return eventsHandler.getUIComponents(placement, projectDir, taskId, extensionId);
   });
 
   ipcMain.handle('get-extension-ui-data', async (_, extensionId: string, componentId: string, projectDir?: string, taskId?: string) => {

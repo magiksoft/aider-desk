@@ -14,6 +14,13 @@
 - hardened preload bridge exposure so privileged `window.api`/`window.electron` APIs are only exposed to the trusted application renderer: external pages, other local servers, unrelated file paths and subframes loaded in an application window no longer receive the bridge (fail-closed even if navigation restrictions are bypassed)
 - added extension marketplace at /extensions with automatic discovery of official and community extensions, search, filters, install counts, READMEs and per-extension detail pages, and replaced the manual extensions gallery
 - added a stage (+) button on folders in Updated Files so all untracked files in the folder can be staged with a single click
+- fixed agent model selected during onboarding being silently replaced with the first provider's model on later steps (provider broadcasts reset unsaved profile edits), onboarding now persists chosen settings after each step
+- added image support to Save Prompt: pasted images are now stored with the saved prompt, kept when editing or resuming the task, and preserved when resuming saved custom commands
+- fixed OpenCode Go provider failing in Aider ask/code modes with missing `x-opencode-session` header (session ID is now applied to Aider requests)
+- fixed tool messages occasionally showing the generic "Extensions: <tool>" label during streaming instead of the specialized tool component (e.g. BashToolMessage); tool messages now self-heal their server/tool name when the result arrives
+- moved input history into `.aider-desk/input.history` so it is covered by the existing `.aider-desk/` gitignore mechanism even when only using Agent mode, with automatic migration of the legacy `.aider.input.history` file and support for user-configured `--input-history-file` overrides
+- fixed clearing chat or undoing a context change resetting a running task's state to Todo, which hid the stop control; running tasks now stay interruptible across clear and undo
+- fixed extension UI components briefly disappearing and reinitializing when a task is updated or an extension triggers a UI reload; reloads now refresh in place without unmounting unchanged components and only query the target extension when specified
 - added Rapid-MLX provider
 
 ## [0.96.0]
