@@ -20,7 +20,7 @@ import {
   LogMessage,
   Message,
   isAddMessageMessage,
-  isSubscribeEventsMessage,
+  SubscribeEventsMessageSchema,
   isUnsubscribeEventsMessage,
   isWriteToTerminalMessage,
   isReadonlySubscribeEventsMessage,
@@ -35,6 +35,8 @@ import { createCorsOriginValidator } from '@/server/cors';
 import { timingSafeEqualString, verifyBasicAuth } from '@/server/auth';
 import { READONLY_MODE } from '@/constants';
 import { CONNECTOR_TOKEN } from '@/connector/connector-auth';
+
+type SubscriptionAck = (accepted: boolean) => void;
 
 enum SocketClientRole {
   Connector = 'connector',
@@ -91,6 +93,8 @@ export class ConnectorManager {
         origin: createCorsOriginValidator(this.store),
         methods: ['GET', 'POST'],
       },
+      // ws only applies the outbound threshold when server context takeover is disabled.
+      perMessageDeflate: { threshold: 1024, serverNoContextTakeover: true },
       pingTimeout: 600_000, // 10 minutes
       maxHttpBufferSize: 1e8, // Increase payload size to 100 MB
     });
@@ -151,7 +155,7 @@ export class ConnectorManager {
         logger.info('Socket.IO transport upgraded', { socketId: socket.id, transport: transport.name });
       });
 
-      socket.on('message', (message) => this.processMessage(socket, message));
+      socket.on('message', (message, ack) => this.processMessage(socket, message, typeof ack === 'function' ? ack : undefined));
       socket.on('log', (message) => {
         if (socket.data.clientRole !== SocketClientRole.Connector) {
           logger.warn('Forcing socket disconnect: log event from non-connector client', {
@@ -216,7 +220,7 @@ export class ConnectorManager {
     });
   }
 
-  private processMessage = (socket: Socket, message: Message) => {
+  private processMessage = (socket: Socket, message: Message, ack?: SubscriptionAck) => {
     try {
       const clientRole = socket.data.clientRole as SocketClientRole | undefined;
 
@@ -246,7 +250,7 @@ export class ConnectorManager {
         }
 
         if (clientRole === SocketClientRole.Client) {
-          this.processClientMessage(socket, message);
+          this.processClientMessage(socket, message, ack);
           return;
         }
 
@@ -302,17 +306,17 @@ export class ConnectorManager {
     socket.disconnect(true);
   };
 
-  private processClientMessage = (socket: Socket, message: Message) => {
-    if (isSubscribeEventsMessage(message)) {
-      logger.info('Subscribing to events', {
-        socketId: socket.id,
-        eventTypes: message.eventTypes,
-        baseDirs: message.baseDirs,
-      });
-      this.eventManager.subscribe(socket, {
-        eventTypes: message.eventTypes,
-        baseDirs: message.baseDirs,
-      });
+  private processClientMessage = (socket: Socket, message: Message, ack?: SubscriptionAck) => {
+    if (message.action === 'subscribe-events') {
+      const parsed = SubscribeEventsMessageSchema.safeParse(message);
+      if (!parsed.success) {
+        logger.warn('Invalid event subscription', { socketId: socket.id });
+        ack?.(false);
+        return;
+      }
+      const { eventTypes, baseDirs, eventScopes } = parsed.data;
+      this.eventManager.subscribe(socket, { eventTypes, baseDirs, eventScopes });
+      ack?.(true);
       return;
     }
     if (isUnsubscribeEventsMessage(message)) {

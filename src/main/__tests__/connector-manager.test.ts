@@ -8,6 +8,7 @@ import type { ProjectManager } from '@/project';
 import type { EventManager } from '@/events';
 import type { EventsHandler } from '@/events-handler';
 
+const createServer = vi.fn();
 const CLOSE_TIMEOUT_MS = 2000;
 const TEST_CONNECTOR_TOKEN = 'a'.repeat(64);
 
@@ -186,7 +187,8 @@ beforeEach(async () => {
 
   vi.doMock('socket.io', () => ({
     Server: class {
-      constructor() {
+      constructor(server: HttpServer, options: unknown) {
+        createServer(server, options);
         return ioMock;
       }
     },
@@ -238,6 +240,15 @@ const runHandshake = (socket: MockSocket): Error | undefined => {
   });
   return error;
 };
+
+it('enables WebSocket compression with an effective threshold for small streaming events', () => {
+  expect(createServer).toHaveBeenCalledWith(
+    httpServer,
+    expect.objectContaining({
+      perMessageDeflate: { threshold: 1024, serverNoContextTakeover: true },
+    }),
+  );
+});
 
 describe('ConnectorManager.close', () => {
   it('closes idle connections immediately, then waits for io.close when it resolves in time', async () => {
@@ -366,6 +377,36 @@ describe('ConnectorManager role-based message enforcement', () => {
     socket.handlers.log({ level: 'info', message: 'spoofed' });
     expect(addLogMessageMock).not.toHaveBeenCalled();
     expect(socket.disconnect).toHaveBeenCalledWith(true);
+  });
+
+  it('acknowledges scoped subscriptions only after applying them', () => {
+    serverSettings.enabled = true;
+    const socket = createMockSocket();
+    expect(runHandshake(socket)).toBeUndefined();
+    connectionListener(socket);
+    const ack = vi.fn();
+    const eventScopes = { log: { tasks: [{ baseDir: '/project', taskId: 'task-1' }] } };
+    socket.handlers.message({ action: 'subscribe-events', eventTypes: ['log'], eventScopes }, ack);
+    expect(eventManagerMock.subscribe).toHaveBeenCalledWith(socket, { eventTypes: ['log'], eventScopes });
+    expect(eventManagerMock.subscribe).toHaveBeenCalledBefore(ack);
+    expect(ack).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it.each([
+    { eventTypes: 'log' },
+    { baseDirs: [null] },
+    { eventScopes: { log: { baseDirs: [7] } } },
+    { eventScopes: { log: { tasks: [null] } } },
+    { eventScopes: { log: { taskDirs: [{ baseDir: '/project' }] } } },
+  ])('rejects invalid subscriptions without replacing the active filters: %j', (invalid) => {
+    serverSettings.enabled = true;
+    const socket = createMockSocket();
+    expect(runHandshake(socket)).toBeUndefined();
+    connectionListener(socket);
+    const ack = vi.fn();
+    socket.handlers.message({ action: 'subscribe-events', ...invalid }, ack);
+    expect(eventManagerMock.subscribe).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('disconnects pre-existing client socket if server is stopped or readonly mode is enabled at runtime', () => {
