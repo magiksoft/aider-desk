@@ -827,7 +827,7 @@ Neuralwatt provides hosted models through an OpenAI-compatible API.
 
 1. Create an API key in the [NotHoly console](https://notholy.com/console/api-keys)
 2. Open the **Model Library**, add a **NotHoly** profile, and paste your API key
-3. Select a model from the discovered list, for example `notholy-vector-1214`
+3. Select a model from the discovered list, for example `notholy-vector`
 
 ### Important Notes
 
