@@ -1,6 +1,6 @@
 # Changelog
 
-## [UNRELEASED]
+## [0.97.0]
 
 - added configurable Bind Address for the REST API server (overridable via `AIDER_DESK_HOST`) with live rebinding on start/stop, loopback-only binding while stopped, and persisting edited server settings when starting
 - fixed unauthenticated Socket.IO access bypassing server enabled state, Basic Auth and connector token checks, and switched secret comparisons to timing-safe equality
@@ -24,6 +24,11 @@
 - added compression for large REST responses and WebSocket messages
 - reduced browser traffic with project and task-specific event subscriptions
 - added project-wide terminal pinning across tasks, tab renaming and drag-and-drop reordering
+- reduced data transfer for live tool previews by streaming only changes to tool arguments
+- fixed missing final messages after reconnecting to tasks that finished while the browser was disconnected
+- fixed npm detection during extension installation and in custom commands
+- added event-driven `POST /api/project/tasks/wait` endpoint returning task completion, plan/tool approval, question, error, interrupt and deletion states with last message preview and changed files count
+- extended the MCP server (0.4.0) with `wait_for_task` tool for waiting on background tasks with progress heartbeats
 - added Rapid-MLX provider
 
 ## [0.96.0]

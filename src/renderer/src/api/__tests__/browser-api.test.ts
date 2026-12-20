@@ -7,6 +7,10 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
   on: vi.fn(),
+  once: vi.fn(),
+  off: vi.fn(),
+  connect: vi.fn(),
+  connected: vi.fn(() => true),
   emitWithAck: vi.fn().mockResolvedValue(true),
 }));
 
@@ -20,8 +24,14 @@ vi.mock('axios', () => ({
 
 vi.mock('socket.io-client', () => ({
   io: () => ({
-    connected: true,
+    get connected() {
+      return mocks.connected();
+    },
+    active: true,
+    connect: mocks.connect,
     on: mocks.on,
+    once: mocks.once,
+    off: mocks.off,
     timeout: () => ({ emitWithAck: mocks.emitWithAck }),
     io: { on: vi.fn() },
   }),
@@ -266,6 +276,7 @@ describe('BrowserApi scoped event subscriptions', () => {
     expect(mocks.emitWithAck).toHaveBeenCalledTimes(1);
     expect(mocks.emitWithAck).toHaveBeenCalledWith('message', {
       action: 'subscribe-events',
+      toolInputDeltas: true,
       eventTypes: ['response-chunk', 'settings-updated', 'task-updated', 'updated-files-updated'],
       eventScopes: {
         'settings-updated': { all: true },
@@ -286,6 +297,7 @@ describe('BrowserApi scoped event subscriptions', () => {
     expect(mocks.emitWithAck).toHaveBeenCalledTimes(2);
     expect(mocks.emitWithAck).toHaveBeenLastCalledWith('message', {
       action: 'subscribe-events',
+      toolInputDeltas: true,
       eventTypes: [],
       eventScopes: {},
     });
@@ -359,6 +371,41 @@ describe('BrowserApi scoped event subscriptions', () => {
     expect(mocks.emitWithAck.mock.calls[0][1].eventScopes.log.tasks).toEqual([{ baseDir: '/project', taskId: 'task-1' }]);
   });
 
+  it('waits for an active socket handshake instead of sending a duplicate CONNECT', async () => {
+    const api = new BrowserApi();
+    mocks.connected.mockReturnValue(false);
+    const tasks = api.getTasks('/project');
+    mocks.connected.mockReturnValue(true);
+    expect(mocks.connect).not.toHaveBeenCalled();
+    expect(mocks.get).not.toHaveBeenCalled();
+
+    mocks.once.mock.calls.find(([event]) => event === 'connect')![1]();
+    await tasks;
+    expect(mocks.get).toHaveBeenCalledWith('/project/tasks', expect.anything());
+  });
+
+  it('resyncs only on subsequent socket connections and waits for the new subscription acknowledgement', async () => {
+    const api = new BrowserApi();
+    const onConnect = mocks.on.mock.calls.find(([event]) => event === 'connect')![1];
+    const onDisconnect = mocks.on.mock.calls.find(([event]) => event === 'disconnect')![1];
+    const resync = vi.fn(() => api.getTasks('/project'));
+    api.addSocketReconnectListener(resync);
+    onConnect();
+    expect(resync).not.toHaveBeenCalled();
+
+    onDisconnect();
+    const ack = Promise.withResolvers<boolean>();
+    mocks.emitWithAck.mockReturnValueOnce(ack.promise);
+    onConnect();
+    expect(resync).toHaveBeenCalledOnce();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.get).not.toHaveBeenCalledWith('/project/tasks', expect.anything());
+
+    ack.resolve(true);
+    await resync.mock.results[0].value;
+    expect(mocks.get).toHaveBeenCalledWith('/project/tasks', expect.anything());
+  });
+
   it('re-emits current active subscriptions on socket connect/reconnect', async () => {
     const api = new BrowserApi();
     api.addLogListener('/project', 'task-1', vi.fn());
@@ -371,6 +418,7 @@ describe('BrowserApi scoped event subscriptions', () => {
     expect(mocks.emitWithAck).toHaveBeenCalledTimes(1);
     expect(mocks.emitWithAck).toHaveBeenCalledWith('message', {
       action: 'subscribe-events',
+      toolInputDeltas: true,
       eventTypes: ['log'],
       eventScopes: {
         log: { tasks: [{ baseDir: '/project', taskId: 'task-1' }] },
