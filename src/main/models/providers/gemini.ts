@@ -1,7 +1,6 @@
 import { ContextUserMessage, Model, ModelInfo, ProviderProfile, SettingsData, UsageReportData, VoiceSession, Reasoning } from '@common/types';
 import { DEFAULT_VOICE_SYSTEM_INSTRUCTIONS, GeminiProvider, GeminiVoiceModel, isGeminiProvider, LlmProvider } from '@common/agent';
 import { createGoogle, google, type GoogleLanguageModelOptions } from '@ai-sdk/google';
-import { Modality } from '@google/genai';
 import { v4 as uuidv4 } from 'uuid';
 
 import type { LanguageModel, LanguageModelUsage, ModelMessage, ToolSet } from 'ai';
@@ -254,7 +253,7 @@ const createGeminiVoiceSession = async (profile: ProviderProfile, settings: Sett
   }
 
   try {
-    const { GoogleGenAI } = await import('@google/genai');
+    const { GoogleGenAI, Modality } = await import('@google/genai');
     const client = new GoogleGenAI({
       apiKey,
     });

@@ -86,6 +86,11 @@ describe('manager cleanup', () => {
     vi.restoreAllMocks();
   });
 
+  it('leaves memory initialization to the first memory request', async () => {
+    await init();
+    expect(managers.MemoryManager.init).not.toHaveBeenCalled();
+  });
+
   it.each(['ProjectManager', 'TelemetryManager', 'DataManager'])('forces exit after ten seconds when %s hangs', async (manager) => {
     vi.useFakeTimers();
     const stalled = createDeferred();

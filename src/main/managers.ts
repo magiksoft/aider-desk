@@ -92,11 +92,7 @@ export const initManagers = async (store: Store, windowManager?: WindowManager):
   // Opt-in diagnostics (AIDER_DESK_DIAGNOSTICS=true); no-op otherwise
   startEventLoopMonitor();
 
-  // Initialize memory manager (non-blocking - heavy operation with lazy loading)
   const memoryManager = new MemoryManager(store);
-  memoryManager.init().catch((error) => {
-    logger.error('[Memory] Memory system initialization failed, continuing without memories:', error);
-  });
 
   // Initialize extension manager (non-blocking - errors should not crash app)
   const extensionManager = new ExtensionManager(store, modelManager, eventManager, telemetryManager, memoryManager, mcpConfigManager);

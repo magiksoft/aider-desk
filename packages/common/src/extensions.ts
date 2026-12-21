@@ -1966,7 +1966,7 @@ export interface MemoryContext {
   getAllMemories(): Promise<MemoryEntry[]>;
 
   /**
-   * Check if the memory system is enabled and initialized
+   * Check if memory is enabled. Storage and embeddings initialize on demand.
    */
   isMemoryEnabled(): boolean;
 

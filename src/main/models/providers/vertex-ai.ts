@@ -1,8 +1,5 @@
-import { v1beta1 } from '@google-cloud/aiplatform';
-import { GoogleAuth } from 'google-auth-library';
 import { Model, ModelInfo, ProviderProfile, Reasoning, SettingsData, UsageReportData } from '@common/types';
 import { isVertexAiProvider, LlmProvider, VertexAiProvider } from '@common/agent';
-import { createVertex } from '@ai-sdk/google-vertex';
 
 import type { LanguageModel, LanguageModelUsage } from 'ai';
 import type { SharedV4ProviderOptions } from '@ai-sdk/provider';
@@ -39,20 +36,12 @@ export const loadVertexAIModels = async (profile: ProviderProfile, settings: Set
   }
 
   try {
-    let auth: GoogleAuth;
-    if (googleCloudCredentialsJson) {
-      // Use provided credentials JSON
-      auth = new GoogleAuth({
-        credentials: JSON.parse(googleCloudCredentialsJson),
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-      });
-    } else {
-      // Use default credentials (e.g., gcloud, environment variables, or service account)
-      auth = new GoogleAuth({
-        scopes: ['https://www.googleapis.com/auth/cloud-platform'],
-      });
-    }
-
+    const { GoogleAuth } = await import('google-auth-library');
+    const auth = new GoogleAuth({
+      ...(googleCloudCredentialsJson && { credentials: JSON.parse(googleCloudCredentialsJson) }),
+      scopes: ['https://www.googleapis.com/auth/cloud-platform'],
+    });
+    const { v1beta1 } = await import('@google-cloud/aiplatform');
     const clientOptions = {
       apiEndpoint: 'aiplatform.googleapis.com',
       auth,
@@ -118,7 +107,7 @@ export const getVertexAiAiderMapping = (provider: ProviderProfile, modelId: stri
 };
 
 // === LLM Creation Functions ===
-export const createVertexAiLlm = (profile: ProviderProfile, model: Model, settings: SettingsData, projectDir: string): LanguageModel => {
+export const createVertexAiLlm = async (profile: ProviderProfile, model: Model, settings: SettingsData, projectDir: string): Promise<LanguageModel> => {
   const provider = profile.provider as VertexAiProvider;
   let project = provider.project;
   let location = provider.location;
@@ -147,6 +136,7 @@ export const createVertexAiLlm = (profile: ProviderProfile, model: Model, settin
     location = 'global';
   }
 
+  const { createVertex } = await import('@ai-sdk/google-vertex');
   const vertexProvider = createVertex({
     project,
     location,
