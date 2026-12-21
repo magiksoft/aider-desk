@@ -407,7 +407,7 @@ Groq offers ultra-fast inference with specialized hardware acceleration.
 ### Important Notes
 
 - **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
-- **Embeddings**: Hopscotch does not serve embeddings; only chat models are listed
+- **Embeddings**: Hopscotch also serves embedding models at `/v1/embeddings`, but AiderDesk does not route embeddings to it yet; only chat models are listed
 
 ---
 
