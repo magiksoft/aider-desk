@@ -142,18 +142,18 @@ Use any Anthropic-compatible API endpoint (e.g., third-party proxies, self-hoste
 
 ## Atlas Cloud
 
-[Atlas Cloud](https://www.atlascloud.ai/) provides access to open-weight and proprietary models (for example DeepSeek, Qwen, Kimi and GLM) through an OpenAI-compatible API at `https://api.atlascloud.ai/v1`.
+[Atlas Cloud](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=aider-desk) provides access to open-weight and proprietary models (for example DeepSeek, Qwen, Kimi and GLM) through an OpenAI-compatible API at `https://api.atlascloud.ai/v1`.
 
 ### Configuration Parameters
 
 - **API Key**: Your Atlas Cloud API key
   - Environment variable: `ATLASCLOUD_API_KEY`
-  - Get your API key from the [Atlas Cloud console](https://www.atlascloud.ai/)
+  - Get your API key from the [Atlas Cloud console](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=aider-desk)
 - **Models**: Discovered automatically from the `/v1/models` endpoint after the key is provided
 
 ### Setup
 
-1. Create an API key in the [Atlas Cloud console](https://www.atlascloud.ai/)
+1. Create an API key in the [Atlas Cloud console](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=aider-desk)
 2. Open the **Model Library**, add an **Atlas Cloud** profile, and paste your API key
 3. Or set the `ATLASCLOUD_API_KEY` environment variable (a profile is then added automatically)
 4. Select a model from the discovered list, for example `deepseek-ai/deepseek-v4-flash`
