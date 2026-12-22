@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="320" viewBox="0 0 1440 320" fill="none">
+  <style>
+    .traffic { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .traffic { display: inline; stroke-dasharray: 0.1 329.9; stroke-linecap: round; stroke-width: 7; }
+      .traffic use { animation: flow 5s linear infinite; }
+      .traffic .fork { animation-duration: 6s; animation-delay: -2s; }
+      .traffic .join { animation-duration: 4.5s; animation-delay: -3s; }
+      @keyframes flow { to { stroke-dashoffset: -330; } }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#64748b" opacity=".32"/>
+    </pattern>
+    <linearGradient id="fade" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".3" stop-color="white"/>
+      <stop offset=".66" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="grid"><path fill="url(#fade)" d="M0 0h1440v320H0z"/></mask>
+    <g id="commit" fill="#bfdbfe" stroke="#3b82f6" stroke-width="1.5">
+      <circle r="5"/>
+    </g>
+    <g id="merge" fill="#2563eb">
+      <circle r="13" opacity=".16"/>
+      <circle r="7" stroke="#93c5fd" stroke-width="1.5"/>
+      <path d="m-3 0 2 2 4-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <path fill="url(#dots)" mask="url(#grid)" d="M0 0h1440v320H0z"/>
+  <g stroke="#6091e7" stroke-opacity=".62" stroke-width="1.6">
+    <path id="main" d="M0 110h190c60 0 40 60 100 60h100c60 0 40 60 100 60h460c60 0 40-60 100-60h200c60 0 40-60 100-60h90"/>
+    <path id="left" d="M0 190h50c60 0 40-80 100-80M70 110c60 0 40-60 100-60h60c60 0 40 120 100 120"/>
+    <path id="right" d="M1090 170c60 0 40-100 100-100h80c60 0 40 40 100 40M1210 170c60 0 40 60 100 60h130"/>
+    <path opacity=".65" stroke-dasharray="4 5" d="M0 250h90c60 0 50-80 110-80h90M1150 170c60 0 40-40 100-40h40"/>
+  </g>
+  <g class="traffic" stroke="#3b82f6">
+    <use href="#main"/>
+    <use href="#left" class="fork" stroke="#8657eb"/>
+    <use href="#right" class="join" stroke="#8657eb"/>
+  </g>
+  <use href="#commit" x="50" y="190"/><use href="#commit" x="70" y="110"/>
+  <use href="#commit" x="190" y="50"/><use href="#commit" x="190" y="110"/>
+  <use href="#merge" x="330" y="170"/><use href="#commit" x="1090" y="170"/>
+  <use href="#commit" x="1210" y="70"/><use href="#commit" x="1210" y="170"/>
+  <use href="#commit" x="1370" y="230"/><use href="#merge" x="1370" y="110"/>
+</svg>

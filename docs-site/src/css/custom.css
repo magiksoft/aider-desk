@@ -25,6 +25,8 @@
   --ifm-font-family-monospace: 'Ubuntu Sans Mono', 'Sono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace;
 
   /* Modern AiderDesk Landing Page Tokens */
+  --ad-page-background: radial-gradient(ellipse at top, var(--ad-accent-glow), transparent 70%) no-repeat 50% 0 / 100% 32rem, var(--ad-bg);
+  --ad-accent-gradient: linear-gradient(120deg, var(--ad-accent), #8657eb);
   --ad-bg: #f8fafc;
   --ad-bg-card: rgba(255, 255, 255, 0.95);
   --ad-bg-card-hover: rgba(255, 255, 255, 1);

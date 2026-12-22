@@ -1,0 +1,74 @@
+.shot {
+  margin: 0;
+  min-width: 0;
+}
+.shot .enlarge {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  position: relative;
+  display: block;
+  cursor: zoom-in;
+}
+.enlarge img {
+  display: block;
+  width: 100%;
+  max-height: 390px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.enlarge span {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border-radius: 6px;
+  border: 1px solid #fff4;
+  background: var(--ad-code-bg);
+  color: white;
+  font: 500 20px/32px system-ui;
+  width: 34px;
+}
+.enlarge:hover span {
+  color: var(--contrast);
+  background: var(--accent);
+}
+.shot figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+}
+.dialog {
+  max-width: 96vw;
+  max-height: 96vh;
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  background: var(--ad-code-bg);
+}
+.dialog::backdrop {
+  background: rgb(2 6 23 / 85%);
+}
+.dialog button {
+  width: 100%;
+  display: block;
+  border: none;
+  text-align: right;
+  background: var(--ad-code-bg);
+  color: #fff;
+  padding: 8px 18px;
+}
+.dialog button:focus-visible {
+  outline-offset: -3px;
+  outline-color: #fff;
+}
+.dialog div {
+  overflow: auto;
+  max-height: 80vh;
+}
+.dialog img {
+  display: block;
+  max-width: max(94vw, 840px);
+}

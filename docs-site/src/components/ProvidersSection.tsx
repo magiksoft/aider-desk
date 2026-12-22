@@ -1,106 +1,66 @@
-import { clsx } from 'clsx';
 import Link from '@docusaurus/Link';
-import { CpuIcon, ArrowRightIcon } from './Icons';
+import { ArrowRightIcon } from './Icons';
+import { ProductShot } from './ProductShot';
+import base from '../pages/index.module.css';
 import styles from './ProvidersSection.module.css';
 
-type ProviderItem = {
-  name: string;
-  category: string;
-  models: string;
-  features: string;
-};
-
-const PROVIDERS: ProviderItem[] = [
-  {
-    name: 'Anthropic',
-    category: 'Reasoning & Coding',
-    models: 'Claude Fable 5.2, Claude Haiku 5.5',
-    features: 'Extended thinking, prompt caching, vision support',
-  },
-  {
-    name: 'OpenAI',
-    category: 'Frontier Models',
-    models: 'GPT-6 Sol, GPT-6.1 Terra, GPT-6 Luna',
-    features: 'Reasoning effort levels, fast tool calls',
-  },
-  {
-    name: 'Google',
-    category: 'Massive Context',
-    models: 'Gemini 4 Carbon, Gemini 4 Hydrogen, Gemini 4 Argon',
-    features: '1M+ token context window, ultra-low latency',
-  },
-  {
-    name: 'DeepSeek',
-    category: 'Open Weights & Hosted',
-    models: 'DeepSeek V4 Pro, DeepSeek V4.1 Flash',
-    features: 'Exceptional math/code reasoning at low cost',
-  },
-  {
-    name: 'Ollama & LM Studio',
-    category: '100% Local & Offline',
-    models: 'Qwen4 Max, GLM-5.3, Muse Ember, Llama 4',
-    features: 'Zero external network calls, air-gapped security',
-  },
-  {
-    name: 'Enterprise Cloud',
-    category: 'Enterprise VPC',
-    models: 'AWS Bedrock, Azure OpenAI, GCP Vertex AI',
-    features: 'Corporate compliance, IAM & VPC endpoint support',
-  },
-  {
-    name: 'High-Speed Hubs',
-    category: 'Inference Engines',
-    models: 'Groq, Cerebras, OpenRouter, Mistral, xAI',
-    features: 'Hundreds of specialized models & LPU inference speed',
-  },
-  {
-    name: 'Custom Endpoints',
-    category: 'Any OpenAI-Compatible API',
-    models: 'vLLM, LiteLLM, LocalAI, text-generation-webui',
-    features: 'Connect any custom model URL with bearer auth',
-  },
-];
-
-type Props = {
-  className?: string;
-};
-
-export const ProvidersSection = ({ className }: Props) => {
-  return (
-    <section className={clsx(styles.section, className)}>
-      <div className={styles.header}>
-        <div className={styles.sectionBadge}>Universal Model Support</div>
-        <h2 className={styles.heading}>Bring any model. Switch mid-task.</h2>
-        <p className={styles.subheading}>
-          No artificial restrictions. Connect directly using your own API keys or run completely offline with local weights.
+export const ProvidersSection = () => (
+  <section className={base.wrap} aria-labelledby="models-title">
+    <div className={base.label}>Models &amp; usage</div>
+    <h2 id="models-title">Choose a model for each task.</h2>
+    <div className={styles.options}>
+      <div>
+        <h3>Connect a provider</h3>
+        <p>
+          Bring your OpenAI, Anthropic, Gemini or OpenRouter API key, or sign in with a supported subscription. Switch models
+          mid-task without starting a new conversation.
         </p>
       </div>
-
-      <div className={styles.grid}>
-        {PROVIDERS.map((provider) => (
-          <div key={provider.name} className={styles.card}>
-            <div className={styles.cardHeader}>
-              <div className={styles.iconBox}>
-                <CpuIcon size={18} />
-              </div>
-              <div className={styles.titleBox}>
-                <h3 className={styles.providerName}>{provider.name}</h3>
-                <span className={styles.providerCategory}>{provider.category}</span>
-              </div>
-            </div>
-            <div className={styles.modelsList}>{provider.models}</div>
-            <div className={styles.featuresList}>{provider.features}</div>
-          </div>
-        ))}
+      <div>
+        <h3>Run locally or on your own infrastructure</h3>
+        <p>
+          Connect Ollama, LM Studio or an OpenAI-compatible endpoint. You can also use Azure OpenAI, Amazon Bedrock or Google
+          Vertex AI.
+        </p>
       </div>
-
-      <div className={styles.footerNote}>
-        <span>Need a custom provider? Configure custom endpoints in Settings or models.json.</span>
-        <Link to="/docs/configuration/providers" className={styles.docsLink}>
-          <span>View all supported providers</span>
-          <ArrowRightIcon size={14} />
-        </Link>
+    </div>
+    <Link className={base.link} to="/docs/configuration/providers">
+      All providers and sign-in options <ArrowRightIcon />
+    </Link>
+    <div className={styles.gallery}>
+      <ProductShot
+        src="/img/home/providers.webp"
+        alt="AiderDesk model library with local and hosted providers"
+        caption="Browse available models by provider."
+      />
+      <ProductShot
+        src="/img/home/usage.webp"
+        alt="Usage dashboard showing token usage over time and the share used by each model"
+        caption="Compare token use by model, project and date range."
+      />
+    </div>
+    <div className={styles.details}>
+      <div>
+        <h3>Keep an eye on spending</h3>
+        <p>
+          See how much context a task is using and track estimated API costs where pricing is available.{' '}
+          <Link to="/docs/features/usage-dashboard">Explore the usage dashboard.</Link>
+        </p>
       </div>
-    </section>
-  );
-};
+      <div>
+        <h3>Control what the agent can do</h3>
+        <p>
+          Set up <Link to="/docs/agent-mode/agent-profiles">agent profiles</Link> with different models, instructions and tools.
+          Decide which commands can run automatically and which need your approval.
+        </p>
+      </div>
+      <div>
+        <h3>Recover interrupted work</h3>
+        <p>
+          <Link to="/docs/features/task-recovery">Task recovery</Link> saves completed tool results. When you reopen the project,
+          the agent can resume interrupted work according to each tool’s recovery rules.
+        </p>
+      </div>
+    </div>
+  </section>
+);

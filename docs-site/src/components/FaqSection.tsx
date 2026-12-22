@@ -1,106 +1,75 @@
-import { useState } from 'react';
+import Link from '@docusaurus/Link';
 import { clsx } from 'clsx';
 import { ChevronDownIcon } from './Icons';
+import base from '../pages/index.module.css';
 import styles from './FaqSection.module.css';
 
-type FaqItem = {
-  question: string;
-  answer: string;
-};
-
-const FAQS: FaqItem[] = [
+const questions = [
   {
-    question: 'How does AiderDesk relate to Aider?',
+    question: 'Is AiderDesk just a GUI for Aider?',
     answer:
-      'AiderDesk brings a visual desktop studio, multi-agent orchestration, Git worktree task isolation, a TypeScript extension system, and a headless REST/WebSocket server to Aider’s world-class code-editing foundation.',
+      'That’s how it started. Today AiderDesk has its own coding agent with built-in tools. You can use Agent mode without setting up the Aider CLI yourself. Aider-based modes are still available if you prefer them.',
   },
   {
-    question: 'How do Git Worktrees prevent my code from breaking?',
+    question: 'Do I have to switch IDEs?',
     answer:
-      'Each task executes in its own dedicated Git worktree directory on a separate branch. The agent can build, refactor, and run test suites without touching your active editor, working tree, or uncommitted files. You review changes and merge with one click.',
+      'No. Keep editing in your current IDE and use AiderDesk for a task, a review or a whole project. You decide how much to delegate.',
   },
   {
-    question: 'Will AiderDesk Desktop stay free?',
+    question: 'What does it cost?',
     answer:
-      'Yes. AiderDesk Desktop will remain free forever for individual developers and open source under Apache 2.0. Bring your own API keys (BYOK) and pay your provider directly with zero markup from AiderDesk, or run local models.',
+      'AiderDesk Desktop is free for individual developers and open source under Apache 2.0. With your own API keys you pay the provider directly, without an AiderDesk markup. Model charges and subscription limits still apply.',
   },
   {
-    question: 'Do I need Teams or Cloud to use AiderDesk?',
-    answer:
-      'No. Desktop stays local-first. Your tasks, memories, and agent profiles work locally without a subscription. Teams and Cloud are optional services we’re exploring for team management and cross-device sync. Join either waitlist to help us decide what to build first.',
+    question: 'Do I need an API key? Can I use a subscription?',
+    answer: (
+      <>
+        You can connect a local model, use a provider API key or connect a supported subscription. Some plans still require a key.{' '}
+        <Link to="/docs/configuration/providers">Check your provider.</Link>
+      </>
+    ),
   },
   {
-    question: 'Could AiderDesk read what I sync with Cloud?',
+    question: 'Where does my code go?',
     answer:
-      'The plan is zero-knowledge, end-to-end encryption. Your device would encrypt tasks, memories, agent profiles, and settings before upload. Only your authorized devices would hold the keys to decrypt them. AiderDesk servers would store encrypted content, not readable code. This applies to Cloud sync, not to requests you send to a model provider.',
+      'AiderDesk works with files on your machine. Hosted models receive the prompts and code context sent to them. You can choose a local model instead. Tools and extensions can also connect to external services, so check what you enable.',
   },
   {
-    question: 'Can I run AiderDesk completely offline?',
-    answer:
-      'Yes. Point AiderDesk to a local model runner such as Ollama, LM Studio, or vLLM running on localhost. In local mode, zero telemetry or source code ever leaves your computer.',
+    question: 'Does every task get its own branch?',
+    answer: (
+      <>
+        No. Local mode works in your current checkout. Worktree mode gives a task a separate checkout and branch. It separates Git
+        changes; it isn’t a security sandbox. <Link to="/docs/features/git-worktrees">How worktrees work.</Link>
+      </>
+    ),
   },
   {
-    question: 'Can I use AiderDesk in headless mode or on remote servers?',
+    question: 'Do I need to know TypeScript to create an extension?',
     answer:
-      'Yes. Install globally with `npm i -g @aiderdesk/aiderdesk` and launch `aiderdesk`, or use our official Docker image `ghcr.io/magiksoft/aider-desk`. You can access the complete interface through your web browser or automate tasks over HTTP/WebSocket from CI/CD.',
+      'You can start by describing what you do by hand. The agent can write the TypeScript and help explain it. Review and test the code before relying on it, just as you would with a change to your project.',
   },
   {
-    question: 'How does MCP (Model Context Protocol) work in AiderDesk?',
-    answer:
-      'AiderDesk functions both as an MCP client (connecting your agents to external database, search, and API tools) and as an MCP server (allowing Cursor, Claude Desktop, or custom IDEs to dispatch coding tasks to AiderDesk).',
+    question: 'Do I need Teams or Cloud?',
+    answer: 'No. Both are ideas we’re exploring. Your desktop projects, tasks and extensions work without either service.',
   },
 ];
 
-type Props = {
-  className?: string;
-};
-
-export const FaqSection = ({ className }: Props) => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
-  const handleToggle = (index: number) => {
-    setOpenIndex(openIndex === index ? null : index);
-  };
-
-  return (
-    <section className={clsx(styles.section, className)}>
-      <div className={styles.header}>
-        <div className={styles.sectionBadge}>Frequently Asked Questions</div>
-        <h2 className={styles.heading}>Frequently Asked Questions</h2>
-        <p className={styles.subheading}>
-          Everything you need to know about AiderDesk architecture, pricing, and isolation.
-        </p>
-      </div>
-
-      <div className={styles.faqList}>
-        {FAQS.map((faq, index) => {
-          const isOpen = openIndex === index;
-          return (
-            <div
-              key={faq.question}
-              className={clsx(styles.faqItem, isOpen && styles.faqItemOpen)}
-            >
-              <button
-                type="button"
-                className={styles.questionButton}
-                onClick={() => handleToggle(index)}
-                aria-expanded={isOpen}
-              >
-                <span className={styles.questionText}>{faq.question}</span>
-                <ChevronDownIcon
-                  size={18}
-                  className={clsx(styles.chevron, isOpen && styles.chevronRotated)}
-                />
-              </button>
-              {isOpen && (
-                <div className={styles.answerWrapper}>
-                  <p className={styles.answerText}>{faq.answer}</p>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-};
+export const FaqSection = () => (
+  <section className={clsx(base.wrap, styles.faq)} aria-labelledby="faq-title">
+    <div>
+      <div className={base.label}>FAQ</div>
+      <h2 id="faq-title">Before you start.</h2>
+    </div>
+    <div>
+      {questions.map(({ question, answer }) => (
+        <details key={question}>
+          <summary>
+            {question}
+            <ChevronDownIcon />
+          </summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+);

@@ -1,3 +1,4 @@
+import { releasesPlugin } from './plugins/releases';
 import { extensionsPlugin } from './plugins/extensions';
 import { themes as prismThemes } from 'prism-react-renderer';
 
@@ -85,6 +86,7 @@ const config: Config = {
   ],
 
   plugins: [
+    releasesPlugin,
     extensionsPlugin,
     ['@docusaurus/plugin-client-redirects', { redirects: [{ from: '/docs/extensions/extensions-gallery', to: '/extensions' }] }],
   ],
@@ -114,7 +116,7 @@ const config: Config = {
       title: 'AiderDesk',
       logo: {
         alt: 'AiderDesk Logo',
-        src: '/img/icon.png',
+        src: '/img/home/mark.png',
         href: '/',
       },
       items: [

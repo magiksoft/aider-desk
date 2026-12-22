@@ -1,7 +1,5 @@
 .page {
-  background:
-    radial-gradient(ellipse at top, var(--ad-accent-glow), transparent 70%) no-repeat 50% 0 / 100% 32rem,
-    var(--ad-bg);
+  background: var(--ad-page-background);
   color: var(--ad-text-primary);
   flex: 1;
   padding: 3rem 1.25rem 6rem;
@@ -24,7 +22,7 @@
   margin-bottom: 1rem;
 }
 .hero h1 span {
-  background: linear-gradient(120deg, var(--ad-accent), #8657eb);
+  background: var(--ad-accent-gradient);
   background-clip: text;
   color: transparent;
 }

@@ -56,9 +56,9 @@ export const WaitlistDialog = ({ product, onClose }: Props) => {
 
   return (
     <dialog ref={dialog} onClose={onClose} className={styles.dialog} aria-labelledby="waitlist-title">
-      <h2 id="waitlist-title">Early Access Waitlist</h2>
+      <h2 id="waitlist-title">Help us decide what to build</h2>
       {joined ? (
-        <p role="status">You’re on the list! We’ll email you when early access opens.</p>
+        <p role="status">Thanks for letting us know. If we open early access for your selection, we’ll email you.</p>
       ) : (
         <form onSubmit={handleSubmit}>
           <label>
@@ -83,8 +83,8 @@ export const WaitlistDialog = ({ product, onClose }: Props) => {
             </select>
           </label>
           <p>
-            By joining, you agree that Magiksoft may store your email and selection in the EU to measure interest and
-            contact you about early access only.
+            By joining, you agree that Magiksoft may store your email and selection in the EU to measure interest and contact you
+            about early access only.
           </p>
           {error && (
             <p role="alert" className={styles.error}>
@@ -92,12 +92,12 @@ export const WaitlistDialog = ({ product, onClose }: Props) => {
             </p>
           )}
           <button className={styles.primary} type="submit" disabled={submitting}>
-            {submitting ? 'Joining…' : 'Join Waitlist'}
+            {submitting ? 'Joining…' : 'Join waitlist'}
           </button>
         </form>
       )}
       <button type="button" className={styles.close} onClick={handleClose}>
-        {joined ? 'Done' : 'Close'}
+        {joined ? 'Done' : 'Cancel'}
       </button>
     </dialog>
   );
