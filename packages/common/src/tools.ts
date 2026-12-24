@@ -52,23 +52,10 @@ export const MEMORY_TOOL_UPDATE = 'update_memory';
 export const MEMORY_TOOL_DESCRIPTIONS = {
   [MEMORY_TOOL_STORE]:
     'Stores durable, reusable, actionable user preferences, architectural decisions, or repeated codebase patterns for future tasks. Do not store secrets, personal data, task status, transient details, logs, or facts directly readable from a single file.',
-  [MEMORY_TOOL_RETRIEVE]: `Searches and retrieves relevant memories using semantic vector search.
-
-RETRIEVAL STRATEGY:
-1. Identify what type of information you need (user preferences, code patterns, architectural decisions, or stable project reference)
-2. Formulate a query with 3-7 descriptive words that includes key concepts and context
-3. Use natural language - describe what you're looking for as if explaining to another developer
-
-EFFECTIVE QUERY EXAMPLES:
-- "LLM provider integration patterns"
-- "Voice control implementation details"
-- "Testing framework configuration"
-- "Project architecture and component structure"
-- "User interface theming system"
-
-AVOID: Single words, generic terms, or overly brief queries that lack context`,
-  [MEMORY_TOOL_DELETE]: 'Deletes a specific memory',
-  [MEMORY_TOOL_LIST]: 'Lists all stored memories with optional filtering',
+  [MEMORY_TOOL_RETRIEVE]:
+    'Searches and retrieves relevant memories using semantic vector search. Use descriptive 3-7 word natural-language queries with key concepts and context (e.g., "LLM provider integration patterns").',
+  [MEMORY_TOOL_DELETE]: 'Deletes a specific memory. Use only when requested by the user.',
+  [MEMORY_TOOL_LIST]: 'Lists all stored memories with optional filtering. Use only when requested by the user.',
   [MEMORY_TOOL_UPDATE]: 'Updates an existing memory with new content',
 } as const;
 
@@ -124,6 +111,7 @@ export const TASKS_TOOL_DELETE_TASK = 'delete_task';
 export const TASKS_TOOL_SEARCH_TASK = 'search_task';
 export const TASKS_TOOL_RUN_PROMPT = 'run_prompt';
 export const TASKS_TOOL_SEARCH_PARENT_TASK = 'search_parent_task';
+export const TASKS_TOOL_UPDATE_TASK = 'update_task';
 
 export const TASKS_TOOL_DESCRIPTIONS = {
   [TASKS_TOOL_LIST_TASKS]:
@@ -139,7 +127,9 @@ export const TASKS_TOOL_DESCRIPTIONS = {
   [TASKS_TOOL_SEARCH_TASK]:
     'Search content within a specific task using semantic search. Use natural language queries with 2-5 descriptive words including key concepts and context. Searches through task conversation history and context files. Use this to find relevant information, discussions, or code snippets within a task.',
   [TASKS_TOOL_RUN_PROMPT]:
-    'Start or resume an existing task, or send it new instructions. Omit prompt to execute a prepared task using its saved prompt or resume its existing conversation without adding a new prompt. Provide prompt for follow-up instructions. executionMode: wait_for_finish (default) waits for execution to finish and returns the task state and last message; run_in_background starts execution and returns immediately. autonomyMode independently controls user approvals; set autonomous when the user requests unattended execution without user intervention. Background execution alone does not enable autonomous mode. Omit autonomyMode to preserve the existing setting. Cannot run the current task or an already-running task.',
+    'Start or resume an existing task, or send it new instructions. Omit prompt to execute a prepared task using its saved prompt or resume its existing conversation without adding a new prompt. Provide prompt for follow-up instructions. executionMode: wait_for_finish (default) waits for execution to finish and returns the task state and last message; run_in_background starts execution and returns immediately. autonomyMode independently controls user approvals; set autonomous when the user requests unattended execution without user intervention. Background execution alone does not enable autonomous mode. Omit autonomyMode to preserve the existing setting. Cannot run the current task. If the task is already running, provided prompts are queued and executed after the current run finishes; resume waits for the current run to finish first.',
   [TASKS_TOOL_SEARCH_PARENT_TASK]:
     'Search content within parent task using semantic search. Use natural language queries with 2-5 descriptive words including key concepts and context. Automatically searches parent task conversation history and context files.',
+  [TASKS_TOOL_UPDATE_TASK]:
+    "Update an existing task's metadata: rename it, change its state (see the state field for the valid states of the current project), archive or unarchive it, pin or unpin it, change its autonomy mode, agent profile, or model. Provide at least one updatable field. Lifecycle-managed states (IN_PROGRESS, INTERRUPTED, DELEGATED) cannot be set manually. Returns the updated task summary.",
 } as const;

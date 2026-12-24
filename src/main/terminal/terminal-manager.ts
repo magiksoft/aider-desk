@@ -3,6 +3,8 @@ import * as os from 'os';
 import * as pty from '@homebridge/node-pty-prebuilt-multiarch';
 import { v4 as uuidv4 } from 'uuid';
 
+import type { TerminalBufferData } from '@common/types';
+
 import logger from '@/logger';
 import { TelemetryManager } from '@/telemetry';
 import { EventManager } from '@/events';
@@ -13,10 +15,12 @@ export interface TerminalInstance {
   id: string;
   baseDir: string;
   taskId: string;
+  pinned: boolean;
   ptyProcess: pty.IPty;
   cols: number;
   rows: number;
   outputBuffer: string;
+  sequence: number;
 }
 
 export class TerminalManager {
@@ -53,7 +57,14 @@ export class TerminalManager {
     return [];
   }
 
-  public async createTerminal(baseDir: string, taskDir: string, taskId: string, cols: number = 80, rows: number = 24): Promise<string> {
+  public async createTerminal(
+    baseDir: string,
+    taskDir: string,
+    taskId: string,
+    cols: number = 80,
+    rows: number = 24,
+    pinned: boolean = false,
+  ): Promise<string> {
     const terminalId = uuidv4();
 
     try {
@@ -78,23 +89,30 @@ export class TerminalManager {
         id: terminalId,
         baseDir,
         taskId,
+        pinned,
         ptyProcess,
         cols,
         rows,
         outputBuffer: '',
+        sequence: 0,
       };
+
+      this.terminals.set(terminalId, terminal);
 
       // Handle data from terminal
       ptyProcess.onData((data) => {
         const trackedTerminal = this.terminals.get(terminalId);
-        if (trackedTerminal) {
-          trackedTerminal.outputBuffer = (trackedTerminal.outputBuffer + data).slice(-MAX_OUTPUT_BUFFER_LENGTH);
+        if (!trackedTerminal) {
+          return;
         }
+        trackedTerminal.outputBuffer = (trackedTerminal.outputBuffer + data).slice(-MAX_OUTPUT_BUFFER_LENGTH);
+        trackedTerminal.sequence++;
 
         this.eventManager.sendTerminalData({
+          sequence: trackedTerminal.sequence,
           terminalId,
           baseDir,
-          taskId,
+          taskId: trackedTerminal.taskId,
           data,
         });
       });
@@ -106,13 +124,11 @@ export class TerminalManager {
         this.eventManager.sendTerminalExit({
           terminalId,
           baseDir,
-          taskId,
+          taskId: terminal.taskId,
           exitCode,
           signal,
         });
       });
-
-      this.terminals.set(terminalId, terminal);
 
       logger.info('Terminal created successfully:', { terminalId, baseDir });
 
@@ -121,6 +137,7 @@ export class TerminalManager {
 
       return terminalId;
     } catch (error) {
+      this.terminals.delete(terminalId);
       logger.error('Failed to create terminal:', { baseDir, error });
       throw error;
     }
@@ -181,13 +198,13 @@ export class TerminalManager {
     }
   }
 
-  public getTerminalBuffer(terminalId: string): { exists: boolean; data: string } {
+  public getTerminalBuffer(terminalId: string): TerminalBufferData {
     const terminal = this.terminals.get(terminalId);
     if (!terminal) {
       return { exists: false, data: '' };
     }
 
-    return { exists: true, data: terminal.outputBuffer };
+    return { exists: true, data: terminal.outputBuffer, sequence: terminal.sequence };
   }
 
   public closeTerminalForProject(baseDir: string): void {
@@ -199,11 +216,25 @@ export class TerminalManager {
   }
 
   public closeTerminalsForTask(taskId: string): void {
-    const terminalsToClose = Array.from(this.terminals.values()).filter((terminal) => terminal.taskId === taskId);
+    const terminalsToClose = Array.from(this.terminals.values()).filter((terminal) => terminal.taskId === taskId && !terminal.pinned);
 
     for (const terminal of terminalsToClose) {
       this.closeTerminal(terminal.id);
     }
+  }
+
+  public setTerminalPinned(terminalId: string, pinned: boolean, taskId: string): boolean {
+    const terminal = this.terminals.get(terminalId);
+    if (!terminal) {
+      logger.warn('Terminal not found for set pinned:', { terminalId });
+      return false;
+    }
+
+    terminal.pinned = pinned;
+    if (!pinned) {
+      terminal.taskId = taskId;
+    }
+    return true;
   }
 
   public getTerminalForTask(taskId: string): TerminalInstance | undefined {

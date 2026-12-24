@@ -6,8 +6,11 @@ import {
   AutonomyMode,
   BranchInfo,
   CloudflareTunnelStatus,
+  StartServerOptions,
   CommandsData,
+  ContextMessage,
   CreateTaskParams,
+  DefaultTaskState,
   EditFormat,
   EnvironmentVariable,
   FileEdit,
@@ -18,6 +21,7 @@ import {
   McpOAuthStatusData,
   McpServerConfig,
   McpServersData,
+  McpSkill,
   McpTool,
   MemoryEntry,
   Mode,
@@ -33,12 +37,14 @@ import {
   ProviderModelsData,
   ProviderProfile,
   QueuedPromptData,
-  ResponseCompletedData,
   SettingsData,
   SystemLogLevel,
   SystemLogsResponse,
   TaskData,
   TaskStateData,
+  TaskWaitResult,
+  TaskWaitStatus,
+  TerminalBufferData,
   TodoItem,
   UpdatedFile,
   UsageDataRow,
@@ -57,6 +63,7 @@ import { readTaskImage } from './utils/read-task-image';
 import type { ModeDefinition, ExtensionConfigComponent, ExtensionOperationResult, ExtensionUIComponent } from '@common/types';
 import type { WindowManager } from '@/window-manager';
 import type { GitAskpassManager } from '@/git/git-askpass-manager';
+import type { Task } from '@/task';
 
 import { McpManager, McpConfigManager, AgentProfileManager } from '@/agent';
 import { MemoryManager } from '@/memory/memory-manager';
@@ -84,7 +91,7 @@ import {
 } from '@/utils';
 import { search } from '@/utils/probe';
 import { expandTilde } from '@/agent/utils';
-import { AIDER_DESK_TASKS_DIR, AIDER_DESK_TMP_DIR, LOGS_DIR } from '@/constants';
+import { AIDER_DESK_TASKS_DIR, AIDER_DESK_TMP_DIR, DEFAULT_SERVER_HOST, LOGS_DIR } from '@/constants';
 import { EventManager } from '@/events';
 import { getInputPromptBroker } from '@/extensions/input-prompt-broker';
 import { isElectron } from '@/app';
@@ -166,7 +173,9 @@ export class EventsHandler {
   }
 
   async startProject(baseDir: string) {
-    await this.projectManager.startProject(baseDir);
+    if (!(await this.projectManager.startProject(baseDir))) {
+      throw new Error(`Project directory unavailable: ${baseDir}`);
+    }
   }
 
   async stopProject(baseDir: string): Promise<void> {
@@ -251,6 +260,13 @@ export class EventsHandler {
     return this.store.getOpenProjects();
   }
 
+  async relinkProject(baseDir: string, newBaseDir: string): Promise<ProjectTabLayout> {
+    if (!newBaseDir || !(await isProjectPath(newBaseDir)) || (await isProjectPath(baseDir))) {
+      throw new Error('Relinking requires an unavailable project and an existing destination directory');
+    }
+    return this.store.relinkProject(baseDir, newBaseDir);
+  }
+
   removeOpenProject(baseDir: string): ProjectData[] {
     const projects = this.store.getOpenProjects();
     const updatedProjects = projects.filter((project) => !compareBaseDirs(project.baseDir, baseDir));
@@ -326,7 +342,13 @@ export class EventsHandler {
   }
 
   async resumeTask(baseDir: string, taskId: string): Promise<void> {
-    void this.projectManager.getProject(baseDir).getTask(taskId)?.resumeTask();
+    void this.projectManager
+      .getProject(baseDir)
+      .getTask(taskId)
+      ?.resumeTask()
+      .catch((error) => {
+        logger.error('Failed to resume task', { baseDir, taskId, error });
+      });
   }
 
   async compactConversation(baseDir: string, taskId: string, mode: Mode, customInstructions?: string): Promise<void> {
@@ -480,7 +502,7 @@ export class EventsHandler {
     this.projectManager.getProject(baseDir).getTask(taskId)?.applyEdits(edits);
   }
 
-  async runPrompt(baseDir: string, taskId: string, prompt: string, mode?: Mode, images?: string[], userMessageId?: string): Promise<ResponseCompletedData[]> {
+  async runPrompt(baseDir: string, taskId: string, prompt: string, mode?: Mode, images?: string[], userMessageId?: string): Promise<ContextMessage[]> {
     await Promise.all([this.modelManager.waitForInit(), this.extensionManager.waitForInit()]);
     return this.projectManager.getProject(baseDir).getTask(taskId)?.runPrompt(prompt, mode, true, userMessageId, true, images) || [];
   }
@@ -488,6 +510,162 @@ export class EventsHandler {
   async waitForTaskIdle(baseDir: string, taskId: string): Promise<void> {
     const task = this.getTaskOrThrow(baseDir, taskId);
     await task.waitForIdle();
+  }
+
+  beginTaskRun(baseDir: string, taskId: string): () => void {
+    const task = this.projectManager.getOpenProject(baseDir)?.getTask(taskId);
+    if (!task) {
+      return () => {};
+    }
+    return task.beginPendingRun();
+  }
+
+  recordTaskRunError(baseDir: string, taskId: string, error: string): void {
+    this.projectManager.getOpenProject(baseDir)?.getTask(taskId)?.setLastRunError(error);
+  }
+
+  private buildBaseWaitResult(baseDir: string, taskId: string, status: TaskWaitStatus, task?: Task | null): TaskWaitResult {
+    return {
+      status,
+      taskId,
+      projectDir: baseDir,
+      timestamp: new Date().toISOString(),
+      ...(task && {
+        taskName: task.task.name,
+        agentProfileId: task.task.agentProfileId ?? null,
+        taskState: task.task.state,
+      }),
+    };
+  }
+
+  private async buildIdleWaitResult(baseDir: string, taskId: string, task: Task): Promise<TaskWaitResult> {
+    const taskState = task.task.state;
+    const lastRunError = task.getLastRunError();
+
+    let status: TaskWaitStatus;
+    if (lastRunError) {
+      status = TaskWaitStatus.Error;
+    } else if (taskState === DefaultTaskState.Interrupted) {
+      status = TaskWaitStatus.Interrupted;
+    } else if (taskState === DefaultTaskState.ReadyForImplementation) {
+      status = TaskWaitStatus.PlanApprovalNeeded;
+    } else {
+      status = TaskWaitStatus.Finished;
+    }
+
+    const base = this.buildBaseWaitResult(baseDir, taskId, status, task);
+
+    if (status === TaskWaitStatus.Error && lastRunError) {
+      return {
+        ...base,
+        error: lastRunError,
+      };
+    }
+
+    if (status === TaskWaitStatus.Finished || status === TaskWaitStatus.PlanApprovalNeeded) {
+      const preview = task.getLastAssistantMessagePreview();
+      let changedFilesCount: number | undefined;
+      try {
+        const updatedFiles = await task.getUpdatedFiles();
+        changedFilesCount = updatedFiles.length;
+      } catch (error) {
+        logger.debug('Failed to get updated files count for task wait result', { baseDir, taskId, error });
+      }
+
+      return {
+        ...base,
+        ...(preview && {
+          lastMessage: preview.content,
+          lastMessageIndex: preview.index,
+          lastMessageTruncated: preview.truncated,
+        }),
+        ...(changedFilesCount !== undefined && { changedFilesCount }),
+      };
+    }
+
+    return base;
+  }
+
+  async waitForTaskStatus(baseDir: string, taskId: string, timeoutMs: number, signal?: AbortSignal): Promise<TaskWaitResult> {
+    const getLiveTask = (): Task | null => {
+      const task = this.projectManager.getOpenProject(baseDir)?.getTask(taskId) ?? null;
+      if (!task || task.isClosed()) {
+        return null;
+      }
+      return task;
+    };
+
+    const evaluateTask = (task: Task | null): Promise<TaskWaitResult> | TaskWaitResult | null => {
+      if (!task) {
+        return this.buildBaseWaitResult(baseDir, taskId, TaskWaitStatus.TaskDeleted);
+      }
+
+      const question = task.getCurrentQuestion();
+      if (question) {
+        const status = question.isToolApproval ? TaskWaitStatus.ToolApprovalNeeded : TaskWaitStatus.QuestionAsked;
+        return {
+          ...this.buildBaseWaitResult(baseDir, taskId, status, task),
+          question,
+        };
+      }
+
+      if (!task.isBusy()) {
+        return this.buildIdleWaitResult(baseDir, taskId, task);
+      }
+
+      return null;
+    };
+
+    const initialTask = getLiveTask();
+    const initialResult = evaluateTask(initialTask);
+    if (initialResult) {
+      return await initialResult;
+    }
+
+    if (signal?.aborted) {
+      return this.buildBaseWaitResult(baseDir, taskId, TaskWaitStatus.StillRunning, initialTask);
+    }
+
+    const task = initialTask!;
+    return new Promise<TaskWaitResult>((resolve) => {
+      let settled = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+
+      const finish = (result: Promise<TaskWaitResult> | TaskWaitResult) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        if (timer) {
+          clearTimeout(timer);
+        }
+        unsubscribe();
+        signal?.removeEventListener('abort', onAbort);
+        void Promise.resolve(result).then(resolve);
+      };
+
+      const check = () => {
+        const result = evaluateTask(getLiveTask());
+        if (result) {
+          finish(result);
+        }
+      };
+
+      const onAbort = () => {
+        finish(this.buildBaseWaitResult(baseDir, taskId, TaskWaitStatus.StillRunning, getLiveTask()));
+      };
+
+      const unsubscribe = task.subscribeStatusChange(check);
+      signal?.addEventListener('abort', onAbort, { once: true });
+
+      if (timeoutMs > 0) {
+        timer = setTimeout(() => {
+          finish(this.buildBaseWaitResult(baseDir, taskId, TaskWaitStatus.StillRunning, getLiveTask()));
+        }, timeoutMs);
+      }
+
+      check();
+    });
   }
 
   async ensureProjectAndCreateTask(projectDir: string, params?: CreateTaskParams): Promise<{ taskId: string; projectDir: string }> {
@@ -511,12 +689,12 @@ export class EventsHandler {
     return { taskId: task.id, projectDir: baseDir };
   }
 
-  async savePrompt(baseDir: string, taskId: string, prompt: string): Promise<void> {
-    return this.projectManager.getProject(baseDir).getTask(taskId)?.savePromptOnly(prompt);
+  async savePrompt(baseDir: string, taskId: string, prompt: string, images?: string[]): Promise<void> {
+    return this.projectManager.getProject(baseDir).getTask(taskId)?.savePromptOnly(prompt, true, images);
   }
 
-  async saveEditedPrompt(baseDir: string, taskId: string, messageId: string, prompt: string): Promise<void> {
-    return this.projectManager.getProject(baseDir).getTask(taskId)?.saveEditedPrompt(messageId, prompt);
+  async saveEditedPrompt(baseDir: string, taskId: string, messageId: string, prompt: string, images?: string[]): Promise<void> {
+    return this.projectManager.getProject(baseDir).getTask(taskId)?.saveEditedPrompt(messageId, prompt, images);
   }
 
   async answerQuestion(baseDir: string, taskId: string, answer: string): Promise<void> {
@@ -630,6 +808,14 @@ export class EventsHandler {
     return await this.mcpManager.getMcpServerTools(serverName, serverConfig);
   }
 
+  async loadMcpServerSkills(serverName: string, config?: McpServerConfig, projectDir?: string): Promise<McpSkill[] | null> {
+    const serverConfig = config ?? this.mcpConfigManager.getMergedServers(projectDir)[serverName];
+    if (!serverConfig) {
+      return null;
+    }
+    return await this.mcpManager.getMcpServerSkills(serverName, serverConfig);
+  }
+
   async reloadMcpServers(projectDir?: string, force = false): Promise<void> {
     const mcpServers = this.mcpConfigManager.getMergedServers(projectDir);
     await this.mcpManager.reloadAllServers(mcpServers, force);
@@ -695,15 +881,19 @@ export class EventsHandler {
     await this.mcpManager.reloadAllServers(mergedServers, true);
   }
 
-  async createTerminal(baseDir: string, taskId: string, cols?: number, rows?: number): Promise<string> {
+  async createTerminal(baseDir: string, taskId: string, cols?: number, rows?: number, pinned?: boolean): Promise<string> {
     try {
-      const task = this.projectManager.getProject(baseDir).getTask(taskId);
-      const taskDir = task?.getTaskDir() ?? baseDir;
-      return await this.terminalManager.createTerminal(baseDir, taskDir, taskId, cols, rows);
+      const task = pinned ? undefined : this.projectManager.getProject(baseDir).getTask(taskId);
+      const taskDir = pinned ? baseDir : (task?.getTaskDir() ?? baseDir);
+      return await this.terminalManager.createTerminal(baseDir, taskDir, taskId, cols, rows, pinned ?? false);
     } catch (error) {
       logger.error('Failed to create terminal:', { baseDir, error });
       throw error;
     }
+  }
+
+  setTerminalPinned(terminalId: string, pinned: boolean, taskId: string): boolean {
+    return this.terminalManager.setTerminalPinned(terminalId, pinned, taskId);
   }
 
   writeToTerminal(terminalId: string, data: string): void {
@@ -723,7 +913,7 @@ export class EventsHandler {
     return terminal ? terminal.id : null;
   }
 
-  getTerminalBuffer(terminalId: string): { exists: boolean; data: string } {
+  getTerminalBuffer(terminalId: string): TerminalBufferData {
     return this.terminalManager.getTerminalBuffer(terminalId);
   }
 
@@ -789,6 +979,11 @@ export class EventsHandler {
   async addFileToGit(baseDir: string, taskId: string, filePath: string): Promise<void> {
     const task = this.getTaskOrThrow(baseDir, taskId);
     await task.addFileToGit(filePath);
+  }
+
+  async ignoreAiderDeskDir(baseDir: string, taskId: string): Promise<void> {
+    const task = this.getTaskOrThrow(baseDir, taskId);
+    await task.ignoreAiderDeskDir();
   }
 
   async restoreFile(baseDir: string, taskId: string, filePath: string, previousPath?: string): Promise<void> {
@@ -1364,13 +1559,16 @@ export class EventsHandler {
     this.eventManager.sendTaskMessageRemoved(baseDir, taskId, removedIds);
   }
 
-  async enableServer(username?: string, password?: string): Promise<SettingsData> {
+  async enableServer(username?: string, password?: string, options?: StartServerOptions): Promise<SettingsData> {
     const currentSettings = this.store.getSettings();
     const updatedSettings: SettingsData = {
       ...currentSettings,
       server: {
         ...currentSettings.server,
         enabled: true,
+        ...(options?.host !== undefined ? { host: options.host.trim() || DEFAULT_SERVER_HOST } : {}),
+        ...(options?.readonly !== undefined ? { readonly: options.readonly } : {}),
+        ...(options?.readonlyExtensionUi !== undefined ? { readonlyExtensionUi: options.readonlyExtensionUi } : {}),
         basicAuth: {
           ...currentSettings.server.basicAuth,
           enabled: Boolean(username && password),
@@ -1541,12 +1739,12 @@ export class EventsHandler {
     return mergeTaskStateDefinitions(this.extensionManager.getTaskStateDefinitions(project));
   }
 
-  getUIComponents(placement?: string, projectDir?: string, taskId?: string): ExtensionUIComponent[] {
+  getUIComponents(placement?: string, projectDir?: string, taskId?: string, extensionId?: string): ExtensionUIComponent[] {
     const project = projectDir ? this.projectManager.getProject(projectDir) : undefined;
     const task = taskId && project ? (project.getTask(taskId) ?? undefined) : undefined;
-    const components = this.extensionManager.getUIComponents(project, task);
+    const components = this.extensionManager.getUIComponents(project, task, extensionId);
     const filtered = placement ? components.filter((c) => c.component.placement === placement) : components;
-    const librariesByExtension = this.extensionManager.getUIComponentsLibraries(project);
+    const librariesByExtension = this.extensionManager.getUIComponentsLibraries(project, extensionId);
 
     return filtered.map((c) => ({
       extensionId: c.extensionId,

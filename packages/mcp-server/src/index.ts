@@ -14,8 +14,11 @@ console.error(`Using AiderDesk API at: ${AIDER_DESK_API_BASE_URL} for project di
 
 export const server = new McpServer({
   name: 'aider-desk-mcp-server',
-  version: '0.3.0',
+  version: '0.4.0',
 });
+
+const DEFAULT_WAIT_TIMEOUT_SECONDS = 50;
+const PROGRESS_HEARTBEAT_INTERVAL_MS = 15_000;
 
 function formatResponse(data: any): string {
   if (typeof data === 'string') {
@@ -224,7 +227,7 @@ server.tool(
       .enum(['create_only', 'wait_for_finish', 'run_in_background'])
       .optional()
       .describe(
-        'How to run the new task. create_only (default): only create the task and save the initial prompt without executing it. wait_for_finish: create the task, run the prompt, and wait for completion before returning. run_in_background: create the task, run the prompt, and return right away.',
+        'How to run the new task. create_only (default): only create the task and save the initial prompt without executing it. wait_for_finish: create the task, run the prompt, and return the ordered context messages in the messages field. run_in_background: create the task, run the prompt, and return right away.',
       ),
   },
   async (params) => {
@@ -278,7 +281,7 @@ server.tool(
 
       const result =
         executionMode === 'wait_for_finish'
-          ? { ...newTask, result: 'Task has been created and executed successfully', responses: runResponse.data }
+          ? { ...newTask, result: 'Task has been created and executed successfully', messages: runResponse.data }
           : { ...newTask, result: 'Task created and started in the background' };
 
       return { content: [{ type: 'text', text: formatResponse(result) }] };
@@ -361,6 +364,68 @@ server.tool(
       return { content: [{ type: 'text', text: formatResponse(response.data) }] };
     } catch (error: any) {
       return { content: [{ type: 'text', text: formatError(error) }] };
+    }
+  },
+);
+
+server.tool(
+  'wait_for_task',
+  'Wait until a running AiderDesk task finishes, needs plan or tool approval, asks a question, fails with an error, is interrupted, or is deleted. Returns immediately if the task already has an actionable state or is idle. Returns "still_running" if the timeout expires so you can call it again.',
+  {
+    projectDir: projectDirSchema,
+    taskId: taskIdSchema,
+    timeoutSeconds: z
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe('Maximum seconds to wait before returning "still_running". Defaults to 50. Use 0 to wait indefinitely.'),
+  },
+  async (params, extra) => {
+    const progressToken = extra?._meta?.progressToken;
+    let progressTick = 0;
+    const heartbeatTimer =
+      progressToken !== undefined
+        ? setInterval(() => {
+            progressTick += 1;
+            void extra
+              .sendNotification({
+                method: 'notifications/progress',
+                params: {
+                  progressToken,
+                  progress: progressTick,
+                  message: 'Waiting for task...',
+                },
+              })
+              .catch(() => {});
+          }, PROGRESS_HEARTBEAT_INTERVAL_MS)
+        : undefined;
+
+    try {
+      const requestBody = {
+        projectDir: params.projectDir ?? projectDir,
+        taskId: params.taskId,
+        timeoutSeconds: params.timeoutSeconds ?? DEFAULT_WAIT_TIMEOUT_SECONDS,
+      };
+      const requestConfig = extra?.signal ? { signal: extra.signal } : undefined;
+      const response = await axios.post(`${AIDER_DESK_API_BASE_URL}/project/tasks/wait`, requestBody, requestConfig);
+      return { content: [{ type: 'text', text: formatResponse(response.data) }] };
+    } catch (error: any) {
+      if (error.response?.status === 404) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: 'The wait_for_task endpoint is not available on this AiderDesk server. Please upgrade AiderDesk to >= 0.97.0.',
+            },
+          ],
+        };
+      }
+      return { content: [{ type: 'text', text: formatError(error) }] };
+    } finally {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+      }
     }
   },
 );
@@ -609,7 +674,7 @@ server.tool(
       .enum(['wait_for_finish', 'run_in_background'])
       .optional()
       .describe(
-        'wait_for_finish (default): wait for execution to finish before returning the result. run_in_background: start execution and return immediately. Use with autonomyMode="autonomous" for unattended execution.',
+        'wait_for_finish (default): with a prompt, return the ordered context messages, including tool calls and results. run_in_background: start execution and return immediately. Use with autonomyMode="autonomous" for unattended execution.',
       ),
   },
   async (params) => {

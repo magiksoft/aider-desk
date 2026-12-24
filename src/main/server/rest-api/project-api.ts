@@ -39,9 +39,17 @@ const PatchProjectSettingsSchema = ProjectSettingsSchema.partial().and(
   }),
 );
 
+const DEFAULT_WAIT_FOR_TASK_TIMEOUT_SECONDS = 50;
+
 const InterruptSchema = z.object({
   projectDir: z.string().min(1, 'Project directory is required'),
   taskId: z.string().min(1, 'Task id is required'),
+});
+
+const WaitForTaskSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+  taskId: z.string().min(1, 'Task id is required'),
+  timeoutSeconds: z.number().int().min(0).optional(),
 });
 
 const ClearContextSchema = z.object({
@@ -136,6 +144,10 @@ const StopProjectSchema = z.object({
 
 const AddOpenProjectSchema = z.object({
   projectDir: z.string().min(1, 'Project directory is required'),
+});
+
+const RelinkProjectSchema = AddOpenProjectSchema.extend({
+  newProjectDir: z.string().min(1),
 });
 
 const SetActiveProjectSchema = z.object({
@@ -371,6 +383,11 @@ const ApplyUncommittedChangesSchema = z.object({
 });
 
 const RevertLastMergeSchema = z.object({
+  projectDir: z.string().min(1, 'Project directory is required'),
+  taskId: z.string().min(1, 'Task id is required'),
+});
+
+const IgnoreAiderDeskDirSchema = z.object({
   projectDir: z.string().min(1, 'Project directory is required'),
   taskId: z.string().min(1, 'Task id is required'),
 });
@@ -1223,6 +1240,21 @@ export class ProjectApi extends BaseApi {
       }),
     );
 
+    // Add .aider-desk/ to .gitignore
+    router.post(
+      '/project/worktree/ignore-aider-desk',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(IgnoreAiderDeskDirSchema, req.body, res);
+        if (!parsed) {
+          return;
+        }
+
+        const { projectDir, taskId } = parsed;
+        await this.eventsHandler.ignoreAiderDeskDir(projectDir, taskId);
+        res.status(200).json({ message: '.aider-desk/ added to .gitignore' });
+      }),
+    );
+
     // Restore file
     router.post(
       '/project/worktree/restore-file',
@@ -1860,6 +1892,40 @@ export class ProjectApi extends BaseApi {
       }),
     );
 
+    // Wait for task status change
+    router.post(
+      '/project/tasks/wait',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(WaitForTaskSchema, req.body, res);
+        if (!parsed) {
+          return;
+        }
+
+        const { projectDir, taskId, timeoutSeconds } = parsed;
+        const abortController = new AbortController();
+        const handleClose = () => {
+          if (!res.writableEnded) {
+            abortController.abort();
+          }
+        };
+        res.on('close', handleClose);
+
+        try {
+          const result = await this.eventsHandler.waitForTaskStatus(
+            projectDir,
+            taskId,
+            (timeoutSeconds ?? DEFAULT_WAIT_FOR_TASK_TIMEOUT_SECONDS) * 1000,
+            abortController.signal,
+          );
+          if (!res.writableEnded) {
+            res.status(200).json(result);
+          }
+        } finally {
+          res.off('close', handleClose);
+        }
+      }),
+    );
+
     // Clear project context
     router.post(
       '/project/clear-context',
@@ -2048,6 +2114,16 @@ export class ProjectApi extends BaseApi {
           return;
         }
         res.status(200).json(await this.eventsHandler.checkProject(parsed.projectDir));
+      }),
+    );
+
+    router.post(
+      '/project/relink',
+      this.handleRequest(async (req, res) => {
+        const parsed = this.validateRequest(RelinkProjectSchema, req.body, res);
+        if (parsed) {
+          res.json(await this.eventsHandler.relinkProject(parsed.projectDir, parsed.newProjectDir));
+        }
       }),
     );
 

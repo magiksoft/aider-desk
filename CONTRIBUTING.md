@@ -1,6 +1,6 @@
 # Contributing to AiderDesk
 
-Thanks for your interest in contributing! We welcome contributions from engineers who share our vision of transparent, steerable AI.
+Thanks for your interest in contributing! Before proposing a feature, read [our product vision](VISION.md). Describe the workflow you want to improve and where the change belongs. Prefer an [extension](#extensions) for optional capabilities. If you propose a core change, explain why the existing extension API isn't enough.
 
 ## Development Setup
 
@@ -97,7 +97,7 @@ E2E tests are located in `e2e/tests/`. The test server uses:
 
 1. **Fork** the repository and create a branch from `main`.
 2. Make your changes with clear, descriptive commits.
-3. Ensure all checks pass locally — the pre-commit hook runs `lint-staged`, `typecheck`, and `test` automatically.
+3. Ensure all checks pass locally — the pre-commit hook runs `lint-staged` and `typecheck` automatically. Run `npm run validate` (including tests) before opening the PR.
 4. Open a **Pull Request** against `main`.
 
 CI will run the same checks on your PR: lint, typecheck, and tests. All must pass before merge.
@@ -105,7 +105,7 @@ CI will run the same checks on your PR: lint, typecheck, and tests. All must pas
 ## Extensions
 
 - **Fixing an existing extension:** Open a PR against this repository as usual.
-- **New extensions:** Please create your own repository. Extensions can be installed by users via the [extension gallery](https://aiderdesk.dev/docs/extensions/extensions-gallery) or CLI (`npx @aiderdesk/extensions install`). See the [extension documentation](https://aiderdesk.dev/docs/extensions) for how to build and publish extensions.
+- **New extensions:** To publish in the [extension marketplace](https://aiderdesk.dev/extensions), follow the [community contribution guide](https://github.com/magiksoft/aiderdesk-community-extensions/blob/main/CONTRIBUTING.md). You can also host an extension in your own repository and share its URL. See the [extension documentation](https://aiderdesk.dev/docs/extensions) for how to build and publish extensions.
 
 ## License
 

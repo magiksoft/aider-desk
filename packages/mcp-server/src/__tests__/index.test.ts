@@ -21,10 +21,10 @@ describe('AiderDesk MCP Server', () => {
     // @ts-expect-error - accessing private/protected property for verification
     const serverInfo = server.server._serverInfo;
     expect(serverInfo.name).toBe('aider-desk-mcp-server');
-    expect(serverInfo.version).toBe('0.3.0');
+    expect(serverInfo.version).toBe('0.4.0');
   });
 
-  it('should have all 18 tools registered', () => {
+  it('should have all 19 tools registered', () => {
     // @ts-expect-error - accessing private/protected property for verification
     const registeredTools = server._registeredTools;
     const toolNames = Object.keys(registeredTools);
@@ -35,6 +35,7 @@ describe('AiderDesk MCP Server', () => {
     expect(toolNames).toContain('create_task');
     expect(toolNames).toContain('get_task');
     expect(toolNames).toContain('delete_task');
+    expect(toolNames).toContain('wait_for_task');
     expect(toolNames).toContain('add_context_file');
     expect(toolNames).toContain('drop_context_file');
     expect(toolNames).toContain('get_context_files');
@@ -197,7 +198,7 @@ describe('AiderDesk MCP Server', () => {
     );
     const parsed = JSON.parse(result.content[0].text);
     expect(parsed.result).toBe('Task has been created and executed successfully');
-    expect(parsed.responses).toEqual([{ role: 'assistant', content: 'done' }]);
+    expect(parsed.messages).toEqual([{ role: 'assistant', content: 'done' }]);
   });
 
   it('create_task should run the prompt in background when executionMode is run_in_background', async () => {
@@ -391,8 +392,14 @@ describe('AiderDesk MCP Server', () => {
 
   // --- Prompt tools ---
 
-  it('run_prompt should include taskId and accept string mode', async () => {
-    mockedAxios.post.mockResolvedValueOnce({ data: { output: 'done' } });
+  it('run_prompt should include taskId and return structured messages in order', async () => {
+    const messages = [
+      { id: 'user', role: 'user', content: 'hello' },
+      { id: 'call', role: 'assistant', content: [{ type: 'tool-call', toolName: 'read', toolCallId: '1', input: {} }] },
+      { id: 'result', role: 'tool', content: [{ type: 'tool-result', toolName: 'read', toolCallId: '1', output: { type: 'text', value: 'hello' } }] },
+      { id: 'reply', role: 'assistant', content: 'done' },
+    ];
+    mockedAxios.post.mockResolvedValueOnce({ data: messages });
 
     const result = await getTool('run_prompt').handler({ taskId: 'task-1', prompt: 'hello', mode: 'agent' });
 
@@ -401,7 +408,7 @@ describe('AiderDesk MCP Server', () => {
       expect.objectContaining({ taskId: 'task-1', prompt: 'hello', mode: 'agent', projectDir: '.', executionMode: 'wait_for_finish' }),
       expect.objectContaining({ headers: { Accept: 'application/json' } }),
     );
-    expect(result.content[0].text).toBe(JSON.stringify({ output: 'done' }));
+    expect(JSON.parse(result.content[0].text)).toEqual(messages);
   });
 
   it('run_prompt should run in background when executionMode is run_in_background', async () => {
@@ -483,5 +490,104 @@ describe('AiderDesk MCP Server', () => {
     const result = await getTool('run_prompt').handler({ taskId: 'task-1', prompt: 'hello', mode: 'ask' });
 
     expect(result.content[0].text).toBe(JSON.stringify({ error: 'Not found' }));
+  });
+
+  // --- wait_for_task ---
+
+  it('wait_for_task should call POST /project/tasks/wait with default timeoutSeconds of 50', async () => {
+    const waitResponse = {
+      status: 'finished',
+      taskId: 'task-1',
+      taskName: 'Implement feature',
+      projectDir: '.',
+      agentProfileId: 'coder',
+      taskState: 'READY_FOR_REVIEW',
+      timestamp: '2026-01-01T00:00:00.000Z',
+      lastMessage: 'Done implementing',
+      lastMessageIndex: 3,
+      changedFilesCount: 2,
+    };
+    mockedAxios.post.mockResolvedValueOnce({ data: waitResponse });
+
+    const result = await getTool('wait_for_task').handler({ taskId: 'task-1' });
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/project/tasks/wait'),
+      {
+        projectDir: '.',
+        taskId: 'task-1',
+        timeoutSeconds: 50,
+      },
+      undefined,
+    );
+    expect(JSON.parse(result.content[0].text)).toEqual(waitResponse);
+  });
+
+  it('wait_for_task should forward custom projectDir, timeoutSeconds, and AbortSignal', async () => {
+    const controller = new AbortController();
+    mockedAxios.post.mockResolvedValueOnce({
+      data: { status: 'plan_approval_needed', taskId: 'task-1', projectDir: '/other/project' },
+    });
+
+    const result = await getTool('wait_for_task').handler(
+      { taskId: 'task-1', projectDir: '/other/project', timeoutSeconds: 120 },
+      { signal: controller.signal },
+    );
+
+    expect(mockedAxios.post).toHaveBeenCalledWith(
+      expect.stringContaining('/project/tasks/wait'),
+      {
+        projectDir: '/other/project',
+        taskId: 'task-1',
+        timeoutSeconds: 120,
+      },
+      { signal: controller.signal },
+    );
+    expect(JSON.parse(result.content[0].text)).toEqual({
+      status: 'plan_approval_needed',
+      taskId: 'task-1',
+      projectDir: '/other/project',
+    });
+  });
+
+  it('wait_for_task should return a clear upgrade message on 404 from older servers', async () => {
+    mockedAxios.post.mockRejectedValueOnce({
+      response: { status: 404, data: 'Cannot POST /api/project/tasks/wait' },
+    });
+
+    const result = await getTool('wait_for_task').handler({ taskId: 'task-1' });
+
+    expect(result.content[0].text).toContain('upgrade AiderDesk to >= 0.97.0');
+  });
+
+  it('wait_for_task should send progress heartbeats when progressToken is provided', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolvePost!: (value: { data: object }) => void;
+      mockedAxios.post.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolvePost = resolve;
+        }) as never,
+      );
+      const sendNotification = vi.fn().mockResolvedValue(undefined);
+
+      const pending = getTool('wait_for_task').handler({ taskId: 'task-1' }, { _meta: { progressToken: 'tok-1' }, sendNotification });
+
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(sendNotification).toHaveBeenCalledTimes(2);
+      expect(sendNotification).toHaveBeenNthCalledWith(1, {
+        method: 'notifications/progress',
+        params: { progressToken: 'tok-1', progress: 1, message: 'Waiting for task...' },
+      });
+
+      resolvePost({ data: { status: 'finished', taskId: 'task-1' } });
+      const result = await pending;
+      expect(JSON.parse(result.content[0].text)).toEqual({ status: 'finished', taskId: 'task-1' });
+
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(sendNotification).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

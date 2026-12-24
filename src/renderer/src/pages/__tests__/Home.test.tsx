@@ -193,72 +193,52 @@ describe('Home', () => {
     expect(screen.getByTestId('model-library')).toBeInTheDocument();
   });
 
-  it('switches between projects using Ctrl+Tab', async () => {
-    const mockProjects = [
-      { baseDir: '/project/1', active: true },
-      { baseDir: '/project/2', active: false },
-    ] as ProjectData[];
-    mockApi.getOpenProjects.mockResolvedValue(mockProjects);
-    mockApi.setActiveProject.mockImplementation((baseDir) => {
-      return Promise.resolve(mockProjects.map((p) => ({ ...p, active: p.baseDir === baseDir })));
+  describe('unavailable projects', () => {
+    const renderMissingProject = () => {
+      mockApi.getOpenProjects.mockResolvedValue([{ baseDir: '/missing', active: true }] as ProjectData[]);
+      mockApi.isProjectPath.mockImplementation(async (path) => path !== '/missing');
+      render(
+        <MemoryRouter initialEntries={['/home?project=%2Fmissing']}>
+          <HotkeysProvider initiallyActiveScopes={['home']}>
+            <Home />
+          </HotkeysProvider>
+        </MemoryRouter>,
+      );
+    };
+
+    it('does not mount the project until retry finds the restored folder', async () => {
+      renderMissingProject();
+      expect(await screen.findByText('/missing')).toBeVisible();
+      expect(screen.queryByTestId('project-view')).not.toBeInTheDocument();
+      expect(mockApi.getProjectSettings).not.toHaveBeenCalled();
+      mockApi.isProjectPath.mockResolvedValue(true);
+      fireEvent.click(screen.getByText('common.retry'));
+      expect(await screen.findByTestId('project-view')).toBeInTheDocument();
+      expect(screen.queryByText('/missing')).not.toBeInTheDocument();
     });
 
-    render(
-      <MemoryRouter initialEntries={['/home']}>
-        <HotkeysProvider initiallyActiveScopes={['home']}>
-          <Home />
-        </HotkeysProvider>
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('project-view').length).toBeGreaterThan(0);
+    it('closes the placeholder without starting the project', async () => {
+      renderMissingProject();
+      fireEvent.click(await screen.findByText('projectTabs.confirmCloseTitle'));
+      expect(await screen.findByTestId('no-projects')).toBeVisible();
+      expect(mockApi.removeOpenProject).toHaveBeenCalledWith('/missing');
+      expect(mockApi.addOpenProject).not.toHaveBeenCalled();
     });
 
-    // Simulate Ctrl+Tab
-    fireEvent.keyDown(document, { key: 'Tab', ctrlKey: true });
-
-    await waitFor(() => {
-      expect(mockApi.setActiveProject).toHaveBeenCalledWith('/project/2');
-    });
-  });
-
-  it('switches back to previous project on first Ctrl+Tab', async () => {
-    const mockProjects = [
-      { baseDir: '/project/1', active: true },
-      { baseDir: '/project/2', active: false },
-    ] as ProjectData[];
-    mockApi.getOpenProjects.mockResolvedValue(mockProjects);
-
-    render(
-      <MemoryRouter initialEntries={['/home']}>
-        <HotkeysProvider initiallyActiveScopes={['home']}>
-          <Home />
-        </HotkeysProvider>
-      </MemoryRouter>,
-    );
-
-    await waitFor(() => {
-      expect(screen.getAllByTestId('project-view').length).toBeGreaterThan(0);
-    });
-
-    // First switch to Project 2
-    mockApi.setActiveProject.mockResolvedValue([
-      { baseDir: '/project/1', active: false },
-      { baseDir: '/project/2', active: true },
-    ] as ProjectData[]);
-
-    fireEvent.keyDown(document, { key: 'Tab', ctrlKey: true });
-
-    await waitFor(() => {
-      expect(mockApi.setActiveProject).toHaveBeenCalledWith('/project/2');
-    });
-
-    // Now Ctrl+Tab again should go back to Project 1 (the previous one)
-    fireEvent.keyDown(document, { key: 'Tab', ctrlKey: true });
-
-    await waitFor(() => {
-      expect(mockApi.setActiveProject).toHaveBeenCalledWith('/project/1');
+    it('checks trust before relinking and does not reopen the obsolete URL', async () => {
+      mockApi.checkProject.mockResolvedValue({ agents: [], extensions: [{ name: 'test', path: 'test.ts' }], mcpServers: [] });
+      mockApi.relinkProject.mockResolvedValue({ projects: [{ baseDir: '/moved', active: true }] as ProjectData[], groups: [] });
+      renderMissingProject();
+      fireEvent.click(await screen.findByText('projectTabs.locateFolder'));
+      fireEvent.change(screen.getByPlaceholderText('dialogs.projectPathPlaceholder'), { target: { value: '/moved' } });
+      await waitFor(() => expect(screen.getByText('common.open')).not.toBeDisabled());
+      fireEvent.click(screen.getByText('common.open'));
+      const confirm = await screen.findByText('projectTrust.confirm');
+      expect(mockApi.relinkProject).not.toHaveBeenCalled();
+      fireEvent.click(confirm);
+      expect(await screen.findByTestId('project-view')).toBeInTheDocument();
+      expect(mockApi.relinkProject).toHaveBeenCalledWith('/missing', '/moved');
+      expect(mockApi.addOpenProject).not.toHaveBeenCalled();
     });
   });
 

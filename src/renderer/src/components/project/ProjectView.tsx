@@ -1,6 +1,6 @@
 import { AutonomyMode, InputHistoryData, ProjectStartMode, TaskCreatedData, TaskData, DefaultTaskState } from '@common/types';
 import { useTranslation } from 'react-i18next';
-import { Activity, startTransition, useCallback, useEffect, useOptimistic, useRef, useState } from 'react';
+import { Activity, startTransition, useCallback, useEffect, useOptimistic, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from '@reactuses/core';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { clsx } from 'clsx';
@@ -46,6 +46,12 @@ import { URL_PARAMS, encodeBaseDir, ROUTES } from '@/utils/routes';
 
 const MAX_MOUNTED_TASKS = 5;
 
+enum TaskLoadState {
+  Loading,
+  Ready,
+  Failed,
+}
+
 type Props = {
   projectDir: string;
   isProjectActive?: boolean;
@@ -77,7 +83,8 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   const [mountedTaskIds, setMountedTaskIds] = useState<string[]>([]);
   const inProgressTaskIdsRef = useRef<Set<string>>(new Set());
-  const [tasksLoading, setTasksLoading] = useState(true);
+  const [taskLoadState, setTaskLoadState] = useState(TaskLoadState.Loading);
+  const tasksLoading = taskLoadState === TaskLoadState.Loading;
   const [isTaskBarCollapsed, setIsTaskBarCollapsed] = useLocalStorage(`task-sidebar-collapsed-${projectDir}`, false);
   const [taskSidebarWidth, setTaskSidebarWidth] = useLocalStorage(`task-sidebar-width-${projectDir}`, EXPANDED_WIDTH);
   const [isTaskSidebarOpen, , hideTaskSidebar, toggleTaskSidebar] = useBooleanState();
@@ -163,8 +170,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
         const newTask = await api.createNewTask(projectDir, createOptions);
         activateTask(newTask.id, false, true);
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to create new task:', error);
+        showErrorNotification(error instanceof Error ? error.message : String(error));
       }
       creatingTaskRef.current = false;
     },
@@ -328,6 +334,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       try {
         // Start project
         setStarting(true);
+        setTaskLoadState(TaskLoadState.Loading);
         await api.startProject(projectDir);
         setStarting(false);
 
@@ -336,12 +343,11 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
         setInputHistory(history);
 
         // Load tasks
-        setTasksLoading(true);
         const includeArchived = showArchivedRef.current;
         archivedTasksRequestedRef.current = includeArchived;
         const tasks = await api.getTasks(projectDir, includeArchived);
         setProjectTasks(projectDir, tasks);
-        setTasksLoading(false);
+        setTaskLoadState(TaskLoadState.Ready);
 
         // Handle startup mode only for currently-active projects; background projects defer it
         // to their first activation (startup-on-first-activation effect below).
@@ -350,6 +356,8 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
           await handleStartupMode(tasks);
         }
       } catch (error) {
+        setStarting(false);
+        setTaskLoadState(TaskLoadState.Failed);
         // eslint-disable-next-line no-console
         console.error('Failed to load tasks:', error);
         showErrorNotification(error instanceof Error ? error.message : String(error));
@@ -388,7 +396,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       archivedTasksRequestedRef.current = false;
       return;
     }
-    if (starting || tasksLoading || archivedTasksRequestedRef.current) {
+    if (starting || taskLoadState !== TaskLoadState.Ready || archivedTasksRequestedRef.current) {
       return;
     }
 
@@ -411,18 +419,18 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     return () => {
       cancelled = true;
     };
-  }, [api, projectDir, showArchived, starting, tasksLoading]);
+  }, [api, projectDir, showArchived, starting, taskLoadState]);
 
-  // Startup-on-first-activation: background projects do not load any task until they are first
-  // activated, then the configured startup mode is applied once (also serving as a self-healing
-  // fallback if the startup race was lost or task creation failed).
+  // Background projects apply startup mode only on their first activation after a successful load.
   useEffect(() => {
-    if (!isProjectActive || starting || tasksLoading || hasActivatedTaskRef.current || startupAppliedRef.current) {
+    if (!isProjectActive || starting || taskLoadState !== TaskLoadState.Ready || hasActivatedTaskRef.current || startupAppliedRef.current) {
       return;
     }
     startupAppliedRef.current = true;
-    void handleStartupMode(optimisticTasks);
-  }, [isProjectActive, starting, tasksLoading, optimisticTasks, handleStartupMode]);
+    void handleStartupMode(optimisticTasks).catch((error) => {
+      showErrorNotification(error instanceof Error ? error.message : String(error));
+    });
+  }, [isProjectActive, starting, taskLoadState, optimisticTasks, handleStartupMode]);
 
   // Track in-progress task ids so the mount pool can protect them from eviction.
   useEffect(() => {
@@ -493,6 +501,86 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     },
     [optimisticTasks, activeTaskId, handleTaskSelect, switchToTaskByIndex],
   );
+
+  // Ctrl+Tab task cycling with browser-like behavior: the first press switches to the previous
+  // task, further presses while Ctrl is held keep stepping through the task list until released
+  const [isCtrlTabbing, setIsCtrlTabbing] = useState(false);
+  const [previousTaskId, setPreviousTaskId] = useState<string | null>(null);
+
+  const sortedVisibleTasks = useMemo(() => {
+    const allStates = new Set([...Object.values(DefaultTaskState)]);
+    return getSortedVisibleTasks(optimisticTasks, allStates, true);
+  }, [optimisticTasks]);
+
+  const cycleTask = useCallback(
+    (direction: number) => {
+      if (sortedVisibleTasks.length <= 1) {
+        return;
+      }
+      const currentIndex = sortedVisibleTasks.findIndex((task) => task.id === activeTaskId);
+      const nextIndex = (currentIndex + direction + sortedVisibleTasks.length) % sortedVisibleTasks.length;
+      const targetTask = sortedVisibleTasks[nextIndex];
+      if (targetTask && targetTask.id !== activeTaskId) {
+        handleTaskSelect(targetTask.id);
+      }
+      setPreviousTaskId(activeTaskId);
+    },
+    [sortedVisibleTasks, activeTaskId, handleTaskSelect],
+  );
+
+  useHotkeys(
+    TASK_HOTKEYS.CYCLE_NEXT_TASK,
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isProjectActive) {
+        return;
+      }
+
+      setIsCtrlTabbing(true);
+      if (!isCtrlTabbing && previousTaskId && sortedVisibleTasks.some((task) => task.id === previousTaskId)) {
+        setPreviousTaskId(activeTaskId);
+        handleTaskSelect(previousTaskId);
+      } else {
+        cycleTask(1);
+      }
+    },
+    { scopes: 'task', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
+    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, sortedVisibleTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_NEXT_TASK],
+  );
+
+  useHotkeys(
+    TASK_HOTKEYS.CYCLE_PREV_TASK,
+    (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!isProjectActive) {
+        return;
+      }
+
+      setIsCtrlTabbing(true);
+      if (!isCtrlTabbing && previousTaskId && sortedVisibleTasks.some((task) => task.id === previousTaskId)) {
+        setPreviousTaskId(activeTaskId);
+        handleTaskSelect(previousTaskId);
+      } else {
+        cycleTask(-1);
+      }
+    },
+    { scopes: 'task', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
+    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, sortedVisibleTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_PREV_TASK],
+  );
+
+  // Reset Ctrl+Tab state on Control key up
+  useEffect(() => {
+    const handleKeyUp = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Control') {
+        setIsCtrlTabbing(false);
+      }
+    };
+
+    window.addEventListener('keyup', handleKeyUp);
+    return () => window.removeEventListener('keyup', handleKeyUp);
+  }, []);
 
   const handleToggleCollapse = useCallback(() => {
     setIsTaskBarCollapsed(!isTaskBarCollapsed);
@@ -910,6 +998,8 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
           void handleUpdateTask(activeTaskId, { updatedAt: new Date().toISOString() });
         }
       },
+      'task.cycleNext': () => cycleTask(1),
+      'task.cyclePrev': () => cycleTask(-1),
     };
 
     for (const [id, handler] of Object.entries(actions)) {
@@ -941,6 +1031,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     optimisticTasks,
     customModes,
     setShowArchived,
+    cycleTask,
   ]);
 
   if (!projectSettings || !settingsLoaded) {

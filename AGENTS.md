@@ -1,12 +1,19 @@
 # AGENTS.md
 This file provides guidance to AiderDesk when working with code in this repository.
 
+## Product Direction
+
+Read [VISION.md](VISION.md) before planning new features or significant architecture or UX changes. State where the change belongs and why. Prefer existing capabilities and extensions. If the plan changes core, explain what an extension cannot do and whether a small, reusable extension API addition would be enough.
+
 ## Common Commands
 
 ### Development
 - `npm install` - Install dependencies
 - `npm run dev` - Run in development mode with hot reload
 - `npm run dev:no-hmr` - Run in development mode without hot module replacement
+
+### Validation
+- `npm run validate` - Run everything in parallel: lint, type checks, all tests and locale validation. Recommended before finishing a change.
 
 ### Type Checking
 - `npm run typecheck` - Run all TypeScript type checks
@@ -48,7 +55,7 @@ This file provides guidance to AiderDesk when working with code in this reposito
 
 ## High-Level Architecture
 
-AiderDesk is an Electron-based desktop application that provides a GUI wrapper for the Aider AI coding assistant. The architecture follows Electron's multi-process model with clear separation of concerns:
+AiderDesk is an Electron-based desktop IDE with its own AI coding agent and support for the Aider CLI. The architecture follows Electron's multi-process model with clear separation of concerns:
 
 ### Core Directories
 

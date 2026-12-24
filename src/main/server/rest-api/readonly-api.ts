@@ -20,7 +20,8 @@ const TaskQuerySchema = ProjectQuerySchema.extend({
 });
 
 const ComponentsQuerySchema = TaskQuerySchema.extend({
-  placement: z.string().min(1),
+  placement: z.string().min(1).optional(),
+  extensionId: z.string().min(1).optional(),
 });
 
 const ComponentQuerySchema = TaskQuerySchema.extend({
@@ -53,7 +54,7 @@ export class ReadonlyApi extends BaseApi {
 
   private resolveProject(projectDir: string, res: Response) {
     const project = this.projectManager.getOpenProject(projectDir);
-    if (!project || project.baseDir !== projectDir) {
+    if (!project?.isStarted() || project.baseDir !== projectDir) {
       res.status(404).json({ error: 'Project not found' });
       return null;
     }
@@ -118,11 +119,14 @@ export class ReadonlyApi extends BaseApi {
         }
 
         const settings = this.store.getSettings();
-        const projects = this.store.getOpenProjects().map((project) => ({
-          baseDir: project.baseDir,
-          name: path.basename(project.baseDir),
-          active: project.active,
-        }));
+        const projects = this.store
+          .getOpenProjects()
+          .filter((project) => this.projectManager.getOpenProject(project.baseDir)?.isStarted())
+          .map((project) => ({
+            baseDir: project.baseDir,
+            name: path.basename(project.baseDir),
+            active: project.active,
+          }));
         const bootstrap: BrowserBootstrap = {
           mode: 'readonly',
           projects,
@@ -189,7 +193,7 @@ export class ReadonlyApi extends BaseApi {
         if (!parsed || !this.resolveProject(parsed.projectDir, res) || !this.validateTask(parsed.projectDir, parsed.taskId, res)) {
           return;
         }
-        res.status(200).json(this.eventsHandler.getUIComponents(parsed.placement, parsed.projectDir, parsed.taskId));
+        res.status(200).json(this.eventsHandler.getUIComponents(parsed.placement, parsed.projectDir, parsed.taskId, parsed.extensionId));
       }),
     );
 

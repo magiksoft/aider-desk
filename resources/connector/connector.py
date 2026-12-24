@@ -66,6 +66,8 @@ import re
 
 THINKING_MARKER = re.compile(r'[-]{3,}\s*\n\s*►\s*\*\*THINKING\*\*\s*\n', re.IGNORECASE)
 ANSWER_MARKER = re.compile(r'[-]{3,}\s*\n\s*►\s*\*\*ANSWER\*\*\s*\n', re.IGNORECASE)
+# git's empty tree object; SHA is stable across all repos, used to diff root commits
+EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 class PromptContext:
   def __init__(self, id: str, group=None, auto_approve=False, deny_commands=False):
@@ -132,7 +134,12 @@ def update_model_params(models_info, model):
   task_id = os.environ.get("TASK_ID")
   openai_base = os.environ.get("OPENAI_API_BASE", "")
   anthropic_base = os.environ.get("ANTHROPIC_BASE_URL", "")
-  if task_id and ("opencode.ai/zen/go" in openai_base or "opencode.ai/zen/go" in anthropic_base):
+  if task_id and (
+    "opencode.ai/zen/go" in openai_base
+    or "opencode.ai/inference/go" in openai_base
+    or "opencode.ai/zen/go" in anthropic_base
+    or "opencode.ai/inference/go" in anthropic_base
+  ):
     if model.extra_params is None:
       model.extra_params = {}
     extra_headers = model.extra_params.setdefault("extra_headers", {})
@@ -426,6 +433,9 @@ class PromptExecutor:
       # Add diff if there was a commit
       commits = f"{coder.last_aider_commit_hash}~1"
       if coder.repo:
+        if not coder.repo.repo.commit(coder.last_aider_commit_hash).parents:
+          # root commit: diff against git's empty tree
+          commits = EMPTY_TREE_SHA
         diff = coder.repo.diff_commits(
           coder.pretty,
           commits,
@@ -882,6 +892,7 @@ def create_io(connector, coder, prompt_context=None):
     pretty=False,
     yes=None,
     chat_history_file=coder.io.chat_history_file,
+    input_history_file=coder.io.input_history_file,
     input=coder.io.input,
     output=coder.io.output,
     user_input_color=coder.io.user_input_color,

@@ -7,6 +7,7 @@ import {
   ClearTaskData,
   ContextInfoData,
   CloudflareTunnelStatus,
+  StartServerOptions,
   CommandOutputData,
   ContextFilesUpdatedData,
   ContextMenuParams,
@@ -24,6 +25,7 @@ import {
   SystemLogsResponse,
   McpOAuthStatusData,
   McpServerConfig,
+  McpSkill,
   McpTool,
   MemoryEmbeddingProgress,
   MemoryEntry,
@@ -56,6 +58,7 @@ import {
   TaskCreatedData,
   TaskData,
   TaskStateData,
+  TerminalBufferData,
   TerminalData,
   TerminalExitData,
   TodoItem,
@@ -111,7 +114,7 @@ export interface ApplicationAPI {
   saveSettings: (settings: SettingsData) => Promise<SettingsData>;
   trackOnboarding: (action: OnboardingAction) => Promise<void>;
   isManageServerSupported: () => boolean;
-  startServer: (username?: string, password?: string) => Promise<boolean>;
+  startServer: (username?: string, password?: string, options?: StartServerOptions) => Promise<boolean>;
   stopServer: () => Promise<boolean>;
   startCloudflareTunnel: () => Promise<boolean>;
   stopCloudflareTunnel: () => Promise<void>;
@@ -122,8 +125,8 @@ export interface ApplicationAPI {
   resetTask: (baseDir: string, taskId: string) => void;
   restartAiderConnector: (baseDir: string, taskId: string) => void;
   runPrompt: (baseDir: string, taskId: string, prompt: string, mode?: Mode, images?: string[], userMessageId?: string) => void;
-  savePrompt: (baseDir: string, taskId: string, prompt: string) => Promise<void>;
-  saveEditedPrompt: (baseDir: string, taskId: string, messageId: string, prompt: string) => Promise<void>;
+  savePrompt: (baseDir: string, taskId: string, prompt: string, images?: string[]) => Promise<void>;
+  saveEditedPrompt: (baseDir: string, taskId: string, messageId: string, prompt: string, images?: string[]) => Promise<void>;
   redoUserPrompt: (baseDir: string, taskId: string, messageId: string, mode: Mode, updatedPrompt?: string, updatedImages?: string[]) => void;
   resumeTask: (baseDir: string, taskId: string) => void;
   answerQuestion: (baseDir: string, taskId: string, answer: string) => void;
@@ -141,6 +144,7 @@ export interface ApplicationAPI {
   updateProjectTabGroups: (action: ProjectTabGroupAction) => Promise<ProjectTabLayout>;
   checkProject: (baseDir: string) => Promise<ProjectCheckResult>;
   addOpenProject: (baseDir: string) => Promise<ProjectData[]>;
+  relinkProject: (baseDir: string, newBaseDir: string) => Promise<ProjectTabLayout>;
   setActiveProject: (baseDir: string) => Promise<ProjectData[]>;
   removeOpenProject: (baseDir: string) => Promise<ProjectData[]>;
   updateOpenProjectsOrder: (baseDirs: string[]) => Promise<ProjectData[]>;
@@ -166,6 +170,7 @@ export interface ApplicationAPI {
     previousPath?: string,
   ) => Promise<{ oldContent: string; newContent: string }>;
   addFileToGit: (baseDir: string, taskId: string, filePath: string) => Promise<void>;
+  ignoreAiderDeskDir: (baseDir: string, taskId: string) => Promise<void>;
   restoreFile: (baseDir: string, taskId: string, filePath: string, previousPath?: string) => Promise<void>;
   readImage: (baseDir: string, taskId: string, filePath: string) => Promise<string>;
   readFile: (baseDir: string, taskId: string, filePath: string) => Promise<string>;
@@ -197,6 +202,7 @@ export interface ApplicationAPI {
   clearAllTodos: (baseDir: string, taskId: string) => Promise<TodoItem[]>;
 
   loadMcpServerTools: (serverName: string, config?: McpServerConfig, projectDir?: string) => Promise<McpTool[] | null>;
+  loadMcpServerSkills: (serverName: string, config?: McpServerConfig, projectDir?: string) => Promise<McpSkill[] | null>;
   reloadMcpServers: (projectDir?: string, force?: boolean) => Promise<void>;
   reloadMcpServer: (serverName: string, config: McpServerConfig) => Promise<McpTool[]>;
   getMcpOAuthStatus: (serverName: string, config?: McpServerConfig, projectDir?: string) => Promise<McpOAuthStatusData>;
@@ -218,7 +224,7 @@ export interface ApplicationAPI {
   updateExtension: (extensionId: string, repositoryUrl: string, projectDir?: string) => Promise<ExtensionOperationResult>;
   reloadExtension: (filePath: string, projectDir?: string) => Promise<boolean>;
   getTaskStateDefinitions: (projectDir?: string) => Promise<TaskStateDefinition[]>;
-  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string) => Promise<ExtensionUIComponent[]>;
+  getExtensionUIComponents: (placement?: string, projectDir?: string, taskId?: string, extensionId?: string) => Promise<ExtensionUIComponent[]>;
   getUIExtensionData: (extensionId: string, componentId: string, projectDir?: string, taskId?: string) => Promise<unknown>;
   executeUIExtensionAction: (
     extensionId: string,
@@ -336,13 +342,14 @@ export interface ApplicationAPI {
 
   // Terminal operations
   isTerminalSupported: () => boolean;
-  createTerminal: (baseDir: string, taskId: string, cols?: number, rows?: number) => Promise<string>;
+  createTerminal: (baseDir: string, taskId: string, cols?: number, rows?: number, pinned?: boolean) => Promise<string>;
+  setTerminalPinned: (terminalId: string, pinned: boolean, taskId: string) => Promise<boolean>;
   writeToTerminal: (terminalId: string, data: string) => Promise<boolean>;
   resizeTerminal: (terminalId: string, cols: number, rows: number) => Promise<boolean>;
   closeTerminal: (terminalId: string) => Promise<boolean>;
   getTerminalForTask: (taskId: string) => Promise<string | null>;
   getAllTerminalsForTask: (taskId: string) => Promise<Array<{ id: string; taskId: string; baseDir: string; cols: number; rows: number }>>;
-  getTerminalBuffer: (terminalId: string) => Promise<{ exists: boolean; data: string }>;
+  getTerminalBuffer: (terminalId: string) => Promise<TerminalBufferData>;
 
   // Worktree merge operations
   mergeWorktreeToMain: (baseDir: string, taskId: string, squash: boolean, targetBranch?: string, commitMessage?: string) => Promise<void>;

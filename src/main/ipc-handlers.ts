@@ -9,6 +9,7 @@ import {
   ProviderProfile,
   QueuedPromptData,
   SettingsData,
+  StartServerOptions,
   SystemLogLevel,
   TaskData,
   CreateTaskParams,
@@ -46,12 +47,12 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     void eventsHandler.runPrompt(baseDir, taskId, prompt, mode, images, userMessageId);
   });
 
-  ipcMain.handle('save-prompt', async (_, baseDir: string, taskId: string, prompt: string) => {
-    return await eventsHandler.savePrompt(baseDir, taskId, prompt);
+  ipcMain.handle('save-prompt', async (_, baseDir: string, taskId: string, prompt: string, images?: string[]) => {
+    return await eventsHandler.savePrompt(baseDir, taskId, prompt, images);
   });
 
-  ipcMain.handle('save-edited-prompt', async (_, baseDir: string, taskId: string, messageId: string, prompt: string) => {
-    return await eventsHandler.saveEditedPrompt(baseDir, taskId, messageId, prompt);
+  ipcMain.handle('save-edited-prompt', async (_, baseDir: string, taskId: string, messageId: string, prompt: string, images?: string[]) => {
+    return await eventsHandler.saveEditedPrompt(baseDir, taskId, messageId, prompt, images);
   });
 
   ipcMain.on('answer-question', (_, baseDir: string, taskId: string, answer: string) => {
@@ -128,6 +129,8 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
   ipcMain.handle('add-open-project', async (_, baseDir: string) => {
     return eventsHandler.addOpenProject(baseDir);
   });
+
+  ipcMain.handle('relink-project', (_, baseDir: string, newBaseDir: string) => eventsHandler.relinkProject(baseDir, newBaseDir));
 
   ipcMain.handle('remove-open-project', async (_, baseDir: string) => {
     return eventsHandler.removeOpenProject(baseDir);
@@ -340,6 +343,10 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
     return await eventsHandler.loadMcpServerTools(serverName, config, projectDir);
   });
 
+  ipcMain.handle('load-mcp-server-skills', async (_, serverName: string, config?: McpServerConfig, projectDir?: string) => {
+    return await eventsHandler.loadMcpServerSkills(serverName, config, projectDir);
+  });
+
   ipcMain.handle('reload-mcp-servers', async (_, projectDir?: string, force = false) => {
     await eventsHandler.reloadMcpServers(projectDir, force);
   });
@@ -416,8 +423,8 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
 
   ipcMain.handle('get-task-state-definitions', (_, projectDir?: string) => eventsHandler.getTaskStateDefinitions(projectDir));
 
-  ipcMain.handle('get-extension-ui-components', (_, placement?: string, projectDir?: string, taskId?: string) => {
-    return eventsHandler.getUIComponents(placement, projectDir, taskId);
+  ipcMain.handle('get-extension-ui-components', (_, placement?: string, projectDir?: string, taskId?: string, extensionId?: string) => {
+    return eventsHandler.getUIComponents(placement, projectDir, taskId, extensionId);
   });
 
   ipcMain.handle('get-extension-ui-data', async (_, extensionId: string, componentId: string, projectDir?: string, taskId?: string) => {
@@ -549,8 +556,12 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
   });
 
   // Terminal handlers
-  ipcMain.handle('terminal-create', async (_, baseDir: string, taskId: string, cols?: number, rows?: number) => {
-    return await eventsHandler.createTerminal(baseDir, taskId, cols, rows);
+  ipcMain.handle('terminal-create', async (_, baseDir: string, taskId: string, cols?: number, rows?: number, pinned?: boolean) => {
+    return await eventsHandler.createTerminal(baseDir, taskId, cols, rows, pinned);
+  });
+
+  ipcMain.handle('terminal-set-pinned', async (_, terminalId: string, pinned: boolean, taskId: string) => {
+    return eventsHandler.setTerminalPinned(terminalId, pinned, taskId);
   });
 
   ipcMain.handle('terminal-write', async (_, terminalId: string, data: string) => {
@@ -612,6 +623,10 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
 
   ipcMain.handle('add-file-to-git', async (_, baseDir: string, taskId: string, filePath: string) => {
     await eventsHandler.addFileToGit(baseDir, taskId, filePath);
+  });
+
+  ipcMain.handle('ignore-aider-desk-dir', async (_, baseDir: string, taskId: string) => {
+    await eventsHandler.ignoreAiderDeskDir(baseDir, taskId);
   });
 
   ipcMain.handle('restore-file', async (_, baseDir: string, taskId: string, filePath: string, previousPath?: string) => {
@@ -731,12 +746,10 @@ export const setupIpcHandlers = (eventsHandler: EventsHandler, serverController:
   });
 
   // Server control handlers
-  ipcMain.handle('start-server', async (_, username?: string, password?: string) => {
-    const started = await serverController.startServer();
-    if (started) {
-      await eventsHandler.enableServer(username, password);
-    }
-    return started;
+  ipcMain.handle('start-server', async (_, username?: string, password?: string, options?: StartServerOptions) => {
+    return await serverController.startServer(options?.host, async () => {
+      await eventsHandler.enableServer(username, password, options);
+    });
   });
 
   ipcMain.handle('stop-server', async () => {

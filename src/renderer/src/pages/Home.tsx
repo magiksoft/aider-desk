@@ -17,12 +17,11 @@ import { OnboardingModelReminder } from '@/components/onboarding/OnboardingModel
 import { NoProjectsOpen } from '@/components/project/NoProjectsOpen';
 import { OpenProjectDialog } from '@/components/project/OpenProjectDialog';
 import { ProjectTabs } from '@/components/project/ProjectTabs';
-import { ProjectView } from '@/components/project/ProjectView';
+import { ProjectPanel } from '@/components/project/ProjectPanel';
 import { useVersions } from '@/hooks/useVersions';
 import { ExtensionComponentWrapper } from '@/components/extensions/ExtensionComponentWrapper';
 import { FloatingExtensionPanels } from '@/components/extensions/FloatingExtensionPanels';
 import { HtmlInfoDialog } from '@/components/common/HtmlInfoDialog';
-import { ProjectSettingsProvider } from '@/contexts/ProjectSettingsContext';
 import { showErrorNotification, showInfoNotification } from '@/utils/notifications';
 import { useApi } from '@/contexts/ApiContext';
 import { URL_PARAMS, encodeBaseDir, decodeBaseDir, ROUTES } from '@/utils/routes';
@@ -47,16 +46,15 @@ export const Home = () => {
   const clearItems = useCommandPaletteStore((state) => state.clearItems);
   const [searchParams, setSearchParams] = useSearchParams();
   const [openProjects, setOpenProjects] = useState<ProjectData[]>([]);
+  const [availability, setAvailability] = useState(new Map<string, boolean>());
   const [projectTabGroups, setProjectTabGroups] = useState<ProjectTabGroup[]>([]);
   const [optimisticOpenProjects, setOptimisticOpenProjects] = useOptimistic(openProjects);
-  const [previousProjectBaseDir, setPreviousProjectBaseDir] = useState<string | null>(null);
   const [isOpenProjectDialogVisible, setIsOpenProjectDialogVisible] = useState(false);
   const settingsPage = useSettingsNavigationStore((state) => state.settingsPage);
   const [releaseNotesContent, setReleaseNotesContent] = useState<string | null>(null);
   const [isUsageDashboardVisible, showUsageDashboard, hideUsageDashboard] = useBooleanState(false);
   const [isModelLibraryVisible, showModelLibrary, hideModelLibrary] = useBooleanState(false);
   const [isLogsVisible, showLogs, hideLogs] = useBooleanState(false);
-  const [isCtrlTabbing, setIsCtrlTabbing] = useState(false);
   const [isProjectSwitching, startProjectTransition] = useTransition();
   const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [initialTaskId, setInitialTaskId] = useState<string | undefined>();
@@ -376,76 +374,6 @@ export const Home = () => {
     ],
   );
 
-  // Ctrl+Tab cycling (forward)
-  useHotkeys(
-    PROJECT_HOTKEYS.CYCLE_NEXT_PROJECT,
-    (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (optimisticOpenProjects.length <= 1) {
-        return;
-      }
-
-      setIsCtrlTabbing(true);
-      if (
-        !isCtrlTabbing &&
-        previousProjectBaseDir &&
-        optimisticOpenProjects.some((project) => compareBaseDirs(project.baseDir, previousProjectBaseDir, os ?? undefined))
-      ) {
-        setPreviousProjectBaseDir(activeProject || null);
-        void setActiveProject(previousProjectBaseDir);
-      } else {
-        const currentIndex = optimisticOpenProjects.findIndex((project) => compareBaseDirs(project.baseDir, activeProject, os ?? undefined));
-        const nextIndex = (currentIndex + 1) % optimisticOpenProjects.length;
-        void setActiveProject(optimisticOpenProjects[nextIndex].baseDir);
-        setPreviousProjectBaseDir(activeProject || null);
-      }
-    },
-    { scopes: 'home', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
-    [optimisticOpenProjects, activeProject, previousProjectBaseDir, isCtrlTabbing, os, setActiveProject, PROJECT_HOTKEYS.CYCLE_NEXT_PROJECT],
-  );
-
-  // Ctrl+Shift+Tab cycling (backward)
-  useHotkeys(
-    PROJECT_HOTKEYS.CYCLE_PREV_PROJECT,
-    (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (optimisticOpenProjects.length <= 1) {
-        return;
-      }
-
-      setIsCtrlTabbing(true);
-      if (
-        !isCtrlTabbing &&
-        previousProjectBaseDir &&
-        optimisticOpenProjects.some((project) => compareBaseDirs(project.baseDir, previousProjectBaseDir, os ?? undefined))
-      ) {
-        setPreviousProjectBaseDir(activeProject || null);
-        void setActiveProject(previousProjectBaseDir);
-      } else {
-        const currentIndex = optimisticOpenProjects.findIndex((project) => compareBaseDirs(project.baseDir, activeProject, os ?? undefined));
-        const prevIndex = (currentIndex - 1 + optimisticOpenProjects.length) % optimisticOpenProjects.length;
-        void setActiveProject(optimisticOpenProjects[prevIndex].baseDir);
-        setPreviousProjectBaseDir(activeProject || null);
-      }
-    },
-    { scopes: 'home', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
-    [optimisticOpenProjects, activeProject, previousProjectBaseDir, isCtrlTabbing, os, setActiveProject, PROJECT_HOTKEYS.CYCLE_PREV_PROJECT],
-  );
-
-  // Reset Ctrl+Tab state on Control key up
-  useEffect(() => {
-    const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'Control') {
-        setIsCtrlTabbing(false);
-      }
-    };
-
-    window.addEventListener('keyup', handleKeyUp);
-    return () => window.removeEventListener('keyup', handleKeyUp);
-  }, []);
-
   const handleAddProject = async (baseDir: string) => {
     const projects = await api.addOpenProject(baseDir);
     setOpenProjects(projects);
@@ -470,18 +398,6 @@ export const Home = () => {
     }
   }, [handleCloseProject, optimisticOpenProjects]);
 
-  const cycleProject = useCallback(
-    (offset: number) => {
-      if (optimisticOpenProjects.length <= 1) {
-        return;
-      }
-      const currentIndex = optimisticOpenProjects.findIndex((p) => p.baseDir === activeProject);
-      const nextIndex = (currentIndex + offset + optimisticOpenProjects.length) % optimisticOpenProjects.length;
-      void setActiveProject(optimisticOpenProjects[nextIndex].baseDir);
-    },
-    [optimisticOpenProjects, activeProject, setActiveProject],
-  );
-
   useEffect(() => {
     const actions: Record<string, () => void> = {
       'project.close': () => {
@@ -490,8 +406,6 @@ export const Home = () => {
         }
       },
       'project.new': () => setIsOpenProjectDialogVisible(true),
-      'project.cycleNext': () => cycleProject(1),
-      'project.cyclePrev': () => cycleProject(-1),
       'view.usageDashboard': () => showUsageDashboard(),
       'view.modelLibrary': () => showModelLibrary(),
       'view.showLogs': () => {
@@ -507,7 +421,7 @@ export const Home = () => {
         unregisterAction(id);
       }
     };
-  }, [activeProject, handleCloseProject, cycleProject, showUsageDashboard, showModelLibrary, showLogs]);
+  }, [activeProject, handleCloseProject, showUsageDashboard, showModelLibrary, showLogs]);
 
   useEffect(() => {
     setItemsProvider('home', () =>
@@ -524,22 +438,44 @@ export const Home = () => {
     };
   }, [setItemsProvider, clearItems, optimisticOpenProjects, setActiveProject]);
 
+  const handleAvailabilityChange = useCallback((baseDir: string, available?: boolean) => {
+    setAvailability((current) => {
+      const next = new Map(current);
+      if (available === undefined) {
+        next.delete(baseDir);
+      } else {
+        next.set(baseDir, available);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleRelinkProject = async (baseDir: string, newBaseDir: string) => {
+    try {
+      const layout = await api.relinkProject(baseDir, newBaseDir);
+      startTransition(() => {
+        setSearchParams({ [URL_PARAMS.PROJECT]: encodeBaseDir(newBaseDir) }, { replace: true });
+        setOpenProjects(layout.projects);
+        setProjectTabGroups(layout.groups);
+      });
+    } catch {
+      showErrorNotification(t('projectTabs.relinkFailed'));
+    }
+  };
+
   const renderProjectPanels = () =>
-    optimisticOpenProjects.map((project) => (
-      <ProjectSettingsProvider key={project.baseDir} baseDir={project.baseDir}>
-        <div
-          className="absolute top-0 left-0 w-full h-full"
-          style={{
-            zIndex: compareBaseDirs(activeProject, project.baseDir, os ?? undefined) ? 1 : 0,
-          }}
-        >
-          <ProjectView
-            projectDir={project.baseDir}
-            isProjectActive={compareBaseDirs(activeProject, project.baseDir, os ?? undefined)}
-            initialTaskId={compareBaseDirs(activeProject, project.baseDir, os ?? undefined) ? initialTaskId : undefined}
-          />
-        </div>
-      </ProjectSettingsProvider>
+    optimisticOpenProjects.map(({ baseDir }) => (
+      <ProjectPanel
+        key={baseDir}
+        baseDir={baseDir}
+        active={compareBaseDirs(activeProject, baseDir, os ?? undefined)}
+        initialTaskId={initialTaskId}
+        openProjects={optimisticOpenProjects}
+        available={availability.get(baseDir)}
+        onAvailabilityChange={handleAvailabilityChange}
+        onRelink={handleRelinkProject}
+        onClose={handleCloseProject}
+      />
     ));
 
   const getUpdateTooltip = () => {
@@ -591,6 +527,7 @@ export const Home = () => {
           <ProjectTabs
             openProjects={optimisticOpenProjects}
             activeProject={activeProject}
+            availability={availability}
             onAddProject={handleOpenAddProjectDialog}
             onSetActiveProject={setActiveProject}
             onCloseProject={handleCloseProject}
@@ -601,7 +538,11 @@ export const Home = () => {
             onUpdateGroups={handleUpdateProjectTabGroups}
           />
           <div className="flex items-center flex-shrink-0">
-            <ExtensionComponentWrapper placement="header-right" projectDir={activeProject ?? undefined} />
+            <ExtensionComponentWrapper
+              placement="header-right"
+              projectDir={activeProject && availability.get(activeProject) ? activeProject : undefined}
+              responsive="menu"
+            />
             {showUpdateIcon && (
               <IconButton
                 icon={<MdUpload className="h-5 w-5 text-text-primary animate-pulse animate-slow" />}

@@ -43,7 +43,7 @@ import {
   type TypedToolResult,
   wrapLanguageModel,
 } from 'ai';
-import { extractProviderModel, extractServerNameToolName, extractTextContent } from '@common/utils';
+import { buildUserContent, extractProviderModel, extractServerNameToolName, extractTextContent } from '@common/utils';
 // @ts-expect-error istextorbinary is not typed properly
 import { isBinary } from 'istextorbinary';
 import { fileTypeFromBuffer } from 'file-type';
@@ -751,7 +751,6 @@ export class Agent {
     }
 
     const settings = this.store.getSettings();
-    const projectProfiles = this.agentProfileManager.getProjectProfiles(task.project);
     const providers = this.modelManager.getProviders();
 
     let initiallyResolvedProvider = providers.find((p) => p.id === profile.provider);
@@ -844,20 +843,7 @@ export class Agent {
       ? {
           id: (includeInContext ? promptContext?.userMessageId : undefined) ?? promptContext?.id ?? uuidv4(),
           role: 'user',
-          content:
-            images && images.length > 0
-              ? [
-                  { type: 'text' as const, text: prompt },
-                  ...images.map((dataUrl) => {
-                    const match = dataUrl.match(/^data:(image\/[^;]+);base64,(.+)$/);
-                    return {
-                      type: 'file' as const,
-                      data: match ? match[2] : dataUrl,
-                      mediaType: match ? match[1] : 'image/png',
-                    };
-                  }),
-                ]
-              : prompt,
+          content: buildUserContent(prompt, images),
           promptContext,
           timestamp: Date.now(),
         }
@@ -910,7 +896,11 @@ export class Agent {
 
     if (!initiallyResolvedProvider) {
       logger.error(`Provider ${profile.provider} not found`);
-      task.addLogMessage('error', 'Selected model is not configured. Select another model and try again.', true, promptContext);
+      const errorMessage = 'Selected model is not configured. Select another model and try again.';
+      task.addLogMessage('error', errorMessage, true, promptContext);
+      if (!profile.isSubagent) {
+        task.setLastRunError?.(errorMessage);
+      }
       return resultMessages;
     }
 
@@ -1157,7 +1147,6 @@ export class Agent {
           cacheControl,
           task,
           profile,
-          projectProfiles,
           initialUserRequestMessageIndex,
           this.extensionManager,
           this.getAttachmentFilterOptions(provider.id, modelName, allowAttachmentWarnings),
@@ -1806,14 +1795,15 @@ export class Agent {
 
       logger.error('Error running prompt:', error);
 
-      if (error instanceof Error && (error.message.includes('API key') || error.message.includes('credentials'))) {
-        task.addLogMessage('error', `${error.message}. Configure credentials in the Model Library.`, false, promptContext);
-      } else {
-        task.addLogMessage('error', `${error instanceof Error ? error.message : String(error)}`, false, promptContext);
-      }
+      const errorMessage =
+        error instanceof Error && (error.message.includes('API key') || error.message.includes('credentials'))
+          ? `${error.message}. Configure credentials in the Model Library.`
+          : `${error instanceof Error ? error.message : String(error)}`;
+      task.addLogMessage('error', errorMessage, false, promptContext);
       if (profile.isSubagent) {
         throw error;
       }
+      task.setLastRunError?.(errorMessage);
       if (isDurable) {
         durability.clear(executionId!);
       }
@@ -2317,7 +2307,6 @@ export class Agent {
       this.modelManager.getCacheControl(provider, profile.model),
       task,
       profile,
-      this.agentProfileManager.getProjectProfiles(task.project),
       userIndex,
       this.extensionManager,
       this.getAttachmentFilterOptions(provider.id, profile.model, true),
@@ -2406,7 +2395,6 @@ export class Agent {
             cacheControl,
             null,
             null,
-            [],
             -1,
             this.extensionManager,
             this.getAttachmentFilterOptions(provider.id, modelName, true),
@@ -2491,7 +2479,6 @@ export class Agent {
             cacheControl,
             null,
             null,
-            [],
             -1,
             this.extensionManager,
             this.getAttachmentFilterOptions(provider.id, modelName, true),
@@ -2525,6 +2512,7 @@ export class Agent {
       providerId,
       modelName,
       allowWarnings,
+      memoryEnabled: this.store.getSettings()?.memory?.enabled,
       resolveModalities: (resolvedProviderId: string, resolvedModelName: string) => this.modelManager.getModelModalities(resolvedProviderId, resolvedModelName),
     };
   }
@@ -2552,7 +2540,6 @@ export class Agent {
         cacheControl,
         task,
         profile,
-        this.agentProfileManager.getProjectProfiles(task.project),
         userRequestMessageIndex,
         undefined,
         this.getAttachmentFilterOptions(provider.id, profile.model, false),

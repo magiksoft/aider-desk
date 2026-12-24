@@ -765,18 +765,20 @@ Mistral AI provides powerful open and commercial models optimized for a variety 
 
 ## Morse
 
-[Morse](https://trymorse.ai/inference?src=gh-aider-desk) is a private, OpenAI-compatible inference API whose catalog includes uncensored open-weight models (GLM 5.3, DeepSeek V4.1 Flash, Gemma 4 26B, Kimi K3.1 Pro uncensored variants) alongside standard ones. Morse stores no prompt and no reply, on any model.
+[Morse](https://go.trymorse.ai/aiderdesk) is a private, OpenAI-compatible inference API whose catalog includes uncensored open-weight models (GLM 5.3, DeepSeek V4.1 Flash, Gemma 4 26B, Kimi K3.1 Pro uncensored variants) alongside standard ones. Morse stores no prompt and no reply, on any model.
+
+> **Note**: The links in this section are referral links. AiderDesk earns a commission on sign-ups at no extra cost to you.
 
 ### Configuration Parameters
 
 - **API Key**: Your Morse API key
   - Environment variable: `MORSE_API_KEY`
-  - Get your API key from the [Morse console](https://console.trymorse.ai/)
+  - Get your API key from the [Morse console](https://go.trymorse.ai/aiderdesk)
 - **Models**: Discovered automatically from the API after the key is provided, with context window, output limit and pricing
 
 ### Setup
 
-1. Create an API key in the [Morse console](https://console.trymorse.ai/)
+1. Create an API key in the [Morse console](https://go.trymorse.ai/aiderdesk)
 2. Open the **Model Library**, add a **Morse** profile, and paste your API key
 3. Select a model from the discovered list, for example `z-ai/glm-5.3-flash-uncensored`
 

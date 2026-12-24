@@ -29,6 +29,7 @@ export const WorktreeSchema = z.object({
   branch: z.string().optional(),
   pendingRebaseFromBranch: z.string().optional(),
   prunable: z.boolean().optional(),
+  userRenamed: z.boolean().optional(),
 });
 
 export type Worktree = z.infer<typeof WorktreeSchema>;
@@ -243,6 +244,11 @@ export interface ResponseChunkData {
   promptContext?: PromptContext;
 }
 
+export interface ToolInputArgsDelta {
+  set?: Record<string, unknown>;
+  append?: Record<string, string>;
+}
+
 export interface ToolInputChunkData {
   baseDir: string;
   taskId: string;
@@ -250,6 +256,7 @@ export interface ToolInputChunkData {
   serverName?: string;
   toolName?: string;
   partialArgs?: unknown;
+  argsDelta?: ToolInputArgsDelta;
   isComplete: boolean;
   promptContext?: PromptContext;
 }
@@ -391,6 +398,7 @@ export interface QuestionData {
   defaultAnswer: string;
   internal?: boolean;
   key?: string;
+  isToolApproval?: boolean;
 }
 
 export interface QuestionAnsweredData {
@@ -399,6 +407,33 @@ export interface QuestionAnsweredData {
   question: QuestionData;
   answer: string;
   userInput?: string;
+}
+
+export enum TaskWaitStatus {
+  Finished = 'finished',
+  PlanApprovalNeeded = 'plan_approval_needed',
+  QuestionAsked = 'question_asked',
+  ToolApprovalNeeded = 'tool_approval_needed',
+  Error = 'error',
+  Interrupted = 'interrupted',
+  StillRunning = 'still_running',
+  TaskDeleted = 'task_deleted',
+}
+
+export interface TaskWaitResult {
+  status: TaskWaitStatus;
+  taskId: string;
+  projectDir: string;
+  timestamp: string;
+  taskName?: string;
+  agentProfileId?: string | null;
+  taskState?: string;
+  question?: QuestionData;
+  error?: string;
+  lastMessage?: string;
+  lastMessageIndex?: number;
+  lastMessageTruncated?: boolean;
+  changedFilesCount?: number;
 }
 
 export interface QueuedPromptData {
@@ -431,6 +466,12 @@ export enum OS {
 export interface CloudflareTunnelStatus {
   isRunning: boolean;
   url?: string;
+}
+
+export interface StartServerOptions {
+  host?: string;
+  readonly?: boolean;
+  readonlyExtensionUi?: boolean;
 }
 
 export interface WindowState {
@@ -752,8 +793,6 @@ export interface HotkeyConfig {
     usageDashboard: string;
     modelLibrary: string;
     settings: string;
-    cycleNextProject: string;
-    cyclePrevProject: string;
     openEditor: string;
     switchProject1: string;
     switchProject2: string;
@@ -775,6 +814,8 @@ export interface HotkeyConfig {
     switchTask7: string;
     switchTask8: string;
     switchTask9: string;
+    cycleNextTask: string;
+    cyclePrevTask: string;
     focusPrompt: string;
     newTask: string;
     closeTask: string;
@@ -912,6 +953,7 @@ export interface SettingsData {
   promptBehavior: PromptBehavior;
   server: {
     enabled: boolean;
+    host?: string;
     readonly: boolean;
     readonlyExtensionUi?: boolean;
     basicAuth: {
@@ -1043,6 +1085,13 @@ export interface McpTool {
   name: string;
   description?: string;
   inputSchema: McpToolInputSchema;
+}
+
+export interface McpSkill {
+  name: string;
+  description: string;
+  uri: string;
+  fileCount: number | null;
 }
 
 export enum McpServerScope {
@@ -1317,7 +1366,14 @@ export interface CustomCommand extends Command {
   skills?: string[];
 }
 
+export interface TerminalBufferData {
+  exists: boolean;
+  data: string;
+  sequence?: number;
+}
+
 export interface TerminalData {
+  sequence?: number;
   terminalId: string;
   baseDir: string;
   taskId: string;
@@ -1507,7 +1563,7 @@ export interface ChangeRequestItem {
   userComment: string;
 }
 
-export type SkillLocation = 'global' | 'project' | 'builtin' | 'extension';
+export type SkillLocation = 'global' | 'project' | 'builtin' | 'extension' | 'mcp';
 
 export interface SkillDefinition {
   name: string;
@@ -1518,6 +1574,8 @@ export interface SkillDefinition {
   activated?: boolean;
   disableModelInvocation?: boolean;
   userInvocable?: boolean;
+  mcpServer?: string;
+  uri?: string;
 }
 
 export interface SkillsUpdatedData {
@@ -1525,3 +1583,19 @@ export interface SkillsUpdatedData {
   taskId: string;
   skills: SkillDefinition[];
 }
+
+/**
+ * Per-event-type Socket.IO subscription scope filter.
+ *
+ * - Set `all: true` to receive all events of this type regardless of project/task.
+ * - Omit the event type from `eventScopes` to fall back to connector-level `baseDirs` (or unfiltered delivery).
+ * - An empty object `{}` matches nothing (all events for that type are dropped).
+ */
+export const EventScopeFilterSchema = z.object({
+  all: z.boolean().optional(),
+  baseDirs: z.array(z.string().min(1)).optional(),
+  tasks: z.array(z.object({ baseDir: z.string().min(1).optional(), taskId: z.string().min(1) })).optional(),
+  taskDirs: z.array(z.object({ baseDir: z.string().min(1).optional(), taskDir: z.string().min(1) })).optional(),
+});
+
+export type EventScopeFilter = z.infer<typeof EventScopeFilterSchema>;

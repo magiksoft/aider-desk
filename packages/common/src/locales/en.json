@@ -290,9 +290,6 @@
       "description": "Congratulations! You've successfully set up AiderDesk. You're now ready to steer AI-assisted development with full transparency and control.",
       "ready": "Click 'Finish Setup' to begin your coding journey.",
       "success": "Onboarding completed successfully! Welcome to AiderDesk.",
-      "mode": "New tasks will start in {{mode}} mode — you can change this anytime in Settings → General.",
-      "modeAgent": "Agent",
-      "modeCode": "Code",
       "customizeTitle": "Make AiderDesk yours",
       "customizeDescription": "There's more to explore — a few places worth a look:",
       "general": {
@@ -300,12 +297,24 @@
         "description": "Appearance, language, default mode and startup behavior"
       },
       "mcp": {
-        "title": "Settings → MCP",
+        "title": "Settings → MCP Servers",
         "description": "Connect MCP servers to give the agent more tools"
       },
       "tasks": {
         "title": "Settings → Tasks",
         "description": "Task behavior, automation and smart states"
+      },
+      "memory": {
+        "title": "Settings → Memory",
+        "description": "Control what the agent remembers across tasks and projects"
+      },
+      "voice": {
+        "title": "Settings → Voice",
+        "description": "Voice dictation and speech input for your prompts"
+      },
+      "usage": {
+        "title": "Usage Dashboard",
+        "description": "Track token usage and costs across tasks and models"
       },
       "telemetry": {
         "enabledLabel": "Help improve AiderDesk with anonymous usage data",
@@ -521,7 +530,8 @@
   },
   "morse": {
     "getApiKeyLink": "Get Morse API key",
-    "apiKey": "API Key"
+    "apiKey": "API Key",
+    "affiliateDisclosure": "Using the link above to get the API key is a referral link — AiderDesk earns a commission on sign-ups at no extra cost to you."
   },
   "kimiPlan": {
     "getApiKeyLink": "Get Kimi Coding Plan API Key",
@@ -705,6 +715,7 @@
     },
     "extensions": {
       "uiErrorIn": "Error in {{component}}",
+      "moreActions": "More actions",
       "loading": "Loading extensions...",
       "tabs": {
         "installed": "Installed",
@@ -786,7 +797,7 @@
         "settingsNotAvailable": "Extension settings are not available",
         "repositoryExists": "This repository is already added",
         "cannotRemoveDefault": "Cannot remove the default repository",
-        "npmNotFound": "npm is not installed on your system. This extension requires npm to install its dependencies. Please install Node.js (which includes npm) and try again."
+        "npmNotFound": "Could not install extension dependencies. Make sure Node.js and npm are on AiderDesk’s PATH, then restart AiderDesk and try again."
       },
       "previousContext": "Previous context",
       "nextContext": "Next context",
@@ -807,13 +818,13 @@
       "usageDashboard": "Usage Dashboard",
       "modelLibrary": "Model Library",
       "settings": "Settings",
-      "cycleNextProject": "Cycle next project",
-      "cyclePrevProject": "Cycle previous project",
       "switchProject": "Switch to Project {{number}}",
       "switchTask": "Switch to Task {{number}}",
       "focusPrompt": "Focus Prompt",
       "newTask": "New Task",
       "closeTask": "Close Task",
+      "cycleNextTask": "Cycle next task",
+      "cyclePrevTask": "Cycle previous task",
       "browseFolder": "Browse Folder",
       "commandPalette": "Command Palette",
       "commandPaletteFiles": "Command Palette (Files)",
@@ -1216,6 +1227,8 @@
     },
     "server": {
       "description": "Enable server on port 24337 to access AiderDesk from external applications",
+      "bindAddress": "Bind Address",
+      "bindAddressDescription": "Network interface address the server listens on (e.g., 0.0.0.0 for all interfaces/LAN, 127.0.0.1 for local access only). Overridden by AIDER_DESK_HOST.",
       "status": "Status",
       "running": "Running",
       "enableBasicAuth": "Enable Basic Authentication",
@@ -1232,6 +1245,8 @@
       "start": "Start",
       "stop": "Stop",
       "stopped": "Stopped",
+      "startFailed": "Failed to start server. Check that the bind address is valid and available.",
+      "stopFailed": "Failed to stop server.",
       "copyUrl": "Copy URL",
       "tunnelManagement": "Tunnel Management",
       "tunnelDescription": "Create a Cloudflare tunnel to securely access your server from external networks. Make sure to use Authentication when exposing the server externally.",
@@ -1524,6 +1539,7 @@
     "projectSkill": "Project skill",
     "builtinSkill": "Built-in skill",
     "extensionSkill": "Extension skill",
+    "mcpSkill": "MCP skill (server: {{server}})",
     "manualSkillOnly": "Manual invocation only (disable-model-invocation)",
     "agentSkillOnly": "Agent-only skill (user-invocable: false)",
     "disableRuleFile": "Disable rule file",
@@ -1543,6 +1559,8 @@
     "expandContext": "Expand context",
     "collapseContext": "Collapse context",
     "addFileToGit": "Add file to Git",
+    "addFolderToGit": "Add folder to Git",
+    "ignoreAiderDeskFolder": "Add .aider-desk/ to .gitignore",
     "fileHasConflicts": "File has merge conflicts",
     "confirmRevertTitle": "Revert file changes?",
     "confirmRevertMessage": "This will discard all changes to this file. This action cannot be undone.",
@@ -1629,6 +1647,19 @@
     "servers": "MCP servers",
     "selectServer": "Select an MCP server from the list to view its tools",
     "reloadServer": "Reload server",
+    "tabs": {
+      "config": "Config",
+      "tools": "Tools",
+      "skills": "Skills"
+    },
+    "serverName": "Server name",
+    "skillFiles_one": "{{count}} file",
+    "skillFiles_other": "{{count}} files",
+    "skillsCount_one": "{{count}} skill",
+    "skillsCount_other": "{{count}} skills",
+    "noSkillsFound": "No skills could be found. Check your configuration.",
+    "noSkillsExtension": "This server does not serve skills over MCP.",
+    "oauthRequiredHint": "This server requires authentication. Connect it on the General tab.",
     "reload": "Reload",
     "tools": "Tools",
     "all": "All",
@@ -1757,6 +1788,8 @@
       "createSubtask": "Create subtask",
       "deleteTask": "Delete task",
       "runPrompt": "Run task",
+      "updateTask": "Update task",
+      "taskUpdated": "Task updated successfully",
       "searchTask": "Search task:",
       "inTask": "in",
       "searchTaskNoMatches": "No matches found.",
@@ -1947,7 +1980,7 @@
     "savePrompt": "Save Prompt",
     "savePromptDescription": "Save prompt without executing",
     "saveError": "Failed to save prompt: {{error}}",
-    "autonomyManualTooltip": "Manual mode: Every tool execution and plan requires your explicit approval before proceeding. Best for unfamiliar codebases or risky operations.",
+    "autonomyManualTooltip": "Manual mode: You approve plans before implementation. The agent follows your tool approval settings and runs pre-approved tools and commands without asking.",
     "autonomyGuidedTooltip": "Guided mode: The agent plans before acting and waits for your approval before executing changes. Tool executions are auto-approved. Best for everyday development.",
     "autonomyAutonomousTooltip": "Autonomous mode: The agent plans and executes without interruption until the task is complete. Best for trusted tasks where you want to step away.",
     "autonomyLockTooltip": "Locking keeps the current autonomy mode for newly created tasks",
@@ -2186,9 +2219,19 @@
     "tabLabel": "Terminal",
     "copyOutput": "Copy terminal output to prompt",
     "minimize": "Minimize terminal",
-    "addTerminal": "Add new terminal"
+    "addTerminal": "Add new terminal",
+    "rename": "Rename",
+    "pinTerminal": "Pin to project",
+    "unpinTerminal": "Unpin from project",
+    "pinned": "Pinned to project",
+    "moveLeft": "Move left",
+    "moveRight": "Move right"
   },
   "projectTabs": {
+    "unavailable": "Project folder unavailable",
+    "unavailableHint": "If you moved or renamed the folder, locate it to reconnect this project. If the drive is disconnected, reconnect it and retry.",
+    "locateFolder": "Locate Folder",
+    "relinkFailed": "Could not relink the project. Make sure the folder exists and is not already open.",
     "confirmCloseTitle": "Close Project",
     "confirmCloseMessage": "Are you sure you want to close \"{{project}}\"?",
     "groups": {
@@ -2212,7 +2255,8 @@
     "closeAllTabs": "Close all tabs",
     "openProjectFolder": "Open project folder",
     "openInNewWindow": "Open in new window",
-    "copyLink": "Copy Link"
+    "copyLink": "Copy Link",
+    "copyModelId": "Copy Model ID"
   },
   "menu": {
     "file": {
