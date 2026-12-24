@@ -28,7 +28,7 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
-      "installCount": 39
+      "installCount": 40
     },
     {
       "id": "custom-task-statuses",
@@ -42,7 +42,7 @@
         "commands",
         "ui"
       ],
-      "installCount": 8
+      "installCount": 9
     },
     {
       "id": "sudo",
@@ -67,7 +67,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 52
+      "installCount": 53
     },
     {
       "id": "jev",
@@ -127,7 +127,7 @@
         "commands",
         "example"
       ],
-      "installCount": 41
+      "installCount": 42
     },
     {
       "id": "questions",
@@ -141,7 +141,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 92
+      "installCount": 93
     },
     {
       "id": "theme",
@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 267
+      "installCount": 268
     },
     {
       "id": "protected-paths",
@@ -175,7 +175,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 100
+      "installCount": 101
     },
     {
       "id": "permission-gate",
@@ -197,7 +197,7 @@
       "capabilities": [
         "optimization"
       ],
-      "installCount": 87
+      "installCount": 88
     },
     {
       "id": "external-rules",
@@ -365,7 +365,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 160
+      "installCount": 161
     },
     {
       "id": "plannotator",
@@ -417,7 +417,7 @@
         "ui",
         "workflows"
       ],
-      "installCount": 38
+      "installCount": 39
     },
     {
       "id": "providers-quota-extension",
@@ -458,7 +458,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 83
+      "installCount": 84
     },
     {
       "id": "searxng-search",
@@ -471,7 +471,7 @@
         "tools",
         "search"
       ],
-      "installCount": 68
+      "installCount": 69
     },
     {
       "id": "seek",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 230
+      "installCount": 231
     },
     {
       "id": "verifier",
@@ -513,7 +513,7 @@
         "workflows",
         "ui"
       ],
-      "installCount": 110
+      "installCount": 111
     },
     {
       "id": "bmad",
@@ -615,7 +615,7 @@
         "tools",
         "search"
       ],
-      "installCount": 181
+      "installCount": 182
     },
     {
       "id": "kanban",
@@ -627,7 +627,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 92
+      "installCount": 93
     },
     {
       "id": "doom",
@@ -702,7 +702,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 291
+      "installCount": 292
     },
     {
       "id": "task-scheduler",
@@ -716,7 +716,7 @@
         "commands",
         "events"
       ],
-      "installCount": 65
+      "installCount": 66
     },
     {
       "id": "reasoning-selector",
@@ -728,7 +728,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 282
+      "installCount": 284
     },
     {
       "id": "dbx",
