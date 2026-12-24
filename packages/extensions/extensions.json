@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 260
+      "installCount": 262
     },
     {
       "id": "protected-paths",
@@ -234,7 +234,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 179
+      "installCount": 180
     },
     {
       "id": "legacy-system-prompt",
@@ -365,7 +365,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 156
+      "installCount": 157
     },
     {
       "id": "plannotator",
@@ -458,7 +458,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 82
+      "installCount": 83
     },
     {
       "id": "searxng-search",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 228
+      "installCount": 230
     },
     {
       "id": "verifier",
@@ -615,7 +615,7 @@
         "tools",
         "search"
       ],
-      "installCount": 178
+      "installCount": 179
     },
     {
       "id": "kanban",
@@ -665,7 +665,7 @@
         "tools",
         "search"
       ],
-      "installCount": 112
+      "installCount": 113
     },
     {
       "id": "destructive-command-guard",
@@ -690,7 +690,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 104
+      "installCount": 106
     },
     {
       "id": "skill-gallery",
@@ -702,7 +702,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 286
+      "installCount": 289
     },
     {
       "id": "task-scheduler",
@@ -728,7 +728,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 279
+      "installCount": 280
     },
     {
       "id": "dbx",
