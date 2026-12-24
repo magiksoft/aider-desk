@@ -611,6 +611,10 @@
     "getApiKeyLink": "Obtener clave de API de Atlas Cloud",
     "apiKey": "Clave de API"
   },
+  "aigrow": {
+    "getApiKeyLink": "Obtener clave de API de AIGROW",
+    "apiKey": "Clave de API"
+  },
   "openLlm": {
     "docsLink": "Guía de configuración de OpenLLM",
     "baseUrl": "URL base",
@@ -668,6 +672,7 @@
     "litellm": "LiteLLM",
     "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
+    "aigrow": "AIGROW",
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
