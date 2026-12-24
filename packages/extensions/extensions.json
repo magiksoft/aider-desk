@@ -92,7 +92,7 @@
         "tools",
         "ui"
       ],
-      "installCount": 77
+      "installCount": 78
     },
     {
       "id": "wakatime",
@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 259
+      "installCount": 260
     },
     {
       "id": "protected-paths",
@@ -175,7 +175,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 99
+      "installCount": 100
     },
     {
       "id": "permission-gate",
@@ -234,7 +234,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 178
+      "installCount": 179
     },
     {
       "id": "legacy-system-prompt",
@@ -274,7 +274,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 28
+      "installCount": 29
     },
     {
       "id": "rtk",
@@ -291,7 +291,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 62
+      "installCount": 64
     },
     {
       "id": "redact-secrets",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 227
+      "installCount": 228
     },
     {
       "id": "verifier",
@@ -513,7 +513,7 @@
         "workflows",
         "ui"
       ],
-      "installCount": 108
+      "installCount": 109
     },
     {
       "id": "bmad",
@@ -602,7 +602,7 @@
         "events",
         "ui"
       ],
-      "installCount": 81
+      "installCount": 82
     },
     {
       "id": "codegraph",
@@ -615,7 +615,7 @@
         "tools",
         "search"
       ],
-      "installCount": 177
+      "installCount": 178
     },
     {
       "id": "kanban",
@@ -678,7 +678,7 @@
         "security",
         "commands"
       ],
-      "installCount": 90
+      "installCount": 92
     },
     {
       "id": "git-log",
@@ -690,7 +690,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 103
+      "installCount": 104
     },
     {
       "id": "skill-gallery",
@@ -702,7 +702,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 285
+      "installCount": 286
     },
     {
       "id": "task-scheduler",
@@ -753,7 +753,7 @@
         "ui",
         "commands"
       ],
-      "installCount": 51
+      "installCount": 52
     },
     {
       "id": "scratches",
