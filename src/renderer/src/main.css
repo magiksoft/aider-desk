@@ -28,6 +28,16 @@
   padding: 0.25em 0;
 }
 
+/* The layout stays left-to-right in Arabic, but each text takes its own direction so that sentences with Latin names keep their word order. */
+html:lang(ar) {
+  text-align: left;
+}
+
+:lang(ar):not(pre, pre *, code, svg *, input, textarea, .katex, .katex *, .diff, .diff *, .words-diff-viewer, .words-diff-viewer *, .cm-editor, .cm-editor *),
+:lang(ar) .cm-placeholder {
+  unicode-bidi: plaintext;
+}
+
 .react-resizable {
   position: relative;
 }

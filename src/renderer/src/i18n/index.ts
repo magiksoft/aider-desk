@@ -46,6 +46,11 @@ export const SUPPORTED_LANGUAGES = {
   },
 };
 
+// Expose the active language on <html> so styles can use :lang(), see the Arabic rules in main.css
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language;
+});
+
 // eslint-disable-next-line import/no-named-as-default-member
 void i18n
   .use(LanguageDetector)

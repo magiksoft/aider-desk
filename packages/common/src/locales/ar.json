@@ -51,7 +51,7 @@
   },
   "uiActions": {
     "messageViewModeFull": "وضع عرض الرسالة: كامل",
-    "messageViewModeCompact": "وضع عرض الرسالة: مضغوط",
+    "messageViewModeCompact": "وضع عرض الرسالة: مدمج",
     "messageViewModeZen": "وضع عرض الرسالة: Zen",
     "messageStyleFull": "أسلوب الرسالة: كامل",
     "messageStyleClean": "أسلوب الرسالة: نظيف",
@@ -78,10 +78,10 @@
     "copyTaskId": "نسخ معرّف المهمة",
     "copyTaskIdFailed": "تعذّر نسخ معرّف المهمة",
     "interruptResponse": "مقاطعة الاستجابة",
-    "restartConnector": "إعادة تشغيل Aider Connector",
+    "restartConnector": "إعادة تشغيل موصل Aider",
     "togglePin": "تثبيت / إلغاء التثبيت",
     "moveToTop": "نقل المهمة إلى الأعلى",
-    "switchToLocal": "التبديل إلى وضع محلي",
+    "switchToLocal": "التبديل إلى الوضع المحلي",
     "switchToWorktree": "التبديل إلى وضع شجرة العمل",
     "switchWorkingMode": "تبديل وضع العمل",
     "switchToAgentMode": "التبديل إلى وضع الوكيل",
@@ -129,7 +129,7 @@
     "refresh": "تحديث",
     "retry": "إعادة المحاولة",
     "open": "فتح",
-    "openProject": "فتح المشروع",
+    "openProject": "فتح مشروع",
     "clone": "استنساخ",
     "lock": "قفل",
     "default": "افتراضي",
@@ -161,7 +161,7 @@
     "project": {
       "title": "افتح مشروعك الأول",
       "description": "اختر مجلدًا للكود الذي تريد العمل عليه. يمكنك أيضًا فتح مشروع لاحقًا.",
-      "ready": "المشروع جاهز: {{path}}",
+      "ready": "المشروع جاهز: ‎{{path}}",
       "openFailed": "تعذّر فتح المشروع."
     },
     "modelReminder": {
@@ -171,7 +171,7 @@
     "title": "مرحبًا بك في AiderDesk",
     "subtitle": "تنظيم ذكاء اصطناعي شفاف وقابل للتوجيه لمهندسي البرمجيات المحترفين.",
     "description": "أكثر من واجهة رسومية لـ Aider — طبقة تنظيم كاملة تساعدك على:",
-    "skipForNow": "تخطٍّ الآن",
+    "skipForNow": "تخطي الآن",
     "finish": "إنهاء الإعداد",
     "features": {
       "1": "أدِر المشاريع والمهام وأشجار عمل Git في بيئات معزولة",
@@ -211,11 +211,11 @@
       "aider": {
         "title": "قادم من Aider",
         "subtitle": "أوضاع Aider أولًا",
-        "description": "أنت تعرف aider بالفعل — أبقِ أوضاع Code و Ask و Architect في المقدمة.",
+        "description": "أنت تعرف aider بالفعل — أبقِ أوضاع الكود والسؤال والمهندس المعماري في المقدمة.",
         "feature1": "إعدادات Aider مضمنة مباشرة",
         "feature2": "صيغ التعديل، والإيداعات التلقائية، ومتغيرات البيئة",
         "feature3": "وضع الوكيل متاح عندما تريده",
-        "modeLabel": "يضبط الوضع الافتراضي على Code"
+        "modeLabel": "يضبط الوضع الافتراضي على الكود"
       }
     },
     "language": {
@@ -245,7 +245,7 @@
       "description": "هيّئ مزوّدي LLM لاستخدامهم مع وضعي Aider والوكيل. يمكنك إعداد مفاتيح API وإعدادات إضافية لمختلف المزوّدين.",
       "configureLater": "يمكنك تهيئة هذه لاحقًا في الإعدادات إذا كنت تفضل ذلك.",
       "connectTitle": "اربط مزوّد النموذج الخاص بك",
-      "connectDescription": "يدعم AiderDesk مزوّدي الذكاء الاصطناعي المتعددين، بما في ذلك OpenAI و Anthropic و Google Gemini والمزيد. يتم تخزين مفاتيح API الخاصة بك بأمان على جهازك المحلي، ولا تتم مشاركتها أبدًا.",
+      "connectDescription": "يدعم AiderDesk مزوّدي ذكاء اصطناعي متعددين، بما في ذلك OpenAI و Anthropic و Google Gemini والمزيد. يتم تخزين مفاتيح API الخاصة بك بأمان على جهازك المحلي، ولا تتم مشاركتها أبدًا.",
       "advancedUsersNote": "المستخدمون المتقدمون: يمكنك أيضًا تهيئة مزوّدي الخدمة باستخدام متغيرات البيئة في قسم تهيئة Aider في الخطوة التالية.",
       "advancedSettings": "الإعدادات المتقدمة",
       "order": "الترتيب",
@@ -290,9 +290,6 @@
       "description": "تهانينا! لقد أتممت إعداد AiderDesk بنجاح. أنت الآن مستعد لقيادة تطوير البرمجيات بمساعدة الذكاء الاصطناعي، مع الشفافية والتحكم الكاملين.",
       "ready": "انقر «إنهاء الإعداد» لبدء رحلتك في البرمجة.",
       "success": "تم إكمال الإعداد بنجاح! مرحبًا بك في AiderDesk.",
-      "mode": "ستبدأ المهام الجديدة في وضع {{mode}} — يمكنك تغيير هذا في أي وقت من الإعدادات ← عام.",
-      "modeAgent": "الوكيل",
-      "modeCode": "الكود",
       "customizeTitle": "خصّص AiderDesk حسب احتياجاتك",
       "customizeDescription": "هناك المزيد لاستكشافه، وهذه بعض الأماكن التي تستحق الاطلاع:",
       "general": {
@@ -300,12 +297,24 @@
         "description": "المظهر، اللغة، الوضع الافتراضي وسلوك بدء التشغيل"
       },
       "mcp": {
-        "title": "الإعدادات ← MCP",
+        "title": "الإعدادات ← خوادم MCP",
         "description": "اتصل بخوادم MCP لمنح الوكيل المزيد من الأدوات"
       },
       "tasks": {
         "title": "الإعدادات ← المهام",
         "description": "سلوك المهام والأتمتة والحالات الذكية"
+      },
+      "memory": {
+        "title": "الإعدادات ← الذاكرة",
+        "description": "تحكم فيما يتذكره الوكيل عبر المهام والمشاريع"
+      },
+      "voice": {
+        "title": "الإعدادات ← الصوت",
+        "description": "الإملاء الصوتي والإدخال الصوتي لموجّهاتك"
+      },
+      "usage": {
+        "title": "لوحة الاستخدام",
+        "description": "تتبع استخدام الرموز والتكاليف عبر المهام والنماذج"
       },
       "telemetry": {
         "enabledLabel": "المساعدة في تحسين AiderDesk عبر بيانات استخدام مجهولة",
@@ -328,7 +337,7 @@
     "title": "الرئيسية",
     "loadingProjects": "جارٍ تحميل المشاريع...",
     "noProjectsOpen": "لا توجد مشاريع مفتوحة",
-    "openProject": "افتح مشروع",
+    "openProject": "فتح مشروع",
     "addFile": "إضافة ملف",
     "projectView": "عرض المشروع",
     "recentProjects": "المشاريع الأخيرة"
@@ -339,16 +348,16 @@
   "mcpServer": {
     "addServer": "إضافة خادم MCP",
     "editServer": "تعديل خادم MCP: {{name}}",
-    "serverConfigJson": "تهيئة خادم JSON",
+    "serverConfigJson": "تهيئة الخادم بتنسيق JSON",
     "pasteServerAs": "الصق خادمك بالصيغة التالية:\n\n{{example}}\n\nأو\n\n{{exampleNoParent}}\n\nأو\n\n{{exampleBare}}",
     "invalidConfig": "تهيئة غير صالحة",
     "emptyConfig": "لا يمكن أن تكون التهيئة فارغة",
     "configHint": "يمكنك إضافة عدة خوادم مرة واحدة بلصق كائن JSON يحتوي على تهيئات متعددة للخوادم.\n\nيمكنك استخدام ${projectDir} في env و args للإشارة إلى مجلد المشروع الحالي.\n\nتتحكم الخاصية الاختيارية \"scope\" في مشاركة الموصل (\"project\" أو \"task\" أو \"global\").",
     "additionalProperties": "خصائص إضافية",
     "scopeDescription": "يتحكم في كيفية مشاركة عملية الخادم:",
-    "scopeProject": "مشروع (الافتراضي لخوادم الأوامر) — عملية واحدة مشتركة بين مهام المشروع وأشجار العمل",
-    "scopeTask": "مهمة — عملية معزولة لكل مهمة/شجرة عمل، للخوادم المعتمدة على مجلد العمل",
-    "scopeGlobal": "شامل (الافتراضي لخوادم عناوين URL) — عملية واحدة مشتركة عبر جميع المشاريع",
+    "scopeProject": "project (الافتراضي لخوادم الأوامر) — عملية واحدة مشتركة بين مهام المشروع وأشجار العمل",
+    "scopeTask": "task — عملية معزولة لكل مهمة/شجرة عمل، للخوادم المعتمدة على مجلد العمل",
+    "scopeGlobal": "global (الافتراضي لخوادم عناوين URL) — عملية واحدة مشتركة عبر جميع المشاريع",
     "viewExamples": "عرض الأمثلة"
   },
   "model": {
@@ -359,7 +368,7 @@
     "chooseModelsToAdd": "اختر النماذج لإضافتها...",
     "library": {
       "all": "الكل",
-      "deleteMemoryTitle": "حذف الذاكرة",
+      "deleteMemoryTitle": "حذف عنصر الذاكرة",
       "deleteMemoryDialogText": "هل تريد حذف عنصر الذاكرة هذا؟"
     }
   },
@@ -414,7 +423,7 @@
       "addHeader": "إضافة ترويسة",
       "test": "اختبار وتحميل النماذج"
     },
-    "noProvidersConfigured": "لم يتم تهيئة أي مزوّدين بعد",
+    "noProvidersConfigured": "لم تتم تهيئة أي مزوّدين بعد",
     "addProvider": "إضافة مزوّد",
     "addFirstProvider": "أضف مزوّدك الأول",
     "searchPlaceholder": "بحث في النماذج...",
@@ -521,14 +530,15 @@
   },
   "morse": {
     "getApiKeyLink": "الحصول على مفتاح API لـ Morse",
-    "apiKey": "مفتاح API"
+    "apiKey": "مفتاح API",
+    "affiliateDisclosure": "الرابط أعلاه للحصول على مفتاح API هو رابط إحالة، ويحصل AiderDesk على عمولة عند التسجيل دون أي تكلفة إضافية عليك."
   },
   "kimiPlan": {
-    "getApiKeyLink": "الحصول على مفتاح API لخطة Kimi Coding",
+    "getApiKeyLink": "الحصول على مفتاح API لباقة Kimi للبرمجة",
     "apiKey": "مفتاح API"
   },
   "alibabaPlan": {
-    "getApiKeyLink": "الحصول على مفتاح API لخطة Alibaba Coding",
+    "getApiKeyLink": "الحصول على مفتاح API لباقة Alibaba للبرمجة",
     "apiKey": "مفتاح API",
     "thinkingEnabled": "التفكير مفعّل",
     "thinkingEnabledTooltip": "تفعيل وضع التفكير لتعزيز قدرات الاستدلال",
@@ -619,7 +629,7 @@
       },
       "zread": {
         "name": "Zread",
-        "description": "البحث وقراءة توثيق وكود مستودعات GitHub"
+        "description": "البحث في توثيق مستودعات GitHub وكودها وقراءتهما"
       },
       "webReader": {
         "name": "قارئ الويب",
@@ -656,7 +666,7 @@
     "gpustack": "GPUStack",
     "lmstudio": "LM Studio",
     "litellm": "LiteLLM",
-    "llmapi": "واجهة برمجة تطبيقات LLM",
+    "llmapi": "LLM API",
     "atlascloud": "Atlas Cloud",
     "minimax": "MiniMax",
     "mistral": "Mistral",
@@ -705,6 +715,7 @@
     },
     "extensions": {
       "uiErrorIn": "خطأ في {{component}}",
+      "moreActions": "إجراءات إضافية",
       "loading": "جارٍ تحميل الإضافات...",
       "tabs": {
         "installed": "المثبتة",
@@ -712,7 +723,7 @@
       },
       "installed": {
         "empty": "لا توجد إضافات مثبتة",
-        "emptyHint": "استعرض علامة التبويب المتاحة لاكتشاف الإضافات وتثبيتها"
+        "emptyHint": "استعرض علامة التبويب «المتاحة» لاكتشاف الإضافات وتثبيتها"
       },
       "available": {
         "empty": "جميع الإضافات المتاحة مثبتة بالفعل",
@@ -756,7 +767,7 @@
       "enabled": "مفعّل",
       "projectSpecific": "خاص بالمشروع",
       "totalInstalls": "إجمالي عمليات التثبيت",
-      "hasDependencies": "لديه تبعيات",
+      "hasDependencies": "لديها تبعيات",
       "osNotSupported": "غير مدعوم",
       "osNotSupportedTooltip": "قد لا تعمل هذه الإضافة على نظام التشغيل الخاص بك. تحقق من تفاصيل الإضافة لمزيد من المعلومات.",
       "install": "تثبيت",
@@ -786,7 +797,7 @@
         "settingsNotAvailable": "إعدادات الإضافة غير متاحة",
         "repositoryExists": "هذا المستودع مضاف بالفعل",
         "cannotRemoveDefault": "لا يمكن إزالة المستودع الافتراضي",
-        "npmNotFound": "npm غير مثبت على نظامك. تتطلب هذه الإضافة npm لتثبيت تبعياتها. يرجى تثبيت Node.js (الذي يتضمن npm) والمحاولة مرة أخرى."
+        "npmNotFound": "تعذّر تثبيت تبعيات الإضافة. تأكد من وجود Node.js و npm في مسار PATH الخاص بـ AiderDesk، ثم أعد تشغيل AiderDesk وحاول مرة أخرى."
       },
       "previousContext": "السياق السابق",
       "nextContext": "السياق التالي",
@@ -807,13 +818,13 @@
       "usageDashboard": "لوحة الاستخدام",
       "modelLibrary": "مكتبة النماذج",
       "settings": "الإعدادات",
-      "cycleNextProject": "الانتقال إلى المشروع التالي",
-      "cyclePrevProject": "الانتقال إلى المشروع السابق",
       "switchProject": "التبديل إلى المشروع {{number}}",
       "switchTask": "التبديل إلى المهمة {{number}}",
       "focusPrompt": "التركيز على الموجّه",
       "newTask": "مهمة جديدة",
       "closeTask": "إغلاق المهمة",
+      "cycleNextTask": "الانتقال إلى المهمة التالية",
+      "cyclePrevTask": "الانتقال إلى المهمة السابقة",
       "browseFolder": "استعراض مجلد",
       "commandPalette": "لوحة الأوامر",
       "commandPaletteFiles": "لوحة الأوامر (ملفات)",
@@ -838,7 +849,7 @@
     "gui": "المظهر",
     "voice": {
       "title": "الصوت",
-      "providerProfile": "ملف تعريف المزوّد",
+      "providerProfile": "ملف إعداد المزوّد",
       "model": "النموذج",
       "idleTimeout": "مهلة الخمول (بالثواني)",
       "idleTimeoutHelp": "يوقف التسجيل بعد هذه المدة من الصمت",
@@ -865,7 +876,7 @@
       "emptyTask": "البدء بمهمة فارغة",
       "lastTask": "تحميل آخر مهمة",
       "resumeAgentAfterRestart": "استئناف الوكيل المتوقف بعد إعادة التشغيل",
-      "resumeAgentAfterRestartTooltip": "عند التفعيل، يُستأنف تلقائيًا تشغيل الوكيل الذي توقف بسبب إغلاق التطبيق أو تعطّله، في المرة التالية التي يُفتح فيها المشروع. قد تُعاد تنفيذ الأدوات الآمنة لإعادة التشغيل، أما الأدوات ذات الآثار الجانبية فلا تُكرَّر. عند التعطيل، تُترك عمليات التشغيل المتوقفة كما هي."
+      "resumeAgentAfterRestartTooltip": "عند التفعيل، يُستأنف تلقائيًا تشغيل الوكيل الذي توقف بسبب إغلاق التطبيق أو تعطّله، في المرة التالية التي يُفتح فيها المشروع. قد يُعاد تنفيذ الأدوات الآمنة لإعادة التشغيل، أما الأدوات ذات الآثار الجانبية فلا تُكرَّر. عند التعطيل، تُترك عمليات التشغيل المتوقفة كما هي."
     },
     "tasks": {
       "title": "المهام",
@@ -887,7 +898,7 @@
       "contextCompactingThresholdTokens": "الحد الأقصى للرموز",
       "contextCompactingThresholdTokensTooltip": "حد أقصى مطلق لعدد الرموز. يُشغَّل الضغط عندما يتجاوز الاستخدام الأقل من هذا الحد ونسبة العتبة. اتركه فارغًا لعدم استخدام حد مطلق للرموز. البقاء دون 150 ألف رمز يُبقي النموذج في 'المنطقة الذكية' لتحقيق أعلى دقة في الاستدلال.",
       "contextCompactingThresholdTokensNotSet": "غير مضبوط",
-      "contextCompactingThresholdLowerNote": "يتم تشغيل الضغط التلقائي عندما يتجاوز استخدام الرموز الحد الأدنى من العتبتين. اضبط النسبة على 0 لإيقاف الضغط التلقائي؛ اترك الحد الأقصى للرموز فارغًا لعدم استخدام حد أقصى مطلق للرموز.",
+      "contextCompactingThresholdLowerNote": "يتم تشغيل الضغط التلقائي عندما يتجاوز استخدام الرموز العتبة الدنيا من العتبتين. اضبط النسبة على 0 لإيقاف الضغط التلقائي؛ اترك الحد الأقصى للرموز فارغًا لعدم استخدام حد أقصى مطلق للرموز.",
       "contextCompactionType": "نوع الضغط",
       "contextCompactionTypeCompact": "ضغط",
       "contextCompactionTypeCompactTooltip": "يلخص المحادثة داخل المهمة باستخدام نموذج لغوي كبير.",
@@ -969,14 +980,14 @@
       "rulesInfo": "يمكنك استخدام القواعد لإضافة تعليمات محددة لخوادم MCP بعينها أو للتحكم في سير الوكيل.",
       "ruleFilesInfo": "أي ملف في مجلد مشروعك <file>.aider-desk/rules</file> يُضمَّن تلقائيًا في القواعد. انظر مثالًا <a>هنا</a>.",
       "noServersConfigured": "لم يتم ضبط أي خوادم MCP.",
-      "configureMcpServers": "تكوين خوادم MCP",
+      "configureMcpServers": "تهيئة خوادم MCP",
       "computationalResources": "أقصى عدد من التكرارات للوكيل في كل عملية تشغيل. يساعد في التحكم في الموارد الحاسوبية.",
       "rateLimiting": "يحدد الحد الأدنى للوقت بين استدعاءات الأدوات لمنع تجاوز حدود المعدل (مثل Brave أو خدمات API الأخرى ذات القيود).",
       "temperatureTooltip": "يتحكم في العشوائية في الاستجابات. القيم المنخفضة (0.0-0.3) تجعل الاستجابات أكثر تركيزًا وحتمية، والقيم الأعلى (0.7-1.0) تجعلها أكثر إبداعًا وتنوعًا. إذا لم تُحدَّد، تُستخدم درجة حرارة النموذج.",
       "tokensPerResponse": "أقصى عدد من الرموز التي يمكن للوكيل استخدامها في كل استجابة. إذا لم يُحدَّد، يُستخدم الحد الأقصى لرموز المخرجات في النموذج.",
       "addMcpServer": "إضافة",
       "editConfig": "تعديل التهيئة",
-      "editMcpServersConfig": "تعديل تكوين خوادم MCP",
+      "editMcpServersConfig": "تعديل تهيئة خوادم MCP",
       "reloadServers": "إعادة تحميل",
       "powerToolsTooltip": "يسمح للوكيل باستخدام الأدوات لعمليات الملفات المباشرة (قراءة، كتابة، تعديل)، والبحث (glob، grep، البحث الدلالي)، وتنفيذ أوامر الصدفة (bash).",
       "aiderToolsTooltip": "يمكن للوكيل استخدام Aider لإضافة ملفات السياق أو إزالتها، وتشغيل الموجّهات.",
@@ -1022,7 +1033,7 @@
       "subagent": {
         "title": "الوكيل الفرعي",
         "enableAsSubagent": "تفعيل كوكيل فرعي",
-        "enableAsSubagentInformation": "عند التفعيل، يكون هذا ملف التعريف متاحًا كوكيل فرعي للوكلاء الآخرين.",
+        "enableAsSubagentInformation": "عند التفعيل، يكون ملف التعريف هذا متاحًا كوكيل فرعي للوكلاء الآخرين.",
         "canUseSubagents": "يمكنه استخدام الوكلاء الفرعيين",
         "canUseSubagentsInformation": "عند التفعيل، يمكن لهذا الوكيل استخدام الوكلاء الفرعيين.",
         "usingSubagents": "الوكلاء الفرعيون المستخدمون",
@@ -1091,7 +1102,7 @@
       "confirmBeforeEdit": "طلب التأكيد قبل تعديل الملفات",
       "models": "النماذج",
       "auto": "تلقائي",
-      "inherited": "موروثة",
+      "inherited": "موروث",
       "automaticModel": "تلقائي",
       "inheritMainModel": "الوراثة من النموذج الرئيسي",
       "globalSettings": "شامل",
@@ -1150,7 +1161,7 @@
     },
     "models": {
       "title": "مزوّدو النماذج",
-      "description": "اضبط مزوّدي LLM لاستخدامهم مع وضعي Aider و Agent. انقر على بطاقة المزوّد لضبط مفتاح API والإعدادات الإضافية.",
+      "description": "اضبط مزوّدي LLM لاستخدامهم مع وضعي Aider والوكيل. انقر على بطاقة المزوّد لضبط مفتاح API والإعدادات الإضافية.",
       "configured": "مضبوط",
       "notConfigured": "غير مضبوط",
       "agentOnly": "وضع الوكيل فقط",
@@ -1197,7 +1208,7 @@
       "addCommand": "/add",
       "readOnlyCommand": "/read-only",
       "modelCommand": "/model",
-      "modeSwitchingCommands": "أوامر الأوضاع (/code, /agent, ...)",
+      "modeSwitchingCommands": "أوامر الأوضاع (‎/code, ‎/agent, ...)",
       "keyBindings": "ربط المفاتيح",
       "useVimBindings": "استخدام ربط مفاتيح Vim",
       "useVimBindingsTooltip": "تفعيل ربط مفاتيح Vim للتنقل وتعديل النص في حقل الموجّه.",
@@ -1212,10 +1223,12 @@
       "proxyUrlDescription": "عنوان الخادم الوسيط من نوع HTTP أو SOCKS5",
       "noProxy": "استثناءات الخادم الوسيط",
       "noProxyPlaceholder": "localhost,127.0.0.1,.internal.example.com",
-      "noProxyDescription": "قائمة مفصولة بفواصل من المضيفات أو النطاقات التي يجب تجاوز الخادم الوسيط لها. تدعم أسماء المضيفين الدقيقة وعناوين IP والنطاقات بالرموز البدلية (مثل .example.com)"
+      "noProxyDescription": "قائمة مفصولة بفواصل من المضيفين أو النطاقات التي يجب تجاوز الخادم الوسيط لها. تدعم أسماء المضيفين الدقيقة وعناوين IP والنطاقات بالرموز البدلية (مثل ‎.example.com)"
     },
     "server": {
       "description": "تفعيل الخادم على المنفذ 24337 للوصول إلى AiderDesk من التطبيقات الخارجية",
+      "bindAddress": "عنوان الربط",
+      "bindAddressDescription": "عنوان واجهة الشبكة الذي يستمع إليه الخادم (مثل 0.0.0.0 لجميع الواجهات/الشبكة المحلية، أو 127.0.0.1 للوصول المحلي فقط). تكون الأولوية لقيمة AIDER_DESK_HOST إن كانت مضبوطة.",
       "status": "الحالة",
       "running": "قيد التشغيل",
       "enableBasicAuth": "تفعيل المصادقة الأساسية",
@@ -1232,6 +1245,8 @@
       "start": "بدء",
       "stop": "إيقاف",
       "stopped": "متوقف",
+      "startFailed": "تعذّر بدء الخادم. تحقق من أن عنوان الربط صالح ومتاح.",
+      "stopFailed": "تعذّر إيقاف الخادم.",
       "copyUrl": "نسخ الرابط",
       "tunnelManagement": "إدارة النفق",
       "tunnelDescription": "إنشاء نفق Cloudflare للوصول الآمن إلى الخادم من الشبكات الخارجية. تأكد من استخدام المصادقة عند إتاحة الخادم للخارج.",
@@ -1252,7 +1267,7 @@
       "viewModeFull": "كامل",
       "viewModeCompact": "مدمج",
       "viewModeZen": "Zen",
-      "style": "نمط الرسالة",
+      "style": "أسلوب الرسالة",
       "styleFull": "كامل",
       "styleClean": "نظيف",
       "fullMessageRendering": "استخدام العرض الكامل للرسائل (قديم)",
@@ -1275,7 +1290,7 @@
       },
       "maxDistance": {
         "label": "عتبة الصلة",
-        "description": "القيم الأعلى تسترجع ذكريات أكثر (وأقل صلة). القيم الأدنى تسترجع ذكريات أقل (وأكثر صلة)."
+        "description": "القيم الأعلى تسترجع عناصر ذاكرة أكثر (وأقل صلة). القيم الأدنى تسترجع عناصر ذاكرة أقل (وأكثر صلة)."
       },
       "embeddingProgress": {
         "loadingModel": "جارٍ تحميل نموذج التضمين: {{status}}",
@@ -1305,7 +1320,7 @@
     },
     "fileWatchMode": {
       "label": "وضع مراقبة الملفات",
-      "tooltip": "يتحكم في كيفية اكتشاف تغييرات الملفات. تلقائي: يستخدم الاستطلاع في Docker وعلى محركات الشبكة، والأصلي في غير ذلك. أصلي: يستخدم أحداث نظام الملفات لنظام التشغيل (أسرع). استطلاع: يستخدم المسح الدوري (أكثر موثوقية في بعض البيئات).",
+      "tooltip": "يتحكم في كيفية اكتشاف تغييرات الملفات. تلقائي: يستخدم الاستطلاع في Docker وعلى محركات الشبكة، والأصلي في غير ذلك. أصلي: يستخدم أحداث نظام الملفات لنظام التشغيل (أسرع). استطلاع دوري: يستخدم المسح الدوري (أكثر موثوقية في بعض البيئات).",
       "auto": "تلقائي",
       "native": "أصلي",
       "polling": "استطلاع دوري"
@@ -1321,7 +1336,7 @@
     "copied": "تم النسخ!",
     "copyAsImage": "نسخ كصورة",
     "interrupted": "تمت المقاطعة من قبل المستخدم.",
-    "taskInterrupted": "المهمة المقاطعة",
+    "taskInterrupted": "تمت مقاطعة المهمة",
     "taskInterruptedDescription": "قاطع المستخدم المهمة أثناء تنفيذها.",
     "delete": "حذف",
     "redo": "إعادة",
@@ -1388,10 +1403,10 @@
     "confirmDelete": "تأكيد الحذف",
     "remove": "إزالة الرسالة",
     "deleteUpToHere": "حذف حتى هنا",
-    "ephemeralGroupTooltip": "هذا الخيط أو المجموعة مؤقت — لن يتم حفظه مع المهمة وسيختفي بعد إعادة التحميل"
+    "ephemeralGroupTooltip": "سلسلة الرسائل أو المجموعة هذه مؤقتة — لن تُحفظ مع المهمة وستختفي بعد إعادة التحميل"
   },
   "errors": {
-    "frozenTitle": "AIDER FROZEN?",
+    "frozenTitle": "هل توقف AIDER عن الاستجابة؟",
     "frozenMessage": "يبدو أن عملية Aider متوقفة. هل ترغب في إعادة تشغيل المهمة؟",
     "removeMessageFailed": "تعذّر إزالة الرسالة - يرجى المحاولة مرة أخرى",
     "forkTaskFailed": "تعذّر تفريع المهمة - يرجى المحاولة مرة أخرى",
@@ -1410,9 +1425,9 @@
     "confirm": "تأكيد",
     "confirmDelete": "هل تريد حذف هذا؟",
     "addFile": "إضافة ملف",
-    "openProject": "فتح المشروع",
+    "openProject": "فتح مشروع",
     "recentProjects": "المشاريع الأخيرة",
-    "openProjectTitle": "فتح المشروع",
+    "openProjectTitle": "فتح مشروع",
     "projectPathPlaceholder": "اكتب مسار مشروعك أو استخدم الأيقونة للاستعراض",
     "openButton": "فتح",
     "browseFoldersTooltip": "استعراض المجلدات",
@@ -1493,7 +1508,7 @@
   },
   "contextFiles": {
     "dropFilesNotSupportedInBrowser": "إفلات الملفات المحلية بالسحب غير مدعوم في وضع المتصفح. أضف الملفات بإدخال مساراتها بدلًا من ذلك.",
-    "renamedFrom": "تم تغيير الاسم من {{path}}",
+    "renamedFrom": "تم تغيير الاسم من ‎{{path}}",
     "workspaceTitle": "مساحة العمل",
     "title": "ملفات السياق",
     "updatedFiles": "الملفات المحدثة",
@@ -1504,9 +1519,9 @@
     "viewSingleFile": "عرض ملف واحد",
     "allFiles": "جميع الملفات",
     "add": "إضافة ملفات السياق",
-    "addFileTooltip": "إضافة ملف (استخدم Ctrl/Cmd لإضافة كملف للقراءة فقط)",
-    "addFileTooltip.ctrl": "إضافة ملف (استخدم Ctrl لإضافة كملف للقراءة فقط)",
-    "addFileTooltip.cmd": "إضافة ملف (استخدم Cmd لإضافة كملف للقراءة فقط)",
+    "addFileTooltip": "إضافة ملف (استخدم Ctrl/Cmd لإضافته كملف للقراءة فقط)",
+    "addFileTooltip.ctrl": "إضافة ملف (استخدم Ctrl لإضافته كملف للقراءة فقط)",
+    "addFileTooltip.cmd": "إضافة ملف (استخدم Cmd لإضافته كملف للقراءة فقط)",
     "readOnly": "ملف للقراءة فقط",
     "showAllFiles": "إظهار جميع الملفات",
     "hideAllFiles": "إخفاء جميع الملفات",
@@ -1532,7 +1547,8 @@
     "projectSkill": "مهارة المشروع",
     "builtinSkill": "مهارة مضمنة",
     "extensionSkill": "مهارة الإضافة",
-    "manualSkillOnly": "استدعاء يدوي فقط (تعطيل استدعاء النموذج)",
+    "mcpSkill": "مهارة MCP (الخادم: {{server}})",
+    "manualSkillOnly": "استدعاء يدوي فقط (disable-model-invocation)",
     "agentSkillOnly": "مهارة خاصة بالوكيل فقط (user-invocable: false)",
     "disableRuleFile": "تعطيل ملف القواعد",
     "enableRuleFile": "تفعيل ملف القواعد",
@@ -1551,6 +1567,8 @@
     "expandContext": "توسيع السياق",
     "collapseContext": "طي السياق",
     "addFileToGit": "إضافة ملف إلى Git",
+    "addFolderToGit": "إضافة مجلد إلى Git",
+    "ignoreAiderDeskFolder": "إضافة ‎.aider-desk/‎ إلى ‎.gitignore",
     "fileHasConflicts": "الملف يحتوي على تعارضات دمج",
     "confirmRevertTitle": "هل تريد التراجع عن تغييرات الملف؟",
     "confirmRevertMessage": "سيؤدي هذا إلى تجاهل جميع التغييرات في هذا الملف. لا يمكن التراجع عن هذا الإجراء.",
@@ -1637,10 +1655,31 @@
     "toolsCount_many": "{{count}} أداةً",
     "toolsCount_other": "{{count}} أداة",
     "loadToolsError": "تعذّر تحميل أدوات خادم MCP",
-    "noToolsFound": "لم يُعثر على أي أدوات. تحقق من الإعدادات.",
+    "noToolsFound": "لم يُعثر على أي أدوات. تحقق من التهيئة.",
     "servers": "خوادم MCP",
     "selectServer": "حدد خادم MCP من القائمة لعرض أدواته",
     "reloadServer": "إعادة تحميل الخادم",
+    "tabs": {
+      "config": "التهيئة",
+      "tools": "الأدوات",
+      "skills": "المهارات"
+    },
+    "serverName": "اسم الخادم",
+    "skillFiles_zero": "لا توجد ملفات",
+    "skillFiles_one": "ملف واحد",
+    "skillFiles_two": "ملفان",
+    "skillFiles_few": "{{count}} ملفات",
+    "skillFiles_many": "{{count}} ملفًا",
+    "skillFiles_other": "{{count}} ملف",
+    "skillsCount_zero": "لا توجد مهارات",
+    "skillsCount_one": "مهارة واحدة",
+    "skillsCount_two": "مهارتان",
+    "skillsCount_few": "{{count}} مهارات",
+    "skillsCount_many": "{{count}} مهارةً",
+    "skillsCount_other": "{{count}} مهارة",
+    "noSkillsFound": "لم يُعثر على أي مهارات. تحقق من التهيئة.",
+    "noSkillsExtension": "لا يوفّر هذا الخادم مهارات عبر MCP.",
+    "oauthRequiredHint": "يتطلب هذا الخادم المصادقة. قم بتوصيله في علامة التبويب «التهيئة».",
     "reload": "إعادة تحميل",
     "tools": "الأدوات",
     "all": "الكل",
@@ -1746,12 +1785,12 @@
   },
   "toolMessage": {
     "truncatedResult": {
-      "notice": "تم قطع نتيجة الأداة. فقط معاينة متاحة.",
+      "notice": "تم قطع نتيجة الأداة. المتاح معاينة فقط.",
       "originalLength": "عدد أحرف النتيجة الأصلية: {{length}}",
       "unavailable": "تعذّر تسلسل النتيجة؛ لا تتوفر معاينة."
     },
     "toolLabel": "{{server}}: {{tool}}",
-    "arguments": "الوسائط:",
+    "arguments": "المعاملات:",
     "executing": "جارٍ تنفيذ الأداة...",
     "preparing": "جارٍ إعداد الأداة...",
     "result": "النتيجة:",
@@ -1765,14 +1804,16 @@
     "images_many": "{{count}} صورةً",
     "images_other": "{{count}} صورة",
     "tasks": {
-      "listTasks": "قائمة المهام",
-      "listTasksWithState": "قائمة المهام حسب الحالة: {{state}}",
+      "listTasks": "عرض المهام",
+      "listTasksWithState": "عرض المهام حسب الحالة: {{state}}",
       "getTask": "جلب المهمة",
       "getTaskMessage": "جلب رسالة المهمة",
       "createTask": "إنشاء مهمة",
       "createSubtask": "إنشاء مهمة فرعية",
       "deleteTask": "حذف المهمة",
       "runPrompt": "تشغيل المهمة",
+      "updateTask": "تحديث المهمة",
+      "taskUpdated": "تم تحديث المهمة بنجاح",
       "searchTask": "بحث عن مهمة:",
       "inTask": "في",
       "searchTaskNoMatches": "لم يُعثر على نتائج.",
@@ -1874,7 +1915,7 @@
         "stdout": "المخرج القياسي",
         "stderr": "مخرج الخطأ القياسي",
         "commandFailed": "فشل الأمر",
-        "timeout": "انتهت المهلة",
+        "timeout": "المهلة",
         "workingDir": "مجلد العمل"
       },
       "semanticSearch": {
@@ -1891,15 +1932,15 @@
     },
     "memory": {
       "group": "الذاكرة",
-      "storingMemory": "جارٍ تخزين الذاكرة...",
+      "storingMemory": "جارٍ تخزين عنصر الذاكرة...",
       "retrievingMemories": "جارٍ استرجاع عناصر الذاكرة...",
-      "deletingMemory": "جارٍ حذف الذاكرة...",
-      "updatingMemory": "جارٍ تحديث الذاكرة...",
+      "deletingMemory": "جارٍ حذف عنصر الذاكرة...",
+      "updatingMemory": "جارٍ تحديث عنصر الذاكرة...",
       "listingMemories": "جارٍ عرض عناصر الذاكرة...",
-      "memoryStored": "تم تخزين الذاكرة.",
-      "memoryUpdated": "تم تحديث الذاكرة.",
-      "memoryDeleted": "تم حذف الذاكرة.",
-      "memoryId": "معرف الذاكرة",
+      "memoryStored": "تم تخزين عنصر الذاكرة.",
+      "memoryUpdated": "تم تحديث عنصر الذاكرة.",
+      "memoryDeleted": "تم حذف عنصر الذاكرة.",
+      "memoryId": "معرف عنصر الذاكرة",
       "type": "النوع",
       "content": "المحتوى",
       "newContent": "محتوى جديد",
@@ -1908,19 +1949,19 @@
       "foundMemories": "عدد عناصر الذاكرة التي عُثر عليها: {{count}}.",
       "noMemoriesFound": "لم يُعثر على عناصر ذاكرة ذات صلة.",
       "noRelevantMemories": "لم يُعثر على عناصر ذاكرة ذات صلة",
-      "storedMemoryDetails": "تفاصيل الذاكرة المخزنة",
-      "updatedMemoryDetails": "تفاصيل الذاكرة المحدثة",
-      "deletedMemoryDetails": "تفاصيل الذاكرة المحذوفة",
+      "storedMemoryDetails": "تفاصيل عنصر الذاكرة المخزن",
+      "updatedMemoryDetails": "تفاصيل عنصر الذاكرة المحدث",
+      "deletedMemoryDetails": "تفاصيل عنصر الذاكرة المحذوف",
       "retrievedMemories": "عناصر الذاكرة المسترجعة",
-      "memoryList": "قائمة الذاكرة",
+      "memoryList": "قائمة عناصر الذاكرة",
       "listedMemories": "عدد عناصر الذاكرة المعروضة: {{count}}.",
       "ofType": "من النوع {{type}}",
       "noMemoriesOfType": "لم يُعثر على عناصر ذاكرة من النوع: {{type}}",
       "all": "الكل",
       "delete": "حذف",
       "memoryNotFound": "غير موجود",
-      "deleteDialogTitle": "هل تريد حذف الذاكرة؟",
-      "deleteDialogText": "هل تريد حذف هذه الذاكرة؟"
+      "deleteDialogTitle": "هل تريد حذف عنصر الذاكرة؟",
+      "deleteDialogText": "هل تريد حذف عنصر الذاكرة هذا؟"
     },
     "subagents": {
       "groupRunning": "{{name}}: الوكيل الفرعي يعمل...",
@@ -1935,7 +1976,7 @@
     },
     "errors": {
       "noSuchTool": "محاولة استخدام أداة غير معروفة: {{toolName}}",
-      "invalidToolArguments": "وسائط غير صالحة للأداة: {{toolName}}"
+      "invalidToolArguments": "معاملات غير صالحة للأداة: {{toolName}}"
     }
   },
   "codeBlock": {
@@ -1963,7 +2004,7 @@
     "savePrompt": "حفظ الموجّه",
     "savePromptDescription": "حفظ الموجّه دون تنفيذه",
     "saveError": "تعذّر حفظ الموجّه: {{error}}",
-    "autonomyManualTooltip": "الوضع اليدوي: يتطلب كل تنفيذ للأدوات والخطط موافقتك الصريحة قبل المتابعة. الأنسب لقواعد الكود غير المألوفة أو العمليات عالية المخاطر.",
+    "autonomyManualTooltip": "الوضع اليدوي: توافق أنت على الخطط قبل التنفيذ. يتبع الوكيل إعدادات الموافقة على الأدوات، ويشغّل الأدوات والأوامر الموافق عليها مسبقًا دون سؤالك.",
     "autonomyGuidedTooltip": "الوضع الموجَّه: يخطط الوكيل قبل التنفيذ وينتظر موافقتك قبل إجراء التغييرات. تتم الموافقة تلقائيًا على تنفيذ الأدوات. الأنسب للتطوير اليومي.",
     "autonomyAutonomousTooltip": "الوضع المستقل: يخطط الوكيل وينفذ دون انقطاع حتى اكتمال المهمة. الأنسب للمهام الموثوقة التي تريد أن تتركها تعمل دون متابعة.",
     "autonomyLockTooltip": "يحافظ القفل على وضع الاستقلالية الحالي للمهام الجديدة.",
@@ -1981,12 +2022,12 @@
       "10": "ابنِ أمرًا مخصصًا يدقق الكود ويصلح الأخطاء تلقائيًا عند الحفظ...",
       "11": "طبّق الوضع الداكن مع اكتشاف تفضيل النظام...",
       "12": "حدّث التبعيات إلى أحدث إصدار وأصلح التغييرات الكاسرة...",
-      "13": "أضف middleware لتحديد المعدل إلى /api/users...",
+      "13": "أضف middleware لتحديد المعدل إلى ‎/api/users...",
       "14": "أرفق لقطة شاشة وأعد إنشاء واجهة المستخدم هذه كمكوّن React...",
       "15": "اكتب ترحيلًا يضيف last_login إلى جدول المستخدمين...",
       "16": "حسّن الاستعلام البطيء في findByEmail وأضف فهرسًا...",
       "17": "أعدّ سير عمل GitHub Actions للتحقق من الأنواع والاختبارات...",
-      "18": "أنشئ JSDoc لواجهة API العامة في src/services/...",
+      "18": "أنشئ JSDoc لواجهة API العامة في src/services/‎...",
       "19": "أصلح خطأ CORS عند استدعاء API من الواجهة الأمامية..."
     },
     "chatPlaceholder": "رد، أو حسّن، أو أضف متابعة إلى قائمة الانتظار...",
@@ -2113,7 +2154,7 @@
     "read-only": "إضافة ملفات إلى الدردشة للرجوع إليها فقط، أو تحويل الملفات المضافة إلى وضع القراءة فقط",
     "redo": "يعيد إرسال آخر موجّه للمستخدم.",
     "resolve-conflicts": "حل تعارضات الدمج باستخدام الذكاء الاصطناعي",
-    "reasoning-effort": "تعيين مستوى الاستدلال (القيم: الأدنى/منخفض/متوسط/عالٍ، حسب النموذج)",
+    "reasoning-effort": "تعيين مستوى الاستدلال (القيم: minimal/low/medium/high، حسب النموذج)",
     "reset": "إزالة جميع الملفات ومسح سجل الدردشة",
     "run": "تشغيل أمر صدفة واختياريًا إضافة المخرجات إلى الدردشة",
     "task-info": "عرض معلومات المهمة",
@@ -2121,10 +2162,10 @@
     "think-tokens": "تعيين ميزانية رموز التفكير (يدعم تنسيقات مثل 8096، 8k، 10.5k، 0.5M)",
     "tokens": "الإبلاغ عن عدد الرموز المستخدمة بواسطة سياق الدردشة الحالي",
     "undo": "التراجع عن آخر إيداع git إذا كان Aider قد أنشأه",
-    "web": "استخراج صفحة ويب وحفظها في ملف. استخدم /web url [file] مع [file] اختياري.",
+    "web": "استخراج صفحة ويب وحفظها في ملف. استخدم ‎/web url [file] مع [file] اختياري.",
     "handoff": "نقل المحادثة إلى مهمة جديدة مع التركيز",
     "subtask": "إنشاء مهمة فرعية جديدة للمهمة الحالية والتبديل إليها",
-    "subagent": "تشغيل موجّه في وكيل فرعي محدد. استخدم /subagent <subagent-id> <prompt>",
+    "subagent": "تشغيل موجّه في وكيل فرعي محدد. استخدم ‎/subagent <subagent-id> <prompt>‎",
     "skill": "تفعيل مهارة. أي نص بعد اسم المهارة يُستخدم كموجّه"
   },
   "telemetry": {
@@ -2202,9 +2243,19 @@
     "tabLabel": "الطرفية",
     "copyOutput": "نسخ مخرجات الطرفية إلى حقل الموجّه",
     "minimize": "تصغير الطرفية",
-    "addTerminal": "إضافة طرفية جديدة"
+    "addTerminal": "إضافة طرفية جديدة",
+    "rename": "إعادة تسمية",
+    "pinTerminal": "تثبيت في المشروع",
+    "unpinTerminal": "إلغاء التثبيت من المشروع",
+    "pinned": "مثبّتة في المشروع",
+    "moveLeft": "نقل إلى اليسار",
+    "moveRight": "نقل إلى اليمين"
   },
   "projectTabs": {
+    "unavailable": "مجلد المشروع غير متاح",
+    "unavailableHint": "إذا نقلت المجلد أو أعدت تسميته، فحدد موقعه لإعادة ربط هذا المشروع. وإذا كان القرص غير متصل، فأعد توصيله ثم أعد المحاولة.",
+    "locateFolder": "تحديد موقع المجلد",
+    "relinkFailed": "تعذّرت إعادة ربط المشروع. تأكد من وجود المجلد ومن أنه غير مفتوح بالفعل.",
     "confirmCloseTitle": "إغلاق المشروع",
     "confirmCloseMessage": "هل تريد إغلاق \"{{project}}\"؟",
     "groups": {
@@ -2228,7 +2279,8 @@
     "closeAllTabs": "إغلاق جميع علامات التبويب",
     "openProjectFolder": "فتح مجلد المشروع",
     "openInNewWindow": "فتح في نافذة جديدة",
-    "copyLink": "نسخ الرابط"
+    "copyLink": "نسخ الرابط",
+    "copyModelId": "نسخ معرّف النموذج"
   },
   "menu": {
     "file": {
@@ -2363,7 +2415,7 @@
     "mergeIntoBranch": "دمج في الفرع...",
     "squashIntoBranch": "ضغط ودمج الإيداعات في الفرع...",
     "applyUncommittedChanges": "تطبيق التغييرات غير المودعة",
-    "mergeIntoBranchTooltip": "يدمج جميع الإيداعات والتغييرات غير المودعة من شجرة العمل هذه في فرع الهدف (ينشئ إيداع دمج).",
+    "mergeIntoBranchTooltip": "يدمج جميع الإيداعات والتغييرات غير المودعة من شجرة العمل هذه في الفرع المستهدف (ينشئ إيداع دمج).",
     "squashIntoBranchTooltip": "يجمع جميع إيداعات شجرة العمل والتغييرات غير المودعة في إيداع جديد واحد على الفرع المستهدف.",
     "applyUncommittedChangesTooltip": "يطبّق فقط التغييرات غير المودعة من شجرة العمل هذه على الفرع الحالي في مجلد المشروع، دون دمج أي إيداعات.",
     "rebaseFromCurrentBranchTooltip": "يعيد تطبيق إيداعات شجرة العمل فوق '{{branch}}' ويحدّث المرجع الأساسي.",
@@ -2387,7 +2439,7 @@
     },
     "tips": {
       "title": "البدء",
-      "addFiles": "أضف الملفات إلى السياق باستخدام الشريط الجانبي أو أمر /add",
+      "addFiles": "أضف الملفات إلى السياق باستخدام الشريط الجانبي أو أمر ‎/add",
       "askQuestion": "اكتب طلبك في حقل الموجّه أدناه",
       "useCommands": "استخدم أوامر / للإجراءات السريعة",
       "switchMode": "بدّل بين الأوضاع باستخدام محدد الوضع أدناه"
@@ -2396,7 +2448,7 @@
       "title": "اختيار الوضع المناسب",
       "agent": {
         "title": "وضع الوكيل",
-        "description": "استخدم للمهام المستقلة، وسير العمل المعقدة، والعمليات متعددة الخطوات. يخطط الوكيل وينفذ المهام بشكل مستقل باستخدام الأدوات المتاحة."
+        "description": "استخدم للمهام المستقلة، وسير العمل المعقد، والعمليات متعددة الخطوات. يخطط الوكيل وينفذ المهام بشكل مستقل باستخدام الأدوات المتاحة."
       },
       "code": {
         "title": "وضع الكود",
@@ -2407,7 +2459,7 @@
   },
   "aiderConnector": {
     "starting": "جارٍ تشغيل موصل Aider...",
-    "restart": "إعادة تشغيل محول Aider"
+    "restart": "إعادة تشغيل موصل Aider"
   },
   "showModelSelector": "تغيير النموذج",
   "hideModelSelector": "إخفاء محدد النموذج",
@@ -2447,7 +2499,7 @@
   "providerTls": {
     "title": "إعدادات TLS",
     "disableCertificateVerification": "تعطيل التحقق من الشهادة",
-    "disableCertificateVerificationInfo": "تخطٍّ التحقق من شهادة TLS لنقطة نهاية هذا المزوّد. استخدم فقط للخوادم الموثوقة ذات الشهادات الموقعة ذاتيًا (مثل خوادم النماذج المحلية).",
+    "disableCertificateVerificationInfo": "تخطي التحقق من شهادة TLS لنقطة نهاية هذا المزوّد. استخدم فقط للخوادم الموثوقة ذات الشهادات الموقعة ذاتيًا (مثل خوادم النماذج المحلية).",
     "caCertPath": "مسار شهادة CA",
     "caCertPathInfo": "المسار المطلق لملف شهادة CA (PEM) المستخدم للتحقق من نقطة نهاية المزوّد. يفضل هذا على تعطيل التحقق عند استخدام شهادات موقعة ذاتيًا أو شهادات CA خاصة.",
     "caCertPathPlaceholder": "/path/to/ca.pem"
@@ -2476,7 +2528,7 @@
     "initializeGit": "تهيئة Git",
     "initializeGitTooltip": "هذا المشروع ليس لديه مستودع git. هيّئ واحدًا لاستخدام الفروع وأشجار العمل وتتبع الإصدارات.",
     "initializingGit": "جارٍ التهيئة...",
-    "gitInitialized": "تم تهيئة مستودع Git",
+    "gitInitialized": "تمت تهيئة مستودع Git",
     "branchCreated": "تم إنشاء الفرع '{{branch}}'",
     "checkedOutBranch": "تم التبديل إلى '{{branch}}'",
     "confirmCheckoutTitle": "التبديل إلى الفرع",
@@ -2519,11 +2571,11 @@
     "confirmPushMessage_other": "هل تريد دفع {{count}} إيداع إلى المستودع البعيد؟",
     "noCommitsToPush": "لا توجد إيداعات للدفع",
     "confirmPushSetUpstreamMessage": "الفرع '{{branch}}' ليس له فرع أعلى. هل تريد دفعه إلى المستودع البعيد وجعل الفرع البعيد فرعه الأعلى؟",
-    "force": "فرض",
+    "force": "دفع بالقوة",
     "pushToBaseUpstream": "دفع إلى الفرع الأعلى للفرع الأساسي",
     "pushToBaseDestination": "الوجهة: {{upstream}}",
     "pushToBaseNoUpstream": "لم يتم ضبط فرع أعلى بعيد للفرع الأساسي.",
-    "confirmPushToBaseMessage": "هل تريد دفع HEAD للفرع {{branch}} إلى {{upstream}}؟ ستبقى الفروع المحلية وإعدادات التتبع الأعلى دون تغيير.",
+    "confirmPushToBaseMessage": "هل تريد دفع HEAD للفرع {{branch}} إلى {{upstream}}؟ ستبقى الفروع المحلية وإعدادات تتبع الفرع الأعلى دون تغيير.",
     "aheadCommits_zero": "لا توجد إيداعات متقدمة",
     "aheadCommits_one": "إيداع واحد متقدم",
     "aheadCommits_two": "إيداعان متقدمان",
@@ -2551,7 +2603,7 @@
   },
   "durability": {
     "notices": {
-      "interrupted": "تم مقاطعة تنفيذ الأداة. نتيجتها غير معروفة. تحقق من الحالة قبل إعادة المحاولة.",
+      "interrupted": "تمت مقاطعة تنفيذ الأداة. نتيجتها غير معروفة. تحقق من الحالة قبل إعادة المحاولة.",
       "finalizationInterrupted": "اكتمل تنفيذ الأداة، لكن ناتجها النهائي غير متوفر. لا تكرره فقط لاستعادة الناتج.",
       "unavailable": "الأداة المقاطعة لم تعد متاحة أو مسموحًا بها.",
       "argumentsChanged": "توقف الاسترداد لأن معاملات الأداة تغيرت أو فشلت في التحقق من الصحة.",
@@ -2560,7 +2612,7 @@
     },
     "labels": {
       "interrupted": "متوقف",
-      "finalizationInterrupted": "تم مقاطعة الإنهاء",
+      "finalizationInterrupted": "تمت مقاطعة الإنهاء",
       "unavailable": "غير متاح",
       "argumentsChanged": "تم تغيير المعاملات",
       "ownerChanged": "تم تغيير المالك",
