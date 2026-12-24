@@ -8,6 +8,7 @@
 - fixed connector disconnecting on aider's first commit in a new repository by diffing root commits against git's empty tree instead of the nonexistent `<hash>~1` parent
 - fixed providers rejecting subsequent requests with a 400 when truncated bash output or JSON previews split an emoji surrogate pair
 - fixed recreating missing project folders on startup or task creation and added options to locate the folder, retry, or close the project (Thanks @imssurya)
+- removed hardcoded temperature defaults from provider model loading (mistral, zai-plan, vertex-ai, gemini, openrouter, requesty, opencode, openai) so provider defaults are used unless temperature is set in model settings
 
 ## [0.97.0]
 

@@ -54,7 +54,6 @@ export const loadMistralModels = async (profile: ProviderProfile, settings: Sett
           return {
             id: model.id,
             providerId: profile.id,
-            temperature: 0.7,
           } satisfies Model;
         })
         ?.filter((model, index, arr) => arr.findIndex((m) => m.id === model.id) === index) || [];

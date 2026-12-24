@@ -63,7 +63,6 @@ export const loadOpenAiModels = async (profile: ProviderProfile, settings: Setti
         return {
           id: model.id,
           providerId: profile.id,
-          temperature: undefined,
         } satisfies Model;
       }) || [];
 

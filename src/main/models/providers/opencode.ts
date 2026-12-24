@@ -41,25 +41,6 @@ const getModelEndpointType = (modelId: string): ModelEndpointType => {
   return 'openai-compatible';
 };
 
-const getDefaultModelTemperature = (modelId: string) => {
-  if (modelId.includes('claude')) {
-    return undefined;
-  }
-  if (modelId.includes('gemini')) {
-    return 0.7;
-  }
-  if (modelId.includes('gpt-5') || modelId.startsWith('gpt5')) {
-    return undefined;
-  }
-  if (modelId.includes('qwen')) {
-    return 0.55;
-  }
-  if (modelId.includes('glm-')) {
-    return 0.7;
-  }
-  return undefined;
-};
-
 const loadOpencodeModels = async (profile: ProviderProfile, settings: SettingsData): Promise<LoadModelsResponse> => {
   if (!isOpenCodeProvider(profile.provider)) {
     return { models: [], success: false };
@@ -91,7 +72,6 @@ const loadOpencodeModels = async (profile: ProviderProfile, settings: SettingsDa
         return {
           id: model.id,
           providerId: profile.id,
-          temperature: getDefaultModelTemperature(model.id),
         } satisfies Model;
       }) || [];
 

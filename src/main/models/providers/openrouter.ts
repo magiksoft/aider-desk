@@ -38,22 +38,6 @@ interface OpenRouterModelsResponse {
   data: OpenRouterModel[];
 }
 
-const getDefaultModelTemperature = (modelId: string) => {
-  if (modelId.includes('claude')) {
-    return undefined;
-  }
-  if (modelId.includes('gemini')) {
-    return 0.7;
-  }
-  if (modelId.includes('gpt-5')) {
-    return undefined;
-  }
-  if (modelId.includes('qwen')) {
-    return 0.55;
-  }
-  return undefined;
-};
-
 const loadOpenrouterModels = async (profile: ProviderProfile, settings: SettingsData): Promise<LoadModelsResponse> => {
   if (!isOpenRouterProvider(profile.provider)) {
     return { models: [], success: false };
@@ -92,7 +76,6 @@ const loadOpenrouterModels = async (profile: ProviderProfile, settings: Settings
           outputCostPerToken: Number(model.pricing.completion),
           cacheWriteInputTokenCost: model.pricing.input_cache_write ? Number(model.pricing.input_cache_write) : undefined,
           cacheReadInputTokenCost: model.pricing.input_cache_read ? Number(model.pricing.input_cache_read) : undefined,
-          temperature: getDefaultModelTemperature(model.id),
         } satisfies Model;
       }) || [];
 

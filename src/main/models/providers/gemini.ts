@@ -52,7 +52,6 @@ const loadGeminiModels = async (profile: ProviderProfile, settings: SettingsData
             providerId: profile.id,
             maxInputTokens: model.inputTokenLimit,
             maxOutputTokensLimit: model.outputTokenLimit,
-            temperature: 0.7, // Default temperature for Gemini models
           } satisfies Model;
         }) || [];
 

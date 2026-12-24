@@ -70,7 +70,6 @@ export const loadVertexAIModels = async (profile: ProviderProfile, settings: Set
         return {
           id: modelId,
           providerId: profile.id,
-          temperature: 0.7, // Default temperature for Vertex AI models
         };
       })
       .filter((model) => model.id) as Model[];

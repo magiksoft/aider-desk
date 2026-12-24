@@ -32,22 +32,6 @@ interface RequestyModelsResponse {
   data: RequestyModel[];
 }
 
-const getDefaultModelTemperature = (modelId: string) => {
-  if (modelId.includes('claude')) {
-    return undefined;
-  }
-  if (modelId.includes('gemini')) {
-    return 0.7;
-  }
-  if (modelId.includes('gpt-5')) {
-    return undefined;
-  }
-  if (modelId.includes('qwen')) {
-    return 0.55;
-  }
-  return undefined;
-};
-
 const loadRequestyModels = async (profile: ProviderProfile, settings: SettingsData): Promise<LoadModelsResponse> => {
   if (!isRequestyProvider(profile.provider)) {
     return { models: [], success: false };
@@ -86,7 +70,6 @@ const loadRequestyModels = async (profile: ProviderProfile, settings: SettingsDa
           outputCostPerToken: model.output_price,
           cacheWriteInputTokenCost: model.caching_price ? model.caching_price : undefined,
           cacheReadInputTokenCost: model.cached_price ? model.cached_price : undefined,
-          temperature: getDefaultModelTemperature(model.id),
         } satisfies Model;
       }) || [];
     logger.info(`Loaded ${models.length} Requesty models for profile ${profile.id}`);
