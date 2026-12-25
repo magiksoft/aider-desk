@@ -53,7 +53,7 @@ const splitToolName = (toolCallName: string): [string, string] => {
 
 const isPowerTool = (serverName: string): boolean => serverName === POWER_SERVER_NAME;
 
-const estimateTokens = (text: string): number => Math.ceil(text.length / 4);
+const estimateTokens = (text: string): number => (text ? Math.ceil(Buffer.byteLength(text, 'utf8') / 4) : 0);
 
 const getOutputText = (output: unknown): string => {
   if (!output || typeof output !== 'object') {

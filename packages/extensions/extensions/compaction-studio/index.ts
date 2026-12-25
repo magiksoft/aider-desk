@@ -76,7 +76,7 @@ const normalizeSettings = (options: Partial<CompactionStudioSettings>): Compacti
 export default class CompactionStudioExtension implements Extension {
   static metadata = {
     name: 'Compaction Studio',
-    version: '1.0.0',
+    version: '1.0.1',
     description: 'Manually compact the current context with full control over what gets compacted, the safe window and the compaction level',
     author: 'wladimiiir',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/compaction-studio/icon.png',
