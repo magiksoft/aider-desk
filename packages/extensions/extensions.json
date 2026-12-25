@@ -67,7 +67,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 55
+      "installCount": 56
     },
     {
       "id": "jev",
@@ -79,7 +79,7 @@
       "capabilities": [
         "tools"
       ],
-      "installCount": 35
+      "installCount": 36
     },
     {
       "id": "binary-files",
@@ -127,7 +127,7 @@
         "commands",
         "example"
       ],
-      "installCount": 42
+      "installCount": 43
     },
     {
       "id": "questions",
@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 270
+      "installCount": 271
     },
     {
       "id": "protected-paths",
@@ -175,7 +175,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 101
+      "installCount": 102
     },
     {
       "id": "permission-gate",
@@ -221,7 +221,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 135
+      "installCount": 136
     },
     {
       "id": "learn",
@@ -234,7 +234,7 @@
         "commands",
         "tools"
       ],
-      "installCount": 182
+      "installCount": 183
     },
     {
       "id": "legacy-system-prompt",
@@ -513,7 +513,7 @@
         "workflows",
         "ui"
       ],
-      "installCount": 0
+      "installCount": 1
     },
     {
       "id": "verifier",
@@ -576,7 +576,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 27
+      "installCount": 28
     },
     {
       "id": "cursor-sdk",
@@ -640,7 +640,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 93
+      "installCount": 94
     },
     {
       "id": "doom",
@@ -691,7 +691,7 @@
         "security",
         "commands"
       ],
-      "installCount": 92
+      "installCount": 93
     },
     {
       "id": "git-log",
@@ -715,7 +715,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 294
+      "installCount": 295
     },
     {
       "id": "task-scheduler",
@@ -741,7 +741,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 285
+      "installCount": 286
     },
     {
       "id": "dbx",
