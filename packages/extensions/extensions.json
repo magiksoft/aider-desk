@@ -28,7 +28,7 @@
         "ui"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/agent-browser/icon.png",
-      "installCount": 40
+      "installCount": 41
     },
     {
       "id": "custom-task-statuses",
@@ -67,7 +67,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 54
+      "installCount": 55
     },
     {
       "id": "jev",
@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 268
+      "installCount": 270
     },
     {
       "id": "protected-paths",
@@ -221,7 +221,7 @@
       "capabilities": [
         "context"
       ],
-      "installCount": 134
+      "installCount": 135
     },
     {
       "id": "learn",
@@ -291,7 +291,7 @@
         "linux",
         "macos"
       ],
-      "installCount": 64
+      "installCount": 65
     },
     {
       "id": "redact-secrets",
@@ -340,7 +340,7 @@
         "context",
         "commands"
       ],
-      "installCount": 141
+      "installCount": 143
     },
     {
       "id": "context-autocompletion-words",
@@ -365,7 +365,7 @@
         "tools",
         "code-intelligence"
       ],
-      "installCount": 161
+      "installCount": 162
     },
     {
       "id": "plannotator",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 231
+      "installCount": 232
     },
     {
       "id": "run-review",
@@ -552,7 +552,7 @@
         "providers",
         "agent-loop"
       ],
-      "installCount": 50
+      "installCount": 51
     },
     {
       "id": "auggie-sdk",
@@ -628,7 +628,7 @@
         "tools",
         "search"
       ],
-      "installCount": 182
+      "installCount": 184
     },
     {
       "id": "kanban",
@@ -715,7 +715,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 292
+      "installCount": 294
     },
     {
       "id": "task-scheduler",
@@ -741,7 +741,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 284
+      "installCount": 285
     },
     {
       "id": "dbx",
