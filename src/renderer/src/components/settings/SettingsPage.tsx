@@ -1,5 +1,5 @@
 import { AiderSettingsData, McpServersData, ProjectData, ProviderProfile, SettingsData } from '@common/types';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isEqual } from 'lodash';
 import { useTranslation } from 'react-i18next';
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -14,13 +14,14 @@ import { showErrorNotification, showSuccessNotification } from '@/utils/notifica
 
 type Props = {
   onClose: () => void;
+  onSelectProject?: (baseDir: string) => void;
   initialPageId?: string;
   initialOptions?: Record<string, unknown>;
   openProjects?: ProjectData[];
   onShowLogs?: () => void;
 };
 
-export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProjects, onShowLogs }: Props) => {
+export const SettingsPage = ({ onClose, onSelectProject, initialPageId, initialOptions, openProjects, onShowLogs }: Props) => {
   const { t, i18n } = useTranslation();
   const api = useApi();
 
@@ -131,6 +132,24 @@ export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProje
     originalAiderProjectOverrides,
   ]);
 
+  const pendingProject = useRef<string | null>(null);
+  const handleClose = useCallback(() => {
+    if (pendingProject.current) {
+      onSelectProject?.(pendingProject.current);
+      pendingProject.current = null;
+    }
+    onClose();
+  }, [onClose, onSelectProject]);
+
+  const handleTaskStarted = (baseDir: string) => {
+    pendingProject.current = baseDir;
+    if (hasChanges) {
+      showSuccessNotification(t('settings.extensions.create.pendingSettings'));
+    } else {
+      handleClose();
+    }
+  };
+
   const handleCancel = useCallback(() => {
     if (originalSettings && localSettings?.language !== originalSettings.language) {
       void i18n.changeLanguage(originalSettings.language);
@@ -153,8 +172,8 @@ export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProje
     setAgentProfiles(originalAgentProfiles);
     setProviders(originalProviders);
     setMcpServers(originalMcpServers);
-    onClose();
-  }, [originalSettings, localSettings, i18n, api, originalAgentProfiles, originalProviders, originalMcpServers, onClose]);
+    handleClose();
+  }, [originalSettings, localSettings, i18n, api, originalAgentProfiles, originalProviders, originalMcpServers, handleClose]);
 
   const performSave = async (): Promise<boolean> => {
     try {
@@ -251,7 +270,7 @@ export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProje
   };
 
   const handleSave = () => {
-    onClose();
+    handleClose();
     void performSave().then((success) => {
       if (success) {
         showSuccessNotification(t('settings.savedSuccessfully'));
@@ -264,6 +283,9 @@ export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProje
   useHotkeys(
     'esc',
     (e) => {
+      if (document.querySelector('[data-dialog-open="true"]')) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       handleCancel();
@@ -316,6 +338,7 @@ export const SettingsPage = ({ onClose, initialPageId, initialOptions, openProje
             providers={providers}
             setProviders={setProviders}
             onShowLogs={onShowLogs}
+            onTaskStarted={handleTaskStarted}
           />
         )}
       </div>

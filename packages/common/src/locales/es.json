@@ -726,13 +726,35 @@
         "emptyHint": "Explora la pestaña Disponibles para descubrir e instalar extensiones"
       },
       "available": {
-        "empty": "Todas las extensiones disponibles ya están instaladas",
+        "empty": "El catálogo de extensiones está vacío.",
         "extensionsCount": "extensiones",
         "installedCount": "instaladas",
-        "installedExtensions": "extensiones instaladas"
+        "installedExtensions": "extensiones instaladas",
+        "allInstalled": "Todas las extensiones disponibles ya están instaladas"
       },
       "search": {
-        "placeholder": "Buscar extensiones..."
+        "placeholder": "Buscar extensiones...",
+        "noMatches": "Ninguna extensión coincide con tu búsqueda o tus filtros.",
+        "clear": "Borrar filtros"
+      },
+      "create": {
+        "action": "Crear con IA",
+        "invitation": "¿No encuentras lo que buscas?",
+        "request": "¿Qué debe hacer la extensión?",
+        "scope": "Ámbito de la extensión",
+        "project": "Proyecto — solo en el proyecto seleccionado",
+        "global": "Global — en todos los proyectos",
+        "host": "Proyecto donde ejecutar la tarea",
+        "hint": "Inicia una nueva tarea de IA en este proyecto. La extensión creada se carga automáticamente; no se instala nada del marketplace.",
+        "start": "Iniciar tarea",
+        "noProject": "Abre un proyecto y vuelve a Configuración → Extensiones. Incluso las extensiones globales necesitan un proyecto donde ejecutar la tarea.",
+        "taskName": "Crear una extensión",
+        "projectPrompt": "Crea una extensión de AiderDesk solo para este proyecto ({{host}}).",
+        "globalPrompt": "Crea una extensión global de AiderDesk para todos los proyectos. {{host}} solo aloja la tarea.",
+        "requestPrefix": "Solicitud de extensión:",
+        "skillError": "No se pudo activar la habilidad integrada create-extension. Comprueba si está desactivada o si otra habilidad tiene el mismo nombre.",
+        "startError": "No se pudo iniciar la tarea. Comprueba si el proyecto sigue disponible y vuelve a intentarlo.",
+        "pendingSettings": "Tarea iniciada. Guarda o cancela los cambios de configuración para verla."
       },
       "filters": "Filtros",
       "noReadme": "Esta extensión no tiene README.",

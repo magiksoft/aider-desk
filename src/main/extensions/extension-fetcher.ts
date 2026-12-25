@@ -45,16 +45,21 @@ export class ExtensionFetcher {
 
   private async getAvailableExtensionsInternal(repositories: string[], forceRefresh: boolean): Promise<AvailableExtension[]> {
     const allExtensions: AvailableExtension[] = [];
+    const failures: unknown[] = [];
 
     for (const repoUrl of repositories) {
       try {
         const extensions = await this.fetchExtensionsFromRepo(repoUrl, forceRefresh);
         allExtensions.push(...extensions);
       } catch (error) {
+        failures.push(error);
         logger.error(`[ExtensionFetcher] Failed to fetch extensions from ${repoUrl}:`, error);
       }
     }
 
+    if (failures.length > 0 && failures.length === repositories.length) {
+      throw new AggregateError(failures, 'Failed to load all extension repositories');
+    }
     return allExtensions;
   }
 

@@ -726,13 +726,35 @@
         "emptyHint": "浏览「可用」选项卡以发现并安装扩展"
       },
       "available": {
-        "empty": "所有可用扩展都已安装",
+        "empty": "扩展目录为空。",
         "extensionsCount": "扩展",
         "installedCount": "已安装",
-        "installedExtensions": "已安装扩展"
+        "installedExtensions": "已安装扩展",
+        "allInstalled": "所有可用扩展都已安装"
       },
       "search": {
-        "placeholder": "搜索扩展..."
+        "placeholder": "搜索扩展...",
+        "noMatches": "没有符合搜索或筛选条件的扩展。",
+        "clear": "清除筛选条件"
+      },
+      "create": {
+        "action": "使用 AI 创建",
+        "invitation": "找不到想要的扩展？",
+        "request": "你希望扩展实现什么功能？",
+        "scope": "扩展的适用范围",
+        "project": "项目 — 仅在所选项目中使用",
+        "global": "全局 — 在所有项目中使用",
+        "host": "运行任务的项目",
+        "hint": "将在此项目中启动新的 AI 任务。创建的扩展会自动加载；市场不会自动安装任何内容。",
+        "start": "启动任务",
+        "noProject": "请先打开一个项目，然后返回「设置 → 扩展」。即使是全局扩展，也需要一个项目来运行任务。",
+        "taskName": "创建扩展",
+        "projectPrompt": "请创建一个仅适用于此项目（{{host}}）的 AiderDesk 扩展。",
+        "globalPrompt": "请为所有项目创建一个全局 AiderDesk 扩展。{{host}} 仅用于运行任务。",
+        "requestPrefix": "扩展需求：",
+        "skillError": "无法激活内置的 create-extension 技能。请检查该技能是否已禁用，或是否存在同名技能。",
+        "startError": "无法启动任务。请确认项目仍然可用，然后重试。",
+        "pendingSettings": "任务已启动。保存或取消设置更改后即可查看任务。"
       },
       "filters": "筛选",
       "noReadme": "此扩展没有可用的 README。",

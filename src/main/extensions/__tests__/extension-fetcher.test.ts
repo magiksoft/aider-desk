@@ -350,6 +350,20 @@ describe('ExtensionFetcher', () => {
     });
   });
 
+  it('distinguishes a total repository failure from an empty catalog and retries', async () => {
+    const fetch = vi.spyOn(fetcher, 'fetchExtensionsFromRepo').mockRejectedValue(new Error('offline'));
+    await expect(fetcher.getAvailableExtensions(['a', 'b'])).rejects.toThrow('Failed to load all extension repositories');
+    fetch.mockResolvedValue([]);
+    await expect(fetcher.getAvailableExtensions(['a', 'b'])).resolves.toEqual([]);
+    await expect(fetcher.getAvailableExtensions([])).resolves.toEqual([]);
+  });
+
+  it('keeps available results when another repository fails', async () => {
+    const extension = { id: 'one', name: 'One', version: '1', type: 'single' as const, repositoryUrl: 'a', hasDependencies: false };
+    vi.spyOn(fetcher, 'fetchExtensionsFromRepo').mockResolvedValueOnce([extension]).mockRejectedValueOnce(new Error('offline'));
+    await expect(fetcher.getAvailableExtensions(['a', 'b'])).resolves.toEqual([extension]);
+  });
+
   describe('getAvailableExtensions - Promise Caching', () => {
     it('should cache the promise and return it on subsequent calls', async () => {
       const repositories = ['https://github.com/owner/repo'];

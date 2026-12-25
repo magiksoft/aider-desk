@@ -257,6 +257,7 @@ export class Project {
 
     const taskData: Partial<TaskData> = {
       ...initialTaskData,
+      currentMode: params?.mode ?? initialTaskData.currentMode,
     };
 
     // Allow extensions to modify initial task data before task is created

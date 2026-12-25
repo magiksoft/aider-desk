@@ -4,10 +4,13 @@ import { useMount } from '@reactuses/core';
 import { useTranslation } from 'react-i18next';
 import { FaCog, FaFilter, FaSearch, FaSync } from 'react-icons/fa';
 import { AIDER_DESK_COMMUNITY_EXTENSIONS_REPO_URLS, AIDER_DESK_EXTENSIONS_REPO_URL, getExtensionRepositories } from '@common/extensions';
+import { HiSparkles } from 'react-icons/hi2';
 import { clsx } from 'clsx';
 
 import { useApi } from '@/contexts/ApiContext';
 import { getPathBasename } from '@/utils/path-utils';
+import { CreateExtensionDialog } from '@/components/settings/CreateExtensionDialog';
+import { Button } from '@/components/common/Button';
 import { IconButton } from '@/components/common/IconButton';
 import { ScopeSelector } from '@/components/common/ScopeSelector';
 import { Input } from '@/components/common/Input';
@@ -43,9 +46,10 @@ type Props = {
   openProjects?: ProjectData[];
   selectedProjectContext?: 'global' | string;
   onboarding?: boolean;
+  onTaskStarted?: (baseDir: string) => void;
 };
 
-export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], selectedProjectContext, onboarding = false }: Props) => {
+export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], selectedProjectContext, onboarding = false, onTaskStarted }: Props) => {
   const { t } = useTranslation();
   const api = useApi();
 
@@ -54,8 +58,11 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
 
   const [installedExtensions, setInstalledExtensions] = useState<InstalledExtension[]>([]);
   const [availableExtensions, setAvailableExtensions] = useState<AvailableExtension[]>([]);
-  const [loadingInstalled, setLoadingInstalled] = useState(false);
-  const [loadingAvailable, setLoadingAvailable] = useState(false);
+  const [loadingInstalled, setLoadingInstalled] = useState(true);
+  const [loadingAvailable, setLoadingAvailable] = useState(true);
+  const [installedError, setInstalledError] = useState(false);
+  const [availableError, setAvailableError] = useState(false);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [installingExtensions, setInstallingExtensions] = useState<Set<string>>(new Set());
   const [uninstallingExtensions, setUninstallingExtensions] = useState<Set<string>>(new Set());
   const [updatingExtensions, setUpdatingExtensions] = useState<Set<string>>(new Set());
@@ -94,7 +101,7 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
 
   const getContextDisplayName = () => {
     if (profileContext === 'global') {
-      return 'Global';
+      return t('settings.common.scopeGlobal');
     }
     const project = openProjects.find((p) => p.baseDir === profileContext);
     return project ? getPathBasename(project.baseDir) : profileContext;
@@ -114,8 +121,10 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
     setLoadingInstalled(true);
     try {
       const extensions = await api.getInstalledExtensions(projectDir);
+      setInstalledError(false);
       setInstalledExtensions(extensions.sort((a, b) => a.metadata.name.localeCompare(b.metadata.name)));
     } catch {
+      setInstalledError(true);
       showErrorNotification(t('settings.extensions.errors.loadInstalled'));
     } finally {
       setLoadingInstalled(false);
@@ -128,8 +137,10 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
       try {
         const repos = repositories || getExtensionRepositories(settings);
         const extensions = await api.getAvailableExtensions(repos, forceRefresh);
+        setAvailableError(false);
         setAvailableExtensions(extensions);
       } catch {
+        setAvailableError(true);
         showErrorNotification(t('settings.extensions.errors.loadAvailable'));
       } finally {
         setLoadingAvailable(false);
@@ -332,6 +343,20 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
     setAvailableExtensions((prev) => prev.filter((ext) => ext.repositoryUrl !== repositoryUrl));
   };
 
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setSelectedCapabilities(new Set());
+    setSourceFilter(ExtensionSourceFilter.All);
+    searchInputRef.current?.focus();
+  };
+
+  const handleShowCreate = () => setShowCreateDialog(true);
+  const handleCloseCreate = () => setShowCreateDialog(false);
+  const handleTaskStarted = (baseDir: string) => {
+    handleCloseCreate();
+    onTaskStarted?.(baseDir);
+  };
+
   const handleShowManageSources = () => {
     setDetailsExtension(null);
     setShowManageSources(true);
@@ -366,16 +391,9 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
     [selectedCapabilities],
   );
 
-  const filteredInstalledExtensions = installedExtensions.filter((ext) => {
-    if (profileContext === 'global') {
-      if (ext.projectDir) {
-        return false;
-      }
-    } else if (ext.projectDir !== profileContext) {
-      return false;
-    }
-
-    const searchLower = searchQuery.toLowerCase();
+  const searchLower = searchQuery.trim().toLowerCase();
+  const scopedInstalledExtensions = installedExtensions.filter((ext) => (projectDir ? ext.projectDir === projectDir : !ext.projectDir));
+  const filteredInstalledExtensions = scopedInstalledExtensions.filter((ext) => {
     const matchesSearch =
       ext.metadata.name.toLowerCase().includes(searchLower) ||
       ext.metadata.description?.toLowerCase().includes(searchLower) ||
@@ -385,7 +403,6 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
   });
 
   const filteredAvailableExtensions = availableExtensions.filter((ext) => {
-    const searchLower = searchQuery.toLowerCase();
     const matchesSearch =
       ext.name.toLowerCase().includes(searchLower) || ext.description?.toLowerCase().includes(searchLower) || ext.author?.toLowerCase().includes(searchLower);
 
@@ -473,6 +490,37 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
     </button>
   );
 
+  const createAction = (
+    <Button size="sm" variant="outline" onClick={handleShowCreate}>
+      <HiSparkles className="w-4 h-4 mr-1.5" />
+      {t('settings.extensions.create.action')}
+    </Button>
+  );
+
+  const renderNoMatches = () => (
+    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
+      <p className="text-sm text-text-muted">{t('settings.extensions.search.noMatches')}</p>
+      {searchLower && <p className="text-sm text-text-primary">{t('settings.extensions.create.invitation')}</p>}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button size="sm" variant="text" onClick={handleClearFilters}>
+          {t('settings.extensions.search.clear')}
+        </Button>
+        {searchLower && createAction}
+      </div>
+    </div>
+  );
+
+  const renderLoadError = (message: string) => (
+    <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
+      <p role="alert" className="text-sm text-error">
+        {message}
+      </p>
+      <Button size="sm" variant="outline" disabled={isLoading} onClick={handleRefresh}>
+        {t('common.refresh')}
+      </Button>
+    </div>
+  );
+
   const renderInstalledRows = () => {
     if (loadingInstalled) {
       return (
@@ -482,7 +530,14 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
       );
     }
 
+    if (installedError) {
+      return renderLoadError(t('settings.extensions.errors.loadInstalled'));
+    }
+
     if (filteredInstalledExtensions.length === 0) {
+      if (scopedInstalledExtensions.length > 0) {
+        return renderNoMatches();
+      }
       return (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-sm text-text-muted mb-2">{t('settings.extensions.installed.empty')}</p>
@@ -529,7 +584,7 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
   };
 
   const renderAvailableRows = () => {
-    if (loadingAvailable) {
+    if (isLoading) {
       return (
         <div className="flex items-center justify-center py-12 text-2xs relative">
           <LoadingOverlay message={t('settings.extensions.loading')} spinnerSize="sm" transparent={true} />
@@ -537,7 +592,11 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
       );
     }
 
-    if (sortedAvailableExtensions.length === 0) {
+    if (availableError || installedError) {
+      return renderLoadError(availableError ? t('settings.extensions.errors.loadAvailable') : t('settings.extensions.errors.loadInstalled'));
+    }
+
+    if (availableExtensions.length === 0) {
       return (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-xs text-text-muted">{t('settings.extensions.available.empty')}</p>
@@ -545,10 +604,20 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
       );
     }
 
+    if (sortedAvailableExtensions.length === 0) {
+      return renderNoMatches();
+    }
+
+    const allInstalled =
+      !searchLower &&
+      !selectedCapabilities.size &&
+      sourceFilter === ExtensionSourceFilter.All &&
+      availableExtensions.every((ext) => findInstalledForId(ext.id));
     const showSourceBadge = sourceFilter === ExtensionSourceFilter.All || sourceFilter === ExtensionSourceFilter.Custom;
 
     return (
       <div className="rounded-lg border border-border-default-dark overflow-hidden bg-bg-secondary divide-y divide-border-default-dark">
+        {allInstalled && <p className="text-xs text-text-muted text-center py-2">{t('settings.extensions.available.allInstalled')}</p>}
         {sortedAvailableExtensions.map((extension) => {
           const installedExtension = findInstalledForId(extension.id);
           const source = getExtensionSource(extension.repositoryUrl);
@@ -647,6 +716,7 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
             {renderTabButton(Tab.Available, t('settings.extensions.tabs.available'), availableExtensions.length)}
           </div>
 
+          {createAction}
           <ScopeSelector
             contexts={contexts}
             value={profileContext}
@@ -674,6 +744,7 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
           />
         </div>
 
+        {onboarding && createAction}
         {activeTab === Tab.Available && (
           <>
             <Select
@@ -744,6 +815,16 @@ export const ExtensionsSettings = ({ settings, setSettings, openProjects = [], s
       <Activity mode={activeTab === Tab.Available ? 'visible' : 'hidden'}>{renderAvailableRows()}</Activity>
 
       {renderDetailsDialog()}
+
+      {showCreateDialog && (
+        <CreateExtensionDialog
+          initialRequest={searchQuery.trim()}
+          projectDir={projectDir}
+          openProjects={onboarding ? [] : openProjects}
+          onClose={handleCloseCreate}
+          onStarted={handleTaskStarted}
+        />
+      )}
 
       {showManageSources && (
         <ManageSourcesDialog

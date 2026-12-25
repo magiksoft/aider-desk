@@ -14,9 +14,7 @@ export const prependCode = (template: string): string => {
 };
 
 export const postpendCode = (transpiled: string): string => {
-  return transpiled
-    .replace('export default', 'export default (React)=>')
-    .replace(REACT_IMPORT, REACT_IMPORT_COMMENT);
+  return transpiled.replace('export default', 'export default (React)=>').replace(REACT_IMPORT, REACT_IMPORT_COMMENT);
 };
 
 export const transpileJsxString = (template: string, options: SucraseOptions = {}): string => {

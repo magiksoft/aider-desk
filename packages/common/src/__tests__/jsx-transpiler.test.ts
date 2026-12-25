@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import React from 'react';
 
 import { prependCode, postpendCode, transpileJsxString } from '../jsx-transpiler';
-
-import React from 'react';
 
 describe('prependCode', () => {
   it('should prepend React import and export default', () => {
@@ -15,9 +14,7 @@ describe('postpendCode', () => {
   it('should wrap export default as React factory and comment out React import', () => {
     const transpiled = 'import React from "react";\nexport default ({ name }) => React.createElement("div", null, name)';
     const result = postpendCode(transpiled);
-    expect(result).toBe(
-      '//import React from "react";\nexport default (React)=> ({ name }) => React.createElement("div", null, name)',
-    );
+    expect(result).toBe('//import React from "react";\nexport default (React)=> ({ name }) => React.createElement("div", null, name)');
   });
 });
 

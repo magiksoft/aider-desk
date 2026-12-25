@@ -722,13 +722,35 @@
         "emptyHint": "Durchsuchen Sie den Tab „Verfügbar“, um Erweiterungen zu entdecken und zu installieren"
       },
       "available": {
-        "empty": "Alle verfügbaren Erweiterungen sind bereits installiert",
+        "empty": "Der Erweiterungskatalog ist leer.",
         "extensionsCount": "Erweiterungen",
         "installedCount": "installiert",
-        "installedExtensions": "installierte Erweiterungen"
+        "installedExtensions": "installierte Erweiterungen",
+        "allInstalled": "Alle verfügbaren Erweiterungen sind bereits installiert"
       },
       "search": {
-        "placeholder": "Erweiterungen suchen..."
+        "placeholder": "Erweiterungen suchen...",
+        "noMatches": "Keine Erweiterungen entsprechen deiner Suche oder deinen Filtern.",
+        "clear": "Filter zurücksetzen"
+      },
+      "create": {
+        "action": "Mit KI erstellen",
+        "invitation": "Nicht gefunden, was du suchst?",
+        "request": "Was soll die Erweiterung tun?",
+        "scope": "Geltungsbereich der Erweiterung",
+        "project": "Projekt — nur im ausgewählten Projekt",
+        "global": "Global — in allen Projekten",
+        "host": "Projekt für die Aufgabe",
+        "hint": "Startet eine neue KI-Aufgabe in diesem Projekt. Die erstellte Erweiterung wird automatisch geladen; aus dem Marketplace wird nichts installiert.",
+        "start": "Aufgabe starten",
+        "noProject": "Öffne zuerst ein Projekt und gehe dann zurück zu Einstellungen → Erweiterungen. Auch globale Erweiterungen benötigen ein Projekt für die Aufgabe.",
+        "taskName": "Erweiterung erstellen",
+        "projectPrompt": "Erstelle eine AiderDesk-Erweiterung nur für dieses Projekt ({{host}}).",
+        "globalPrompt": "Erstelle eine globale AiderDesk-Erweiterung für alle Projekte. {{host}} dient nur als Arbeitsumgebung für die Aufgabe.",
+        "requestPrefix": "Anfrage für die Erweiterung:",
+        "skillError": "Der integrierte Skill create-extension konnte nicht aktiviert werden. Prüfe, ob er deaktiviert ist oder ein anderer Skill denselben Namen hat.",
+        "startError": "Die Aufgabe konnte nicht gestartet werden. Prüfe, ob das Projekt noch verfügbar ist, und versuche es erneut.",
+        "pendingSettings": "Aufgabe gestartet. Speichere oder verwirf deine Einstellungsänderungen, um sie anzuzeigen."
       },
       "filters": "Filter",
       "noReadme": "Für diese Erweiterung ist keine README verfügbar.",

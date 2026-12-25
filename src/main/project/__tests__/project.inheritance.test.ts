@@ -231,6 +231,13 @@ describe('Project Inheritance', () => {
     expect(newTask.parentId).toBe('subtask-id');
   });
 
+  it('uses the requested mode instead of inheriting the last task mode', async () => {
+    vi.spyOn(project, 'getMostRecentTask').mockReturnValue({ task: { currentMode: 'ask' } } as Task);
+
+    expect((await project.createNewTask({ mode: 'agent' })).currentMode).toBe('agent');
+    expect((await project.createNewTask()).currentMode).toBe('ask');
+  });
+
   it('applies project model defaults to new top-level tasks', async () => {
     mockStore.getSettings.mockReturnValue({
       taskSettings: {},

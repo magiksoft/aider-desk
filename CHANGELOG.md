@@ -9,6 +9,7 @@
 - fixed providers rejecting subsequent requests with a 400 when truncated bash output or JSON previews split an emoji surrogate pair
 - fixed recreating missing project folders on startup or task creation and added options to locate the folder, retry, or close the project (Thanks @imssurya)
 - removed hardcoded temperature defaults from provider model loading (mistral, zai-plan, vertex-ai, gemini, openrouter, requesty, opencode, openai) so provider defaults are used unless temperature is set in model settings
+- added Create with AI in the Extensions marketplace with an invitation to create a missing extension when search has no matches
 
 ## [0.97.0]
 

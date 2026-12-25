@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { type ChangeEvent, type KeyboardEvent } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { AvailableExtension, InstalledExtension, SettingsData } from '@common/types';
+import { AvailableExtension, InstalledExtension, ProjectData, SettingsData } from '@common/types';
 import { AIDER_DESK_EXTENSIONS_REPO_URL } from '@common/extensions';
 
 import { ExtensionsSettings } from '../ExtensionsSettings';
@@ -67,6 +67,9 @@ interface ToggleProps {
 
 // t returns the key (with name interpolation) to make assertions deterministic.
 const mockT = (key: string, params?: Record<string, unknown>) => {
+  if (params?.host) {
+    return `${key}:${params.host}`;
+  }
   if (params?.name) {
     return `${key}.${params.name}`;
   }
@@ -158,6 +161,182 @@ describe('ExtensionsSettings', () => {
     mockSetSettings = vi.fn();
 
     vi.mocked(useApi).mockReturnValue(mockApi);
+  });
+
+  describe('Marketplace search and creation', () => {
+    const projects = ['/alpha', '/delta'].map((baseDir) => ({ baseDir, settings: {} }) as ProjectData);
+    const onTaskStarted = vi.fn();
+    const renderMarketplace = (selectedProjectContext?: string) => {
+      render(
+        <ExtensionsSettings
+          settings={mockSettings}
+          setSettings={mockSetSettings}
+          openProjects={projects}
+          selectedProjectContext={selectedProjectContext}
+          onTaskStarted={onTaskStarted}
+        />,
+      );
+      switchToAvailableTab();
+    };
+    const search = (value: string) => fireEvent.change(screen.getByTestId('search-input'), { target: { value } });
+    const createActions = () => screen.getAllByRole('button', { name: 'settings.extensions.create.action' });
+    const start = () => screen.getByRole('button', { name: 'settings.extensions.create.start' });
+    const edit = (value: string) => fireEvent.change(screen.getByLabelText('settings.extensions.create.request'), { target: { value } });
+
+    beforeEach(() => {
+      mockApi.getInstalledExtensions.mockResolvedValue([]);
+      mockApi.getAvailableExtensions.mockResolvedValue([createMockAvailableExtension()]);
+      mockApi.getSkills.mockResolvedValue([{ name: 'create-extension', location: 'builtin', description: '' }]);
+    });
+
+    it('offers creation on a miss, preserves search on cancel and never runs anything implicitly', async () => {
+      renderMarketplace();
+      await screen.findByText('Test Extension');
+      expect(createActions()).toHaveLength(1);
+      search('show title');
+      expect(screen.getByText('settings.extensions.search.noMatches')).toBeVisible();
+      expect(screen.getByText('settings.extensions.create.invitation')).toBeVisible();
+      expect(screen.queryByText('settings.extensions.available.allInstalled')).not.toBeInTheDocument();
+      expect(createActions()).toHaveLength(2);
+      fireEvent.click(createActions()[1]);
+      expect(screen.getByLabelText('settings.extensions.create.request')).toHaveValue('show title');
+      edit('edited draft');
+      fireEvent.click(screen.getByText('common.cancel'));
+      expect(screen.getByTestId('search-input')).toHaveValue('show title');
+      fireEvent.click(screen.getByText('settings.extensions.search.clear'));
+      expect(screen.getByText('Test Extension')).toBeVisible();
+      expect(mockApi.createNewTask).not.toHaveBeenCalled();
+      expect(mockApi.activateSkill).not.toHaveBeenCalled();
+      expect(mockApi.runPrompt).not.toHaveBeenCalled();
+      expect(mockApi.installExtension).not.toHaveBeenCalled();
+      expect(mockSetSettings).not.toHaveBeenCalled();
+    });
+
+    it('resets source and capability filters together with the search', async () => {
+      mockApi.getAvailableExtensions.mockResolvedValue([
+        createMockAvailableExtension(),
+        createMockAvailableExtension({ id: 'two', name: 'Two', capabilities: ['commands'] }),
+      ]);
+      renderMarketplace();
+      await screen.findByText('Two');
+      fireEvent.click(findIconButtonByTitle('settings.extensions.filters')!);
+      fireEvent.click(screen.getByText('commands'));
+      fireEvent.click(screen.getByText('settings.extensions.source.allSources'));
+      fireEvent.click(screen.getByRole('option', { name: 'settings.extensions.source.community' }));
+      expect(screen.queryByText('settings.extensions.create.invitation')).not.toBeInTheDocument();
+      search('missing');
+      fireEvent.click(screen.getByText('settings.extensions.search.clear'));
+      expect(screen.getByTestId('search-input')).toHaveValue('');
+      expect(screen.getByText('Two')).toBeVisible();
+      expect(screen.getByText('Test Extension')).toBeVisible();
+    });
+
+    it('distinguishes load errors, an empty catalog, and a fully installed catalog with usable rows', async () => {
+      mockApi.getAvailableExtensions.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
+      renderMarketplace();
+      search('missing');
+      expect(await screen.findByRole('alert')).toHaveTextContent('settings.extensions.errors.loadAvailable');
+      expect(screen.queryByText('settings.extensions.search.noMatches')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByText('common.refresh'));
+      expect(await screen.findByText('settings.extensions.available.empty')).toBeVisible();
+      expect(screen.queryByText('settings.extensions.create.invitation')).not.toBeInTheDocument();
+      search('');
+      mockApi.getInstalledExtensions.mockResolvedValue([createMockLoadedExtension()]);
+      fireEvent.click(findIconButtonByTitle('common.refresh')!);
+      expect(await screen.findByText('settings.extensions.available.allInstalled')).toBeVisible();
+      expect(screen.getByRole('checkbox')).toBeEnabled();
+      search('missing');
+      expect(screen.queryByText('settings.extensions.available.allInstalled')).not.toBeInTheDocument();
+      expect(createActions()).toHaveLength(2);
+    });
+
+    it('requires an explicit host for a global task and runs the edited request only after activation', async () => {
+      renderMarketplace();
+      await screen.findByText('Test Extension');
+      search('show title');
+      fireEvent.click(createActions()[1]);
+      fireEvent.click(screen.getByText('alpha'));
+      fireEvent.click(screen.getByRole('option', { name: 'delta' }));
+      edit('   ');
+      expect(start()).toBeDisabled();
+      edit('Make /show-title');
+      expect(mockApi.createNewTask).not.toHaveBeenCalled();
+      const activation = Promise.withResolvers<boolean>();
+      mockApi.activateSkill.mockReturnValueOnce(activation.promise);
+      fireEvent.click(start());
+      await waitFor(() => expect(mockApi.activateSkill).toHaveBeenCalledWith('/delta', 'mock-task-id', 'create-extension'));
+      expect(mockApi.createNewTask).toHaveBeenCalledWith(
+        '/delta',
+        expect.objectContaining({ mode: 'agent', activate: true, workingMode: 'local', addInitialContextFiles: false }),
+      );
+      expect(start()).toBeDisabled();
+      expect(mockApi.runPrompt).not.toHaveBeenCalled();
+      activation.resolve(true);
+      await waitFor(() => expect(onTaskStarted).toHaveBeenCalledWith('/delta'));
+      expect(mockApi.runPrompt).toHaveBeenCalledWith(
+        '/delta',
+        'mock-task-id',
+        'settings.extensions.create.globalPrompt:/delta\nsettings.extensions.create.requestPrefix\nMake /show-title',
+        'agent',
+      );
+      expect(mockApi.installExtension).not.toHaveBeenCalled();
+      expect(mockSetSettings).not.toHaveBeenCalled();
+    });
+
+    it('shows the selected project, lets the user confirm scope, and uses the same host and target', async () => {
+      renderMarketplace('/alpha');
+      await screen.findByText('Test Extension');
+      fireEvent.click(createActions()[0]);
+      expect(screen.getByRole('button', { name: 'alpha' })).toBeVisible();
+      expect(screen.getAllByRole('radio')[0]).toBeChecked();
+      fireEvent.click(screen.getByText('settings.extensions.create.global'));
+      fireEvent.click(screen.getByText('settings.extensions.create.project'));
+      edit('Show title');
+      fireEvent.click(start());
+      await waitFor(() => expect(mockApi.runPrompt).toHaveBeenCalledWith('/alpha', 'mock-task-id', expect.stringContaining('projectPrompt:/alpha'), 'agent'));
+      expect(mockApi.activateSkill).toHaveBeenCalledWith('/alpha', 'mock-task-id', 'create-extension');
+      expect(onTaskStarted).toHaveBeenCalledWith('/alpha');
+      expect(mockApi.installExtension).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])('explains why a project is needed without starting a task (onboarding: %s)', async (onboarding) => {
+      render(<ExtensionsSettings settings={mockSettings} setSettings={mockSetSettings} onboarding={onboarding} />);
+      if (!onboarding) {
+        switchToAvailableTab();
+      }
+      await screen.findByText('Test Extension');
+      fireEvent.click(createActions()[0]);
+      expect(screen.getByText('settings.extensions.create.noProject')).toBeVisible();
+      expect(screen.queryByText('settings.extensions.create.start')).not.toBeInTheDocument();
+      expect(mockApi.createNewTask).not.toHaveBeenCalled();
+      expect(mockApi.runPrompt).not.toHaveBeenCalled();
+    });
+
+    it('does not use a shadowing skill or prompt after activation fails and reuses the task on retry', async () => {
+      mockApi.getSkills.mockResolvedValueOnce([{ name: 'create-extension', location: 'project', description: '' }]);
+      mockApi.activateSkill.mockResolvedValueOnce(false);
+      renderMarketplace('/alpha');
+      await screen.findByText('Test Extension');
+      fireEvent.click(createActions()[0]);
+      edit('Show title');
+      fireEvent.click(start());
+      expect(await screen.findByRole('alert')).toHaveTextContent('settings.extensions.create.skillError');
+      expect(mockApi.activateSkill).not.toHaveBeenCalled();
+      fireEvent.click(start());
+      expect(await screen.findByRole('alert')).toHaveTextContent('settings.extensions.create.skillError');
+      expect(mockApi.runPrompt).not.toHaveBeenCalled();
+      expect(onTaskStarted).not.toHaveBeenCalled();
+      expect(mockApi.createNewTask).toHaveBeenCalledOnce();
+    });
+
+    it('keeps ordinary installs scoped to the marketplace project', async () => {
+      mockApi.installExtension.mockResolvedValue({ success: true });
+      renderMarketplace('/delta');
+      fireEvent.click(await screen.findByText('settings.extensions.install'));
+      await waitFor(() => expect(mockApi.getInstalledExtensions).toHaveBeenCalledTimes(2));
+      expect(mockApi.installExtension).toHaveBeenCalledWith('test-extension', AIDER_DESK_EXTENSIONS_REPO_URL, '/delta');
+      expect(mockApi.createNewTask).not.toHaveBeenCalled();
+    });
   });
 
   describe('Extension Install/Uninstall Operations', () => {

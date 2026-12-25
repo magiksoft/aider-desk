@@ -578,6 +578,7 @@ export const Home = () => {
           <Suspense fallback={null}>
             <SettingsPage
               onClose={closeSettings}
+              onSelectProject={setActiveProject}
               initialPageId={settingsPage?.pageId || 'general'}
               initialOptions={settingsPage?.options}
               openProjects={optimisticOpenProjects}

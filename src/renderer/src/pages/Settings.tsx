@@ -65,6 +65,7 @@ type Props = {
   providers?: ProviderProfile[];
   setProviders?: (providers: ProviderProfile[]) => void;
   onShowLogs?: () => void;
+  onTaskStarted?: (baseDir: string) => void;
   aiderProjectOverrides?: Record<string, Partial<AiderSettingsData>>;
   onAiderProjectOverridesChange?: (baseDir: string, overrides: Partial<AiderSettingsData>) => void;
 };
@@ -87,6 +88,7 @@ export const Settings = ({
   providers,
   setProviders,
   onShowLogs,
+  onTaskStarted,
   aiderProjectOverrides,
   onAiderProjectOverridesChange,
 }: Props) => {
@@ -308,7 +310,13 @@ export const Settings = ({
         return <HotkeysSettings settings={settings} setSettings={updateSettings} />;
       case 'extensions':
         return (
-          <ExtensionsSettings settings={settings} setSettings={updateSettings} openProjects={openProjects} selectedProjectContext={selectedProfileContext} />
+          <ExtensionsSettings
+            settings={settings}
+            setSettings={updateSettings}
+            openProjects={openProjects}
+            selectedProjectContext={selectedProfileContext}
+            onTaskStarted={onTaskStarted}
+          />
         );
       case 'network':
         return <NetworkSettings settings={settings} setSettings={updateSettings} />;

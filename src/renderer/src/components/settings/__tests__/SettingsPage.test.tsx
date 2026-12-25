@@ -55,11 +55,14 @@ vi.mock('../../../pages/Settings', () => ({
   Settings: ({
     updateSettings,
     onAiderProjectOverridesChange,
+    onTaskStarted,
   }: {
+    onTaskStarted: (baseDir: string) => void;
     updateSettings: (settings: Partial<SettingsData>) => void;
     onAiderProjectOverridesChange: (baseDir: string, overrides: Partial<AiderSettingsData>) => void;
   }) => (
     <div data-testid="settings-content">
+      <button onClick={() => onTaskStarted('/host')}>Start extension task</button>
       <button onClick={() => updateSettings({ language: 'zh' })}>Change Language</button>
       <button onClick={() => onAiderProjectOverridesChange('/project', { mainModel: 'provider/model', weakModel: null })}>Change Aider Project</button>
       <button onClick={() => onAiderProjectOverridesChange('/project', {})}>Clear Aider Project</button>
@@ -112,6 +115,35 @@ describe('SettingsPage', () => {
     });
 
     vi.mocked(useApi).mockReturnValue(mockApi as unknown as ApplicationAPI);
+  });
+
+  it('switches to the task host immediately when settings are unchanged', async () => {
+    const onClose = vi.fn();
+    const onSelectProject = vi.fn();
+    await act(async () => {
+      render(<SettingsPage onClose={onClose} onSelectProject={onSelectProject} />);
+    });
+    fireEvent.click(screen.getByText('Start extension task'));
+    expect(onSelectProject).toHaveBeenCalledWith('/host');
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(mockSaveSettings).not.toHaveBeenCalled();
+  });
+
+  it('preserves pending settings and waits for the user to close them before switching projects', async () => {
+    const onClose = vi.fn();
+    const onSelectProject = vi.fn();
+    await act(async () => {
+      render(<SettingsPage onClose={onClose} onSelectProject={onSelectProject} />);
+    });
+    fireEvent.click(screen.getByText('Change Language'));
+    fireEvent.click(screen.getByText('Start extension task'));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(mockSaveSettings).not.toHaveBeenCalled();
+    expect(onSelectProject).not.toHaveBeenCalled();
+    expect(screen.getByText('common.save')).toBeEnabled();
+    fireEvent.click(screen.getByText('common.cancel'));
+    expect(onSelectProject).toHaveBeenCalledWith('/host');
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('renders and loads providers', async () => {

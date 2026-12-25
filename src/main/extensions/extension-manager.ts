@@ -379,7 +379,9 @@ export class ExtensionManager {
 
     if (repositoriesChanged) {
       logger.debug('[Extensions] Repository list changed, refreshing extension cache');
-      void this.fetcher.getAvailableExtensions(newRepositories, true);
+      void this.fetcher.getAvailableExtensions(newRepositories, true).catch((error) => {
+        logger.error('[Extensions] Failed to refresh extension cache:', error);
+      });
     }
 
     // Re-create watchers if fileWatchMode changed

@@ -726,13 +726,35 @@
         "emptyHint": "Browse the Available tab to discover and install extensions"
       },
       "available": {
-        "empty": "All available extensions are already installed",
+        "empty": "The extension catalog is empty.",
         "extensionsCount": "extensions",
         "installedCount": "installed",
-        "installedExtensions": "installed extensions"
+        "installedExtensions": "installed extensions",
+        "allInstalled": "All available extensions are already installed"
       },
       "search": {
-        "placeholder": "Search extensions..."
+        "placeholder": "Search extensions...",
+        "noMatches": "No extensions match your search or filters.",
+        "clear": "Clear filters"
+      },
+      "create": {
+        "action": "Create with AI",
+        "invitation": "Can't find what you're looking for?",
+        "request": "What should the extension do?",
+        "scope": "Extension scope",
+        "project": "Project — only in the selected project",
+        "global": "Global — in all projects",
+        "host": "Project to run the task in",
+        "hint": "Starts a new AI task in this project. The created extension is loaded automatically; nothing is installed from the marketplace.",
+        "start": "Start task",
+        "noProject": "Open a project first, then return to Settings → Extensions. Even global extensions need a project to host the task.",
+        "taskName": "Create an extension",
+        "projectPrompt": "Create an AiderDesk extension for this project only ({{host}}).",
+        "globalPrompt": "Create a global AiderDesk extension for all projects. {{host}} only hosts the task.",
+        "requestPrefix": "Request for extension:",
+        "skillError": "Could not activate the built-in create-extension skill. Check whether it is disabled or another skill has the same name.",
+        "startError": "Could not start the task. Check that the project is still available and try again.",
+        "pendingSettings": "Task started. Save or cancel your settings changes to view it."
       },
       "filters": "Filters",
       "noReadme": "No README available for this extension.",

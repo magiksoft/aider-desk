@@ -722,13 +722,35 @@
         "emptyHint": "Esplora la scheda Disponibili per scoprire e installare estensioni"
       },
       "available": {
-        "empty": "Tutte le estensioni disponibili sono già installate",
+        "empty": "Il catalogo delle estensioni è vuoto.",
         "extensionsCount": "estensioni",
         "installedCount": "installate",
-        "installedExtensions": "estensioni installate"
+        "installedExtensions": "estensioni installate",
+        "allInstalled": "Tutte le estensioni disponibili sono già installate"
       },
       "search": {
-        "placeholder": "Cerca estensioni..."
+        "placeholder": "Cerca estensioni...",
+        "noMatches": "Nessuna estensione corrisponde alla ricerca o ai filtri.",
+        "clear": "Cancella filtri"
+      },
+      "create": {
+        "action": "Crea con IA",
+        "invitation": "Non trovi quello che cerchi?",
+        "request": "Cosa deve fare l’estensione?",
+        "scope": "Ambito dell’estensione",
+        "project": "Progetto — solo nel progetto selezionato",
+        "global": "Globale — in tutti i progetti",
+        "host": "Progetto in cui eseguire l’attività",
+        "hint": "Avvia una nuova attività IA in questo progetto. L’estensione creata viene caricata automaticamente; dal marketplace non viene installato nulla.",
+        "start": "Avvia attività",
+        "noProject": "Apri un progetto e torna a Impostazioni → Estensioni. Anche le estensioni globali richiedono un progetto per eseguire l’attività.",
+        "taskName": "Crea un’estensione",
+        "projectPrompt": "Crea un’estensione di AiderDesk solo per questo progetto ({{host}}).",
+        "globalPrompt": "Crea un’estensione globale di AiderDesk per tutti i progetti. {{host}} ospita solo l’attività.",
+        "requestPrefix": "Richiesta di estensione:",
+        "skillError": "Impossibile attivare la competenza integrata create-extension. Verifica che non sia disabilitata e che non ci siano altre competenze con lo stesso nome.",
+        "startError": "Impossibile avviare l’attività. Verifica che il progetto sia ancora disponibile e riprova.",
+        "pendingSettings": "Attività avviata. Salva o annulla le modifiche alle impostazioni per visualizzarla."
       },
       "filters": "Filtri",
       "noReadme": "Nessun README disponibile per questa estensione.",
