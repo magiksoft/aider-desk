@@ -503,6 +503,19 @@
       "installCount": 231
     },
     {
+      "id": "run-review",
+      "name": "Run review",
+      "description": "Start an independent review or a project verification action in a fresh child task",
+      "folder": "run-review",
+      "type": "folder",
+      "hasDependencies": true,
+      "capabilities": [
+        "workflows",
+        "ui"
+      ],
+      "installCount": 0
+    },
+    {
       "id": "verifier",
       "name": "Verifier",
       "description": "Adds a 'Proceed & Verify' button that starts implementation with automatic review against the plan, with configurable max retries",

@@ -1,0 +1,63 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <rect width="256" height="256" rx="56" fill="#171e2c"/>
+
+  <!-- Diff card -->
+  <rect
+    x="46"
+    y="42"
+    width="136"
+    height="168"
+    rx="18"
+    fill="#212b3f"
+    stroke="#aab8cc"
+    stroke-width="6"
+  />
+
+  <!-- Diff lines -->
+  <rect x="70" y="74" width="76" height="12" rx="6" fill="#e8edf5"/>
+  <rect x="70" y="102" width="88" height="12" rx="6" fill="#34d399"/>
+  <rect x="70" y="130" width="60" height="12" rx="6" fill="#f87171"/>
+  <rect x="70" y="158" width="44" height="12" rx="6" fill="#5b6b85"/>
+
+  <!-- Magnifying glass cutout -->
+  <line
+    x1="191"
+    y1="185"
+    x2="216"
+    y2="210"
+    stroke="#171e2c"
+    stroke-width="26"
+    stroke-linecap="round"
+  />
+  <circle cx="158" cy="152" r="56" fill="#171e2c"/>
+
+  <!-- Magnifying glass handle -->
+  <line
+    x1="190"
+    y1="184"
+    x2="214"
+    y2="208"
+    stroke="#f5b73d"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- Magnifying glass lens -->
+  <circle
+    cx="158"
+    cy="152"
+    r="44"
+    fill="#212b3f"
+    stroke="#f5b73d"
+    stroke-width="11"
+  />
+
+  <!-- Run / play triangle inside lens -->
+  <path
+    d="M148 133 L177 152 L148 171 Z"
+    fill="#f5b73d"
+    stroke="#f5b73d"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -35,7 +35,7 @@ vi.mock('uuid', () => ({
 import * as fs from 'fs/promises';
 
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { CreateTaskParams, SettingsData, ProjectSettings, Mode, ContextCompactionType } from '@common/types';
+import { AutonomyMode, CreateTaskParams, SettingsData, ProjectSettings, Mode, ContextCompactionType } from '@common/types';
 
 import { Project } from '../project';
 
@@ -246,6 +246,31 @@ describe('Project - createNewTask', () => {
   });
 
   describe('with valid parentId', () => {
+    it.each(['local', 'worktree'] as const)('shares the %s checkout without inheriting the parent agent session', async (workingMode) => {
+      const parent = await project.createNewTask({ workingMode });
+      if (workingMode === 'worktree') {
+        parent.worktree = { path: '/test/parent-worktree', branch: 'implementation', baseBranch: 'main' };
+      }
+      parent.lastAgentProviderMetadata = { sessionId: 'implementation-session' };
+      const child = await project.createNewTask({
+        parentId: parent.id,
+        activate: true,
+        addInitialContextFiles: false,
+        agentProfileId: 'reviewer',
+        autonomyMode: AutonomyMode.Manual,
+      });
+
+      expect(child.id).not.toBe(parent.id);
+      expect(child.parentId).toBe(parent.id);
+      expect(child.lastAgentProviderMetadata).toBeUndefined();
+      expect(child.agentProfileId).toBe('reviewer');
+      expect(child.autonomyMode).toBe(AutonomyMode.Manual);
+      expect(child.workingMode).toBe(workingMode);
+      expect(project.getTask(child.id)?.getTaskDir()).toBe(parent.worktree?.path ?? baseDir);
+      expect(mockGitManager.createWorktree).not.toHaveBeenCalled();
+      expect(mockEventManager.sendTaskCreated).toHaveBeenCalledWith(child, true);
+    });
+
     it('should create a task with the provided parentId when parent task exists', async () => {
       // Setup: Create a parent task first
       const parentTask = await project.createNewTask();

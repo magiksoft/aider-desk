@@ -1,0 +1,12 @@
+{
+  "name": "aiderdesk-run-review",
+  "version": "1.0.0",
+  "description": "Start an independent review or a project verification action in a fresh child task",
+  "main": "index.ts",
+  "type": "module",
+  "author": "AiderDesk",
+  "license": "MIT",
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

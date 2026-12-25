@@ -7,7 +7,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApplicationAPI } from '@common/api';
-import { TaskData, TaskGitStatus } from '@common/types';
+import { DefaultTaskState, TaskData, TaskGitStatus } from '@common/types';
 
 vi.mock('@/hooks/useTaskGitStatus', () => ({
   useTaskGitStatus: vi.fn(),
@@ -25,8 +25,18 @@ vi.mock('@/components/extensions/ExtensionComponentRenderer', () => ({
   ExtensionComponentRenderer: () => null,
 }));
 
+vi.mock('@/components/Workspace/UpdatedFilesDiffModal', () => ({
+  UpdatedFilesDiffModal: vi.fn(() => null),
+}));
+
+vi.mock('@/components/extensions/ExtensionComponentWrapper', () => ({
+  ExtensionComponentWrapper: vi.fn(() => null),
+}));
+
 import { TaskStateActions } from '../TaskStateActions';
 
+import { UpdatedFilesDiffModal } from '@/components/Workspace/UpdatedFilesDiffModal';
+import { ExtensionComponentWrapper } from '@/components/extensions/ExtensionComponentWrapper';
 import { useApi } from '@/contexts/ApiContext';
 import { useTaskGitStatus } from '@/hooks/useTaskGitStatus';
 
@@ -103,5 +113,25 @@ describe('TaskStateActions - local mode rebase banners', () => {
 
     expect(screen.queryByText('worktree.continueRebase')).toBeFalsy();
     expect(screen.queryByText('worktree.abortRebase')).toBeFalsy();
+  });
+});
+
+describe('Ready for Review', () => {
+  it.each([true, false])('opens the diff directly with inline actions enabled: %s', async (enabled) => {
+    vi.clearAllMocks();
+    const file = { path: 'example.ts', additions: 1, deletions: 0 };
+    const api = { getUpdatedFiles: vi.fn().mockResolvedValue([file]), executeUIExtensionAction: vi.fn() };
+    vi.mocked(useApi).mockReturnValue(api as unknown as ApplicationAPI);
+    mockUseTaskGitStatus.mockReturnValue({ taskGitStatus: null });
+    vi.mocked(ExtensionComponentWrapper).mockImplementation(({ placement }) =>
+      enabled && placement === 'task-state-actions' ? <span data-testid="inline-action" /> : null,
+    );
+    const done = vi.fn();
+    render(<TaskStateActions projectDir="/project" taskId="task-1" state={DefaultTaskState.ReadyForReview} isArchived={false} onMarkAsDone={done} />);
+    expect(Boolean(screen.queryByTestId('inline-action'))).toBe(enabled);
+    fireEvent.click(await screen.findByText('messages.reviewChanges'));
+    expect(vi.mocked(UpdatedFilesDiffModal).mock.calls[0][0]).toMatchObject({ initialFile: file, taskId: 'task-1' });
+    expect(api.executeUIExtensionAction).not.toHaveBeenCalled();
+    expect(done).not.toHaveBeenCalled();
   });
 });

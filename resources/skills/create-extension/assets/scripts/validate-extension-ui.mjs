@@ -217,6 +217,7 @@ type __ExecuteExtensionAction = (action: string, ...args: unknown[]) => Promise<
 
 type __UIComponents = {
   Button: __AnyComponent;
+  SplitButton: __AnyComponent;
   Checkbox: __AnyComponent;
   Input: __AnyComponent;
   Select: __AnyComponent;
