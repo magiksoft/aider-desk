@@ -7,13 +7,10 @@ import { StringDecoder } from 'string_decoder';
 
 // @ts-expect-error istextorbinary is not typed properly
 import { isBinary } from 'istextorbinary';
-import { encode } from 'gpt-tokenizer/model/gpt-4o';
 import { z } from 'zod';
 import { ContextMessage, ContextUserMessage, JSONValue, MessageRole, PromptContext, ToolResultOutput } from '@common/types';
 
 import { classifyAttachmentMediaType } from './message-preparation/modality-validation';
-
-import logger from '@/logger';
 
 /**
  * Zod schema that coerces string values to booleans before validation.
@@ -500,21 +497,7 @@ const readLargeFileContent = async (absolutePath: string, withLines: boolean, li
   return result;
 };
 
-const TOKENIZER_WARNING_INTERVAL_MS = 60_000;
-let lastTokenizerWarningAt: number | undefined;
-
-const countTextTokens = (text: string): number => {
-  try {
-    return encode(text, { disallowedSpecial: new Set() }).length;
-  } catch {
-    const now = Date.now();
-    if (lastTokenizerWarningAt === undefined || now - lastTokenizerWarningAt >= TOKENIZER_WARNING_INTERVAL_MS) {
-      lastTokenizerWarningAt = now;
-      logger.warn('Tokenizer failed; using a length-based token estimate.');
-    }
-    return Math.ceil(text.length / 3);
-  }
-};
+const countTextTokens = (text: string): number => (text ? Math.ceil(Buffer.byteLength(text, 'utf8') / 4) : 0);
 
 export const truncateToolResult = async (
   content: string,
@@ -528,7 +511,6 @@ export const truncateToolResult = async (
   const sizeBytes = Buffer.byteLength(content, 'utf8');
   const sizeKB = sizeBytes / 1024;
 
-  // skip the expensive tokenizer pass when a cheaper limit is already exceeded
   let tokenCount = 0;
   if (lines.length <= maxLines && sizeKB <= maxSizeKB && maxTokens !== Infinity) {
     tokenCount = countTextTokens(content);

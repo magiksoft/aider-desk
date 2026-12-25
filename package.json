@@ -145,7 +145,6 @@
     "glob": "15.0.3",
     "global-agent": "4.1.3",
     "google-auth-library": "10.6.2",
-    "gpt-tokenizer": "2.9.0",
     "handlebars": "4.7.10",
     "hast-util-to-jsx-runtime": "2.3.6",
     "html-to-image": "1.11.13",

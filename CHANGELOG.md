@@ -11,6 +11,7 @@
 - removed hardcoded temperature defaults from provider model loading (mistral, zai-plan, vertex-ai, gemini, openrouter, requesty, opencode, openai) so provider defaults are used unless temperature is set in model settings
 - added Create with AI in the Extensions marketplace with an invitation to create a missing extension when search has no matches
 - improved the built-in create-extension skill to recognize everyday requests for reusable project actions and commands without extension terminology, guide scope selection, code review and validation before installation, and include a tested `/show-title` single-file command template
+- removed gpt-tokenizer dependency and switched token estimation to a UTF-8 byte-length heuristic to reduce idle memory
 
 ## [0.97.0]
 

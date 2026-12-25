@@ -3,7 +3,6 @@ import path from 'path';
 import os from 'os';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { encode } from 'gpt-tokenizer/model/gpt-4o';
 
 import { BoundedOutputAccumulator, estimateMessageTokens, readFileContent, safeJsonStringify, stringifyWithBudget, truncateToolResult } from '../utils';
 
@@ -593,15 +592,23 @@ describe('readFileContent large files', () => {
   });
 });
 
-describe('literal special tokens', () => {
-  it('reproduces the default tokenizer failure while safely processing the same tool output', async () => {
-    const content = 'Log contains <|endoftext|> as literal text.';
+describe('token estimation and literal special tokens', () => {
+  const expectedTokens = (text: string): number => (text ? Math.ceil(Buffer.byteLength(text, 'utf8') / 4) : 0);
 
-    expect(() => encode(content)).toThrow('Disallowed special token found: <|endoftext|>');
+  it('estimates empty, ASCII, Unicode/CJK, emoji, and code using UTF-8 bytes divided by 4', () => {
+    const samples = ['', 'a', 'abcd', 'abcde', '你好世界', '😀🚀', 'export const add = (a: number, b: number): number => a + b;'];
+
+    for (const sample of samples) {
+      expect(estimateMessageTokens([{ role: 'user', content: sample }])).toBe(expectedTokens(sample));
+    }
+  });
+
+  it('safely counts and preserves tool output containing literal special tokens', async () => {
+    const content = 'Log contains <|endoftext|> as literal text.';
 
     await expect(truncateToolResult(content, 1000, 50, 50000, false)).resolves.toBe(content);
     expect(estimateMessageTokens([{ role: 'tool', content: [{ type: 'tool-result', output: { type: 'text', value: content } }] }])).toBe(
-      encode(content, { disallowedSpecial: new Set() }).length,
+      expectedTokens(content),
     );
   });
 
@@ -613,7 +620,7 @@ describe('literal special tokens', () => {
 
   it.each(specialTokens)('counts %s as ordinary text in messages and tool results', (text) => {
     const tokens = estimateMessageTokens([{ role: 'user', content: text }]);
-    expect(tokens).toBeGreaterThan(1);
+    expect(tokens).toBe(expectedTokens(text));
     expect(
       estimateMessageTokens([
         { role: 'assistant', content: [{ type: 'text', text }] },
@@ -630,6 +637,24 @@ describe('literal special tokens', () => {
     const result = await truncateToolResult(content, 1000, 50, lineTokens * 2, false, 'truncated');
 
     expect(result).toBe(text + '\n\n... 8 lines omitted. truncated\n\n' + text);
+  });
+
+  it('keeps content at the exact token budget and truncates one byte over', async () => {
+    const exact = 'a'.repeat(16);
+    const over = 'a'.repeat(17);
+
+    await expect(truncateToolResult(exact, 1000, 50, 4, false)).resolves.toBe(exact);
+    await expect(truncateToolResult(over, 1000, 50, 4, false, 'truncated')).resolves.toContain('truncated');
+  });
+
+  it('preserves head and tail lines within token budget during truncation', async () => {
+    const lines = Array.from({ length: 6 }, (_, i) => `line-${i}-xx`);
+    const lineTokens = expectedTokens(lines[0]);
+    const content = lines.join('\n');
+
+    const result = await truncateToolResult(content, 1000, 50, lineTokens * 2, false, 'truncated');
+
+    expect(result).toBe(`${lines[0]}\n\n... 4 lines omitted. truncated\n\n${lines[5]}`);
   });
 });
 
@@ -661,11 +686,11 @@ describe('attachment token estimation', () => {
     };
 
     expect(estimateMessageTokens([{ role: 'tool', content: [{ type: 'tool-result', output: { type, value } }] }])).toBe(
-      encode(JSON.stringify(value), { disallowedSpecial: new Set() }).length,
+      Math.ceil(Buffer.byteLength(JSON.stringify(value), 'utf8') / 4),
     );
   });
 
-  it('summarizes base64 media payloads in tool result JSON instead of tokenizing them', () => {
+  it('summarizes base64 media payloads in tool result JSON instead of counting them', () => {
     const base64 = 'A'.repeat(4096);
     const messages = [
       {
