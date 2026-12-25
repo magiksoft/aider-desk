@@ -67,7 +67,7 @@
       "capabilities": [
         "providers"
       ],
-      "installCount": 56
+      "installCount": 57
     },
     {
       "id": "jev",
@@ -163,7 +163,7 @@
       "capabilities": [
         "modes"
       ],
-      "installCount": 271
+      "installCount": 272
     },
     {
       "id": "protected-paths",
@@ -175,7 +175,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 102
+      "installCount": 103
     },
     {
       "id": "permission-gate",
@@ -303,7 +303,7 @@
       "capabilities": [
         "security"
       ],
-      "installCount": 48
+      "installCount": 49
     },
     {
       "id": "chunkhound-search",
@@ -500,7 +500,7 @@
       "capabilities": [
         "metrics"
       ],
-      "installCount": 232
+      "installCount": 234
     },
     {
       "id": "run-review",
@@ -615,7 +615,7 @@
         "events",
         "ui"
       ],
-      "installCount": 83
+      "installCount": 84
     },
     {
       "id": "codegraph",
@@ -691,7 +691,7 @@
         "security",
         "commands"
       ],
-      "installCount": 93
+      "installCount": 94
     },
     {
       "id": "git-log",
@@ -715,7 +715,7 @@
       "capabilities": [
         "ui"
       ],
-      "installCount": 295
+      "installCount": 296
     },
     {
       "id": "task-scheduler",
@@ -766,7 +766,7 @@
         "ui",
         "commands"
       ],
-      "installCount": 53
+      "installCount": 54
     },
     {
       "id": "scratches",
