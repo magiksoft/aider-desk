@@ -1,0 +1,37 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { CommandDefinition, Extension } from '@aiderdesk/extensions';
+
+export default class ShowTitle implements Extension {
+  static metadata = {
+    name: 'Show Title',
+    version: '1.0.0',
+    description: 'Show the page title in the current task',
+    capabilities: ['commands'],
+  };
+
+  getCommands(): CommandDefinition[] {
+    return [{
+      name: 'show-title',
+      description: 'Print the title from index.html',
+      async execute(_args, context) {
+        const task = context.getTaskContext();
+        if (!task) {
+          context.log('Run /show-title in a task.', 'error');
+          return;
+        }
+        try {
+          const html = await readFile(join(task.getTaskDir(), 'index.html'), 'utf8');
+          const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1].trim();
+          if (title) {
+            task.addLogMessage('info', title);
+          } else {
+            task.addLogMessage('warning', 'No non-empty <title> in index.html.');
+          }
+        } catch {
+          task.addLogMessage('error', 'Cannot read index.html. Check the file and permissions in this task.');
+        }
+      },
+    }];
+  }
+}

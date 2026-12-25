@@ -2,7 +2,7 @@
 
 Full TypeScript interface reference for AiderDesk extensions. All methods are optional — implement only what you need.
 
-> **IMPORTANT:** This is a comprehensive reference, but for the absolute latest types, always refer to the authoritative source: [extensions.ts on GitHub](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/extensions.ts). See also [context.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/types/context.ts) for context message types and [common.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/types/common.ts) for task/common types.
+> For a simple slash command, use the bundled [command guide](command-definition.md). No source checkout or network lookup is required. If a signature is missing, use matching local types when available and permitted, or ask for the relevant contract.
 
 ---
 
@@ -283,7 +283,7 @@ interface Extension {
 
 ```typescript
 interface Extension {
-  /** Called when a slash command is executed. */
+  /** Command event hook. It does not replace the required execute callback in a getCommands() entry. */
   onCommandExecuted?(event: CommandExecutedEvent, context: ExtensionContext): Promise<void | Partial<CommandExecutedEvent>>;
 
   /** Called when a custom command is executed. Set `event.blocked = true` to prevent execution, `event.prompt` to override template. */

@@ -1,76 +1,8 @@
-# Project / Global Installation Flow
+# Project / Global installation flow
 
-This flow covers installing extensions to **Current Project** (`.aider-desk/extensions/`) or **Global** (`~/.aider-desk/extensions/`).
-
-These two targets share the same creation process — only the destination directory differs.
-
-## Process
-
-1. **Determine extension type** — single-file or folder
-2. **Create extension file(s)** in the target directory
-3. **Implement Extension interface methods**
-4. **Export metadata and default class**
-5. **Verify** the extension loads correctly
-
-That's it. No registry updates, no manifest files, no documentation changes.
-
-## Directory Structure
-
-### Single-File Extension
-
-```
-{targetDir}/                              # .aider-desk/extensions/ or ~/.aider-desk/extensions/
-└── my-extension.ts                        # Everything in one file
-```
-
-### Folder Extension
-
-```
-{targetDir}/                              # .aider-desk/extensions/ or ~/.aider-desk/extensions/
-└── my-extension/
-    ├── index.ts                           # Main extension file
-    ├── package.json                       # npm dependencies
-    ├── tsconfig.json                      # TypeScript config
-    ├── config.json                        # Optional: persistent config
-    ├── ConfigComponent.jsx                # Optional: settings UI
-    └── resources/                         # Optional: WASM, queries, assets
-```
-
-## Step-by-Step
-
-### Step 1: Determine type
-
-- **Single-file**: No npm dependencies, simple logic, one file is enough
-- **Folder**: Needs npm packages, multiple files, or resources (WASM, queries)
-
-### Step 2: Create the extension
-
-For single-file, create `{targetDir}/{name}.ts`.
-For folder, create `{targetDir}/{name}/` with `index.ts`, `package.json`, `tsconfig.json`.
-
-Use the templates:
-- [single-file.ts.template](../assets/templates/single-file.ts.template)
-- [folder-extension/](../assets/templates/folder-extension/)
-- [folder-extension-with-config/index.ts.template](../assets/templates/folder-extension-with-config/index.ts.template)
-
-### Step 3: Implement interface
-
-Follow the same rules regardless of target:
-
-- Import types from `@aiderdesk/extensions`
-- Implement required lifecycle and registration methods
-- Export metadata with all required fields
-- Export class as default
-
-Reference: [extension-interface.md](extension-interface.md)
-
-### Step 4: Verify
-
-- If the extension has UI or config components (.jsx files), validate them (see [ui-components.md](ui-components.md) → Validating components): `node <skill-dir>/assets/scripts/validate-extension-ui.mjs <extension-dir>` — all files must pass
-- The extension will be auto-discovered by AiderDesk from the target directory. No restart needed — extensions are watched and loaded dynamically.
-
-## What NOT to do (Project/Global)
-
-- Do NOT modify `packages/extensions/extensions.json` — that registry is only for In-Repo extensions
-- Do NOT use `@/` imports — they won't resolve outside the AiderDesk monorepo
-- Do NOT add to `packages/common/src/` or any other AiderDesk source directory
+1. Resolve the [installation target](install-targets.md) and permitted paths. Use a single `<name>.ts` for a simple command; don't scaffold a package or inspect the host repository.
+2. Draft in chat, **not** in a watched directory. For commands adapt [show-title.ts.template](../assets/templates/show-title.ts.template) and check the [command contract](command-definition.md). For other capabilities start with [single-file.ts.template](../assets/templates/single-file.ts.template). Use type-only imports from `@aiderdesk/extensions`, not internal `@/` imports.
+3. For dependencies or multiple files use a [folder](../assets/templates/folder-extension/) or [folder with config](../assets/templates/folder-extension-with-config/) with `index.ts`, `package.json` and `tsconfig.json`. Explain required packages and get permission before installing dependencies. Validate UI files using the [UI guide](ui-components.md) when allowed.
+4. Review the code, exact path, permissions and side effects with the user. Check default export, static metadata, and the relevant interfaces without executing the draft. Check for conflicts only within permitted scope. Don't overwrite an existing extension without reviewing the diff. If tools are restricted, give the user the code and manual checks rather than expanding access.
+5. After approval, save only the reviewed files. The directory is watched; loading can execute top-level code, constructors and hooks immediately. Don't update a registry, modify AiderDesk sources, enable a disabled extension or invoke its actions automatically.
+6. Confirm discovery separately from execution. Report the installed path, scope, verification still needed and how to disable or remove it. For commands, check autocomplete and invite the user to try it in this task and another in the same project. Never claim it executed based on successful installation alone.

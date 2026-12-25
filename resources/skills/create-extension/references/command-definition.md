@@ -1,20 +1,33 @@
 # Command Definition
 
-Structure for defining slash commands in extensions.
+Use a [single-file extension command](../assets/templates/show-title.ts.template) for direct actions. Use a Markdown custom command (`.aider-desk/commands/<name>.md`) instead for a prompt template that sends instructions to a model. Neither the slash prefix nor the extension itself guarantees no inference: the callback owns the entire action.
+
+## Validate the draft without executing it
+
+- Default-export a class with `static metadata` (`name`, `version`). Its synchronous `getCommands()` returns an array. Keep discovery free of work and side effects: it can run repeatedly with project context and no task.
+- Use a distinct command name matching `^[a-z][a-z0-9_:-]*$`, preferably kebab-case. Write `show-title`, not `/show-title`. Supply a nonblank description. If provided, `arguments` must be an array. Validate inputs in the handler too.
+- Every entry must include a function `execute`. The dispatcher awaits `command.execute(args, context, images)`; it does not display a return value. `onCommandExecuted` is a different event, not a way to implement a registered command.
+- Get the task from the **execution** context, handle `null`, use `task.getTaskDir()` for the current checkout and `task.addLogMessage(level, message)` for chat. `context.log` is diagnostic only. Direct actions must not call prompt, agent or generation APIs.
+
+## Try and troubleshoot
+
+After review and approved installation, type `/show` and look for `/show-title`. If absent, do not send the text as a prompt. Check the extension is enabled in the intended project, the default export loads, and the registration above is valid. An extension can load while an invalid command is skipped. For “Command execute must be a function”, move the action into the returned object's `async execute` method and re-review the fix.
+
+Offer a separate trial. Compare the output with the expected title in this task, then in a fresh task with a different worktree title. A stale title suggests a cached path, `process.cwd()` or a project-root read instead of `getTaskDir()`. A missing file or title should produce a useful message in the invoking task.
 
 ## CommandDefinition Interface
 
 ```typescript
 interface CommandDefinition {
   name: string;           // Command name (without /)
-  description: string;    // Shown in command palette
+  description: string;    // Shown in autocomplete
   arguments?: CommandArgument[];
-  execute(args: string[], context: ExtensionContext): Promise<void>;
+  execute: (args: string[], context: ExtensionContext, images?: string[]) => Promise<void>;
 }
 
 interface CommandArgument {
   description: string;
-  required: boolean;
+  required?: boolean;
   options?: string[];     // Predefined options for autocomplete
 }
 ```

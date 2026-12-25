@@ -1,101 +1,85 @@
 ---
 name: create-extension
-description: Create or update AiderDesk extensions by setting up extension files, defining metadata, implementing Extension interface methods, and updating documentation. Use when building a new extension, creating extension commands, tools, or event handlers, or when modifying, extending, or fixing an existing extension.
+description: Create, update or fix AiderDesk extensions, commands, tools, event handlers, providers and UI. Use for reusable project actions, shortcuts, automation and deterministic slash commands, even without the word extension. Examples include “I keep checking the page title, make that reusable”, “add /show-title just for this project”, “give me a shortcut to run our checks” and “do this in any task without running a model”. Not for one-off actions, running an existing command or saving a prompt for the model.
 ---
 
 # Extension Creator
 
-Create AiderDesk extensions that extend functionality through events, commands, tools, agents, and modes.
+## Choose the simplest fit
 
-## When to Use
+- **Repeatable action with a defined result** (read a file, print a value, run a fixed check): use a single-file extension command. It runs code, not a model. Start below; no repository search, documentation fetch, package installation or extra reference read is needed.
+- **Reusable instructions for a model** (review my diff, summarize changes, draft a commit message): prefer a file-based custom prompt command in `.aider-desk/commands/` or a skill. Explain that it still uses inference. A slash prefix alone does not distinguish these. If unclear, ask whether the action should run directly or ask a model each time.
+- **One-off request or existing command**: don't create an extension. For other extension capabilities, follow the relevant rules below.
 
-Use this skill when:
+If the goal is vague, ask one question at a time about the repeated step, expected result and when it should happen. Clarify the name if needed. Skip discovery when the request is clear; don't make users choose API methods.
 
-- Building a new AiderDesk extension
-- Creating extension commands, tools, or event handlers
-- Implementing the Extension interface
-- Setting up extension metadata and documentation
+## Scope and approval before installation
 
-Do not use when:
+1. Honor an explicit scope. Otherwise ask **this project or all projects?** and wait. Project means `<project root>/.aider-desk/extensions/<name>.ts` for tasks of that project; global means `~/.aider-desk/extensions/<name>.ts`. Only offer [In-Repo](references/in-repo-flow.md) for contributions to AiderDesk itself. Never change scope to get around a restriction.
+2. Distinguish the host project's base directory (installation) from the current task's working directory (execution). Use the supplied project root, not a guessed parent or a task worktree. If unknown, or if writing there would exceed the allowed workspace, ask for clarification or give the user the code for manual installation. Don't write outside the allowed paths.
+3. Stay within the user's access limits throughout. Use only necessary, permitted files. Don't scan parent directories, read unrelated files, search for AiderDesk internals, fetch examples, install packages or delegate as a shortcut. A denied operation stays denied; don't retry via another tool. With no shell, network, reads or writes allowed, work from the request and this example and clearly label unverified steps.
+4. **Review before writing.** Check the proposed code without importing or running it. Show the exact destination, scope, complete small file or diff, and what it reads, writes, runs or sends at load time and on use. A watched directory can load executable code immediately; agent tool approvals are not a sandbox for extensions. Wait for approval of the reviewed change before writing, including overwrites. Don't silently enable a disabled extension or run a command as part of installation.
 
-- Simply activating an existing extension
-- Making general code changes unrelated to extensions
-- Running tests or builds
+## Quick path: a deterministic slash command
 
-## Rules
+For “I keep opening index.html to check the page title”, adapt this complete [single-file template](assets/templates/show-title.ts.template). It reads only `index.html` in the invoking task when run, not during creation or discovery. It prints literal title text in simple static HTML, not a browser-rendered title. No shell, network, writes or inference at execution. The type-only import needs no project dependency.
 
-### Rule: Run interactive discovery when purpose is unspecified
+```typescript
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import type { CommandDefinition, Extension } from '@aiderdesk/extensions';
 
-**When:** Starting extension creation
+export default class ShowTitle implements Extension {
+  static metadata = {
+    name: 'Show Title',
+    version: '1.0.0',
+    description: 'Show the page title in the current task',
+    capabilities: ['commands'],
+  };
 
-**If:** The user's request does not clearly describe what the extension should do (no goal, use case, or capability list given)
+  getCommands(): CommandDefinition[] {
+    return [{
+      name: 'show-title',
+      description: 'Print the title from index.html',
+      async execute(_args, context) {
+        const task = context.getTaskContext();
+        if (!task) {
+          context.log('Run /show-title in a task.', 'error');
+          return;
+        }
+        try {
+          const html = await readFile(join(task.getTaskDir(), 'index.html'), 'utf8');
+          const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1].trim();
+          if (title) {
+            task.addLogMessage('info', title);
+          } else {
+            task.addLogMessage('warning', 'No non-empty <title> in index.html.');
+          }
+        } catch {
+          task.addLogMessage('error', 'Cannot read index.html. Check the file and permissions in this task.');
+        }
+      },
+    }];
+  }
+}
+```
 
-**Then:** Run an interactive interview before selecting an installation target. Ask the user (one question at a time):
+**Validate before writing:**
 
-1. **Purpose** — What should the extension do? What problem or workflow should it address?
-2. **Capabilities** — Which capabilities does it need?
-   - Slash commands
-   - Event handlers (e.g. onAgentStarted, onBashExecution, message lifecycle hooks)
-   - UI components (task page placements, floating panels, message rendering, context menu actions)
-   - Settings / config UI
-   - Custom LLM provider
-   - Memory usage (persist knowledge across tasks)
-   - External npm libraries for UI (charts, calendars, etc.)
-3. **Name** — Preferred extension name
+- Default-export the class with static metadata (`name`, `version`). `getCommands()` synchronously returns an array.
+- Each command needs a unique bare name matching `^[a-z][a-z0-9_:-]*$` (no `/`), a nonblank description, `arguments` as an array if present, and a callable `execute(args, context, images?)` returning `Promise<void>`.
+- `onCommandExecuted` is a separate event, **not** the handler. Missing `execute` means the command is skipped. Use the context passed to `execute`, not the project-only registration context.
+- Show results with `task.addLogMessage`; don't return a prompt or call `runPrompt`, `runPromptInAgent` or generation APIs for a deterministic action.
 
-**Must:** Complete the interview before proceeding to target selection. Use the gathered answers to drive every later decision (type, structure, methods, references to consult).
+**Install and try:**
 
-**If:** The request already specifies the purpose and needed capabilities
+1. After approval, save just the reviewed file, e.g. `<project root>/.aider-desk/extensions/show-title.ts` for project scope. No registry change for project/global. Report the path and scope even if ignored by Git; don't assume it is shared.
+2. Distinguish proposed, written, discovered and actually tested. If you can't inspect the UI, tell the user how to check rather than claiming success. Once loaded, typing `/show` in the task prompt should offer `/show-title` in autocomplete.
+3. Offer **Try `/show-title`** as a separate user action. Expect the title in chat without invoking a model. Repeat in a fresh task of the same project without re-creating it; a different worktree should show its own title. A project-only command should be absent in other projects.
 
-**Then:** Skip the interview and proceed directly to [Rule: Choose installation target first](#rule-choose-installation-target-first).
+**If missing:** check the chosen project's extension location, enablement and load errors, then the command shape above. Repair and re-review the file rather than sending an unrecognized command as a prompt. See [command troubleshooting](references/command-definition.md). To undo, disable the extension or remove the approved file; don't delete it on the user's behalf without permission.
 
-### Rule: Choose installation target first
-
-**When:** Starting extension creation
-
-**Then:** Ask the user where to install the extension
-
-**If:** Working inside the AiderDesk project (the current project is the aider-desk repository)
-
-**Then:** Offer three options:
-1. **Current Project** — Install to `.aider-desk/extensions/` in the current project (project-scoped)
-2. **Global** — Install to `~/.aider-desk/extensions/` (available in all projects)
-3. **In-Repo** — Create inside `packages/extensions/extensions/` (ships with AiderDesk app)
-
-**If:** Working outside the AiderDesk project
-
-**Then:** Offer two options:
-1. **Current Project** — Install to `.aider-desk/extensions/` in the current project (project-scoped)
-2. **Global** — Install to `~/.aider-desk/extensions/` (available in all projects)
-
-**Must:** Wait for user's choice before proceeding. The chosen target determines the entire workflow.
-
-**Reference:** [references/install-targets.md](references/install-targets.md) for full details on each target.
-
-### Rule: Follow the correct flow for the chosen target
-
-**When:** User has chosen an installation target
-
-**If:** Target is **Current Project** or **Global**
-
-**Then:** Follow the [Project / Global Flow](references/project-global-flow.md):
-1. Determine extension type (single-file or folder)
-2. Create extension file(s) in the target directory (`.aider-desk/extensions/` or `~/.aider-desk/extensions/`)
-3. Implement Extension interface methods
-4. Export metadata and default class
-5. Verify the extension loads (auto-discovered, no registry needed)
-
-**If:** Target is **In-Repo**
-
-**Then:** Follow the [In-Repo Flow](references/in-repo-flow.md):
-1. Determine extension type (single-file or folder)
-2. Create extension file(s) in `packages/extensions/extensions/`
-3. Implement Extension interface methods
-4. Export metadata and default class
-5. **Register in `packages/extensions/extensions.json`**
-6. **Check static metadata and the folder README for the generated marketplace listing**
-7. Install npm dependencies if folder extension
-8. Verify with type checking
+## Other extension workflows
 
 ### Rule: Determine extension type
 
@@ -117,7 +101,7 @@ Do not use when:
 
 **Then:** Implement required methods from Extension interface
 
-**Must:** Define `static metadata` property on the class with name, version, description, author, capabilities
+**Must:** Define `static metadata` with name and version. Include a useful description, capabilities and author when known.
 
 **Must:** Export class as `default` (e.g., `export default class MyExtension implements Extension`)
 
@@ -127,7 +111,7 @@ Do not use when:
 
 **When:** Registering an LLM provider, especially one wrapping an external coding-agent SDK/server
 
-**Then:** Read [external-agent-providers.md](references/external-agent-providers.md) and the current `ExtensionProviderStrategy` in `packages/common/src/extensions.ts` before implementation
+**Then:** Consult [external-agent-providers.md](references/external-agent-providers.md) and verify `ExtensionProviderStrategy` against matching types when available and permitted. Ask for missing contract details rather than guessing.
 
 **Must:** Keep the complete positional `createLlm` contract: `profile, model, settings, projectDir, toolSet?, systemPrompt?, providerMetadata?, tlsRegistrar?, sessionId?, approveTool?`. Providers can omit unused trailing arguments.
 
@@ -199,9 +183,7 @@ Do not use when:
 
 **When:** Any UI or config component (.jsx file) was created or modified
 
-**Then:** Run the validator script and fix all reported issues
-
-**Must:** Run `node <skill-dir>/assets/scripts/validate-extension-ui.mjs <file-or-dir>` where `<skill-dir>` is this skill's directory
+**Then:** If shell access is permitted, run `node <skill-dir>/assets/scripts/validate-extension-ui.mjs <file-or-dir>` where `<skill-dir>` is this skill's directory. Otherwise provide the command for manual validation and mark the check pending.
 
 **Must:** Ensure every file passes — exit code 0, all lines say `PASS`
 
@@ -247,76 +229,15 @@ Do not use when:
 
 **Note:** Native session databases and runtime state are not user-editable config. They may use a separate documented, access-restricted extension-owned location; see [external-agent-providers.md](references/external-agent-providers.md). Temporary process cleanup must not erase sessions intended for reuse.
 
-## Process Overview
+## Additional guidance
 
-### For Project / Global targets:
-
-1. If purpose/capabilities are unspecified, run the interactive discovery interview first (see Rule above)
-2. Ask user: Current Project or Global?
-2. Determine extension type (single-file or folder)
-3. Create extension file or directory structure in target dir
-4. Implement Extension interface methods
-5. Export metadata and default class
-6. Verify extension loads (auto-discovered)
-
-**Between steps 3 and 5:**
-- If extension needs config storage, create config.ts (or use inline getConfigData/saveConfigData)
-- If extension has a settings UI (config component), create ConfigComponent.jsx and implement the three config methods
-- If extension needs logging, create logger.ts
-- If extension needs constants, create constants.ts
-- If extension has placement-based UI components, create .jsx files for components (recommended for components > 20 lines)
-
-**After any .jsx file is created:**
-- Validate it: `node <skill-dir>/assets/scripts/validate-extension-ui.mjs <extension-dir>` — all files must pass
-
-### For In-Repo target:
-
-1. If purpose/capabilities are unspecified, run the interactive discovery interview first (see Rule above)
-2. Confirm user wants In-Repo (only available in aider-desk project)
-2. Determine extension type (single-file or folder)
-3. Create extension file or directory structure in `packages/extensions/extensions/`
-4. Implement Extension interface methods
-5. Export metadata and default class
-6. **Register in `packages/extensions/extensions.json`**
-7. **Check static metadata and the folder README for the generated marketplace listing**
-8. Run `npm install` in `packages/extensions/` (folder extensions)
-9. Verify with type checking
-
-**Between steps 3 and 5:**
-- Same optional files as Project/Global flow above
-
-**After any .jsx file is created:**
-- Validate it: `node <skill-dir>/assets/scripts/validate-extension-ui.mjs <extension-dir>` — all files must pass
-
-## Preconditions
-
-Before using this skill, verify:
-
-- Extension purpose and required capabilities are clear — if the user did not provide them, they must have been gathered through the interactive discovery interview (see Rule above)
-- Installation target has been chosen by the user
-- Extension type (single-file or folder) is determined
-- Extension interface and types are understood
-
-**IMPORTANT:** The reference files below are comprehensive but may lag behind the latest code. For the **authoritative** and **complete** API, always refer to these source files:
-
-- **Types source:** [packages/common/src/extensions.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/extensions.ts) — Extension interface, all contexts (ExtensionContext, TaskContext, ProjectContext), event payloads, UI component definitions
-- **Context message types:** [packages/common/src/types/context.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/types/context.ts) — ContextMessage, ContextFile, message part types
-- **Task/common types:** [packages/common/src/types/common.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/types/common.ts) — TaskData, Model, AgentProfile, CreateTaskParams, etc.
-
-When you need a method or type that's not in the reference docs, **fetch the raw source first** before guessing.
-
-**Built-in extension examples** are available at:
-- [Extension marketplace](https://aiderdesk.dev/extensions) — generated from official and community repositories
-- Source code for each built-in extension is in the AiderDesk repo at `packages/extensions/extensions/[extension-name]/` — browse these for real-world patterns
-
-### Reference docs
-- [references/install-targets.md](references/install-targets.md) for target options
-- [references/event-types.md](references/event-types.md) for event types
-- [references/command-definition.md](references/command-definition.md) for command structure
+- [Project / Global](references/project-global-flow.md): use the smallest applicable template. For a simple command the quick path above is sufficient.
+- [In-Repo](references/in-repo-flow.md): follow the contribution workflow only when explicitly requested. Respect approval and network limits for dependency installation and builds.
+- Use the bundled references selectively. Do not assume a local AiderDesk checkout. For an API not covered here, consult matching local types if permitted (`packages/common/src/extensions.ts` in AiderDesk itself), or ask for the relevant signature or permission for a specific lookup. Report any unavailable checks rather than claiming success.
 
 ## Postconditions
 
-After completing this skill, verify:
+After completing this skill, report what you verified and what remains for the user to try:
 
 - Extension implements Extension interface correctly
 - Static `metadata` property on the class includes all required fields (name, version)
@@ -331,12 +252,6 @@ After completing this skill, verify:
 - Extension capabilities work as expected
 - **If provider:** Current signatures and host compatibility checked; native approvals, streaming/result shapes, session continuity, subagent isolation and cleanup verified as applicable
 - **If core changes are required:** README and user handoff explicitly require the matching core build and main-process restart
-
-**Success metrics:**
-
-- Extension loads without errors
-- Extension appears in extensions list
-- Extension capabilities work as expected
 
 ## Common Situations
 
@@ -400,13 +315,11 @@ After completing this skill, verify:
     return '';
   }
   ```
-- Reference: [context.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/types/context.ts) for full ContextMessage type
 
 **Situation:** Extension needs to run shell commands
 
-**Pattern:** Node.js built-in modules (`fs`, `path`, `child_process`, `os`, etc.) are available in extensions.
-- Synchronous: `import { execSync } from 'node:child_process'; const output = execSync('git status', { encoding: 'utf-8' });`
-- Asynchronous: `import { exec } from 'node:child_process'; import { promisify } from 'node:util'; const execAsync = promisify(exec);`
+**Pattern:** Only for approved shell actions. Use the invoking task’s `getTaskDir()` as `cwd`; prefer `execFile` with separate arguments over interpolating shell input.
+- Asynchronous: `import { execFile } from 'node:child_process'; import { promisify } from 'node:util'; const result = await promisify(execFile)('git', ['status'], { cwd: taskContext.getTaskDir() });`
 - File operations: `import { readFileSync, writeFileSync } from 'node:fs'; import { join } from 'node:path';`
 
 **Situation:** Extension needs to manage todos
@@ -417,13 +330,6 @@ After completing this skill, verify:
 - Update todo: `const todos = await taskContext.updateTodo('Implement feature X', { completed: true })`
 - Delete todo: `const todos = await taskContext.deleteTodo('Implement feature X')`
 - Replace all: `await taskContext.setTodos([{ name: 'Task 1', completed: false }])`
-
-**Situation:** Extension needs to register commands
-
-**Pattern:**
-- When: Extension provides slash commands
-- Then: Implement getCommands() method
-- Return: Array of CommandDefinition objects
 
 **Situation:** Extension needs to add UI components
 
@@ -562,7 +468,6 @@ After completing this skill, verify:
 
 ### Technical Reference (all targets)
 
-- [packages/common/src/extensions.ts](https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/common/src/extensions.ts) - Extension types and interfaces
 - [external-agent-providers.md](references/external-agent-providers.md) - Custom provider signatures, native approvals, MCP execution ownership, streaming, persistent sessions and host compatibility
 - [extension-interface.md](references/extension-interface.md) - Full Extension interface, ExtensionContext, TaskContext, ProjectContext, MemoryContext, and all supporting types
 - [extension-types.md](references/extension-types.md) - Single-file vs folder extensions, examples, extensions.json format
@@ -576,7 +481,8 @@ After completing this skill, verify:
 ## Assets
 
 - [scripts/validate-extension-ui.mjs](assets/scripts/validate-extension-ui.mjs) - UI component validator (syntax + type check)
-- [templates/single-file.ts.template](assets/templates/single-file.ts.template) - Single-file template
+- [templates/show-title.ts.template](assets/templates/show-title.ts.template) - Working single-file command
+- [templates/single-file.ts.template](assets/templates/single-file.ts.template) - General single-file template
 - [templates/folder-extension/](assets/templates/folder-extension/) - Folder template (basic)
 - [templates/folder-extension-with-config/index.ts.template](assets/templates/folder-extension-with-config/index.ts.template) - Folder template with config component API
 - [templates/ui-component.ts.template](assets/templates/ui-component.ts.template) - UI component inline template
