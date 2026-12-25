@@ -615,6 +615,10 @@
     "getApiKeyLink": "Atlas Cloud API 키 받기",
     "apiKey": "API 키"
   },
+  "sidehop": {
+    "getApiKeyLink": "Sidehop API 키 받기",
+    "apiKey": "API 키"
+  },
   "openLlm": {
     "docsLink": "OpenLLM 설정 가이드",
     "baseUrl": "기본 URL",
@@ -684,6 +688,7 @@
     "openai-compatible": "OpenAI 호환",
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
+    "sidehop": "Sidehop",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",

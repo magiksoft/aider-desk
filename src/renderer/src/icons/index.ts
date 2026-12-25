@@ -26,6 +26,7 @@ export { OpenCodeGoIcon } from './OpenCodeGoIcon';
 export { OpenLlmIcon } from './OpenLlmIcon';
 export { OpenRouterIcon } from './OpenRouterIcon';
 export { RequestyIcon } from './RequestyIcon';
+export { SidehopIcon } from './SidehopIcon';
 export { SyntheticIcon } from './SyntheticIcon';
 export { VertexAiIcon } from './VertexAiIcon';
 export { ZaiPlanIcon } from './ZaiPlanIcon';

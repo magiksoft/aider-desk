@@ -611,6 +611,10 @@
     "getApiKeyLink": "Получить API-ключ Atlas Cloud",
     "apiKey": "API-ключ"
   },
+  "sidehop": {
+    "getApiKeyLink": "Получить API-ключ Sidehop",
+    "apiKey": "API-ключ"
+  },
   "openLlm": {
     "docsLink": "Руководство по настройке OpenLLM",
     "baseUrl": "Базовый URL",
@@ -683,6 +687,7 @@
     "openai-compatible": "Совместимый с OpenAI",
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
+    "sidehop": "Sidehop",
     "clinepass": "ClinePass",
     "synthetic": "Синтетический",
     "vertex-ai": "Vertex AI",

@@ -63,6 +63,7 @@ export type LlmProviderName =
   | 'openllm'
   | 'openrouter'
   | 'requesty'
+  | 'sidehop'
   | 'synthetic'
   | 'vertex-ai'
   | 'zai-plan'
@@ -117,6 +118,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'openllm',
   'openrouter',
   'requesty',
+  'sidehop',
   'synthetic',
   'vertex-ai',
   'zai-plan',
@@ -367,6 +369,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface SidehopProvider extends LlmProviderBase {
+  name: 'sidehop';
+  apiKey: string;
+}
+export const isSidehopProvider = (provider: LlmProviderBase): provider is SidehopProvider => provider.name === 'sidehop';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -416,6 +424,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | SidehopProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -892,6 +901,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'sidehop':
+      provider = {
+        name: 'sidehop',
+        apiKey: '',
+      } satisfies SidehopProvider;
       break;
     case 'ollama':
       provider = {
