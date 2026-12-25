@@ -611,6 +611,10 @@
     "getApiKeyLink": "Get Atlas Cloud API key",
     "apiKey": "API Key"
   },
+  "sidehop": {
+    "getApiKeyLink": "Get Sidehop API key",
+    "apiKey": "API Key"
+  },
   "openLlm": {
     "docsLink": "OpenLLM setup guide",
     "baseUrl": "Base URL",
@@ -680,6 +684,7 @@
     "openai-compatible": "OpenAI Compatible",
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
+    "sidehop": "Sidehop",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",

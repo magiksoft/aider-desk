@@ -676,6 +676,7 @@
     "openai-compatible": "Compatibile con OpenAI",
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
+    "sidehop": "Sidehop",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Piano di codifica Z.ai",
@@ -2588,6 +2589,10 @@
   },
   "atlasCloud": {
     "getApiKeyLink": "Ottieni chiave API Atlas Cloud",
+    "apiKey": "Chiave API"
+  },
+  "sidehop": {
+    "getApiKeyLink": "Ottieni chiave API Sidehop",
     "apiKey": "Chiave API"
   }
 }

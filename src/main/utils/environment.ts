@@ -64,6 +64,7 @@ const readApiKeyFromConfFile = (filePath: string, envVarName: string): string | 
           OPENCODE_API_KEY: ['opencode'],
           OPENCODE_GO_API_KEY: ['opencode-go'],
           REQUESTY_API_KEY: ['requesty'],
+          SIDEHOP_API_KEY: ['sidehop'],
           SYNTHETIC_API_KEY: ['synthetic'],
           MISTRAL_API_KEY: ['mistral'],
           MORSE_API_KEY: ['morse'],
