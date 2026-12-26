@@ -54,6 +54,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   OpenAiParameters: () => <div data-testid="openai-params">OpenAI Parameters</div>,
   OpenAiCompatibleParameters: () => <div>OpenAI Compatible Parameters</div>,
   OpenRouterParameters: () => <div>OpenRouter Parameters</div>,
+  RapidMlxParameters: () => <div>Rapid-MLX Parameters</div>,
   RequestyParameters: () => <div>Requesty Parameters</div>,
   VertexAIParameters: () => <div>VertexAI Parameters</div>,
   ZaiPlanParameters: () => <div>ZaiPlan Parameters</div>,

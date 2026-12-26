@@ -593,6 +593,10 @@
     "baseUrl": "Base URL",
     "baseUrlPlaceholder": "e.g. http://localhost:1234/v1"
   },
+  "rapidMlx": {
+    "baseUrl": "Base URL",
+    "baseUrlPlaceholder": "e.g. http://localhost:8000/v1"
+  },
   "gpustack": {
     "name": "GPUStack",
     "baseUrl": "Base URL",
@@ -679,6 +683,7 @@
     "openllm": "OpenLLM",
     "openai-compatible": "OpenAI Compatible",
     "openrouter": "OpenRouter",
+    "rapid-mlx": "Rapid-MLX",
     "requesty": "Requesty",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
