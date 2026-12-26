@@ -42,6 +42,7 @@
 - fixed npm detection during extension installation and in custom commands
 - added event-driven `POST /api/project/tasks/wait` endpoint returning task completion, plan/tool approval, question, error, interrupt and deletion states with last message preview and changed files count
 - extended the MCP server (0.4.0) with `wait_for_task` tool for waiting on background tasks with progress heartbeats
+- added Infer as first-class provider
 
 ## [0.96.0]
 
