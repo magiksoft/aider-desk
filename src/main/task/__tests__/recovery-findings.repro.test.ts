@@ -155,6 +155,7 @@ describe('Recovery findings deterministic reproductions', () => {
         task: { id: 'task', baseDir: '/repro', name: 'Repro', state } as TaskData,
         durabilityManager: manager,
         initialized: true,
+        queueConnectorContextInfo: { cancel: vi.fn() },
         stopFileWatching: vi.fn(),
         extensionManager: { dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
         subagentAbortControllers: {},

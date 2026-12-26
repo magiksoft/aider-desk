@@ -88,7 +88,10 @@ export const CostInfo = ({ tokensInfo, aiderTotalCost, clearMessages, refreshRep
           {tokensInfo?.chatHistory && (
             <div className="flex items-center h-[20px]">
               <div className="flex-1">
-                {renderLabelValue('costInfo.messages', `${tokensInfo.chatHistory.tokens} tokens, $${tokensInfo.chatHistory.cost.toFixed(5)}`)}
+                {renderLabelValue(
+                  'costInfo.messages',
+                  `${tokensInfo.chatHistory.tokensEstimated ? '~' : ''}${tokensInfo.chatHistory.tokens} tokens, $${tokensInfo.chatHistory.cost.toFixed(5)}`,
+                )}
               </div>
               <div className="ml-0 max-w-0 group-hover:max-w-xs opacity-0 group-hover:opacity-100 group-hover:px-1 group-hover:ml-1 transition-all duration-300 overflow-hidden">
                 {renderActionButton(

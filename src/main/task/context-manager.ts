@@ -33,6 +33,7 @@ import { extractPromptContextFromToolResult } from '@/agent/utils';
 import { getSubagentMessages, getSubagentFinalText } from '@/agent/message-preparation/tool-results';
 import { migrateContextV1toV2 } from '@/task/migrations/v1-to-v2';
 import { AIDER_DESK_TASKS_DIR } from '@/constants';
+import { selectContextInfoHistory } from '@/connector/context-info';
 
 const CURRENT_CONTEXT_VERSION = 2;
 
@@ -630,6 +631,14 @@ export class ContextManager {
     this.autosave();
 
     return removedMessages;
+  }
+
+  toConnectorContextInfo(): {
+    messages: ConnectorMessage[];
+    truncated: boolean;
+  } {
+    const { history, truncated } = selectContextInfoHistory(this.messages);
+    return { messages: this.toConnectorMessages(history), truncated };
   }
 
   toConnectorMessages(contextMessages: ContextMessage[] = this.messages): ConnectorMessage[] {

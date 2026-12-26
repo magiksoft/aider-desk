@@ -271,6 +271,7 @@ export interface RequestContextInfoMessage extends Message {
   action: 'request-context-info';
   messages?: { role: MessageRole; content: string }[];
   files?: ContextFile[];
+  chatHistoryTruncated?: boolean;
 }
 
 export const isRequestContextInfoMessage = (message: Message): message is RequestContextInfoMessage => {

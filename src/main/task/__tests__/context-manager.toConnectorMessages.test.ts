@@ -52,3 +52,48 @@ describe('ContextManager.toConnectorMessages subagent results', () => {
     expect(manager.toConnectorMessages()).toEqual([{ role: 'user', content: 'delegate this' }]);
   });
 });
+
+describe('ContextManager.toConnectorContextInfo', () => {
+  it('does not truncate ordinary context info or change its tokenization input', () => {
+    const manager = new ContextManager(task, 'test-task', contextWithSubagentResult([{ role: 'assistant', content: 'final' }]));
+    expect(manager.toConnectorContextInfo()).toEqual({
+      messages: manager.toConnectorMessages(),
+      truncated: false,
+    });
+  });
+
+  it('omits a large result only from the context-info path, not from saved or prompt history', () => {
+    const body = 'x'.repeat(5 * 1024 * 1024);
+    const newest = { id: 'user-2', role: 'user', content: 'recent' } as const;
+    const history: ContextMessage[] = [
+      {
+        id: 'tool-1',
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolCallId: 'call-1',
+            toolName: 'example',
+            output: { type: 'text', value: body },
+          },
+        ],
+      },
+      newest,
+    ];
+    const manager = new ContextManager(task, 'test-task', history);
+
+    expect(manager.toConnectorContextInfo()).toEqual({
+      messages: [{ role: 'user', content: 'recent' }],
+      truncated: true,
+    });
+    expect(manager.toConnectorMessages()[0].content.endsWith(`"${body}"`)).toBe(true);
+    expect(history[0].content).toEqual([
+      {
+        type: 'tool-result',
+        toolCallId: 'call-1',
+        toolName: 'example',
+        output: { type: 'text', value: body },
+      },
+    ]);
+  });
+});

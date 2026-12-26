@@ -3,6 +3,8 @@ import path from 'path';
 import { AiderRunOptions, ContextFile, EditFormat, FileEdit, MessageRole, Mode, ModelInfo, PromptContext } from '@common/types';
 import { Socket } from 'socket.io';
 
+import { createContextInfoRequest } from './context-info';
+
 import logger from '@/logger';
 import {
   AddFileMessage,
@@ -15,7 +17,6 @@ import {
   Message,
   MessageAction,
   PromptMessage,
-  RequestContextInfoMessage,
   RunCommandMessage,
   SetModelsMessage,
   UpdateEnvVarsMessage,
@@ -157,13 +158,15 @@ export class Connector {
     this.sendMessage(message);
   }
 
-  public sendRequestTokensInfoMessage(messages: { role: MessageRole; content: string }[], files: ContextFile[]) {
-    const message: RequestContextInfoMessage = {
-      action: 'request-context-info',
-      messages,
-      files,
-    };
-    this.sendMessage(message);
+  public sendRequestTokensInfoMessage(messages: { role: MessageRole; content: string }[], files: ContextFile[], truncated = false) {
+    const request = createContextInfoRequest(messages, files, truncated);
+    if (!request) {
+      logger.warn('Skipping oversized connector context-info request', {
+        taskId: this.taskId,
+      });
+      return;
+    }
+    this.sendMessage(request);
   }
 
   public sendUpdateModelsInfoMessage(modelsInfo: Record<string, ModelInfo>) {

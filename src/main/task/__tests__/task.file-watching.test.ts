@@ -145,6 +145,7 @@ describe('Task file watching lifecycle', () => {
       project: { baseDir: '/project', getFileWatcherManager: () => ({ watch }) },
       extensionManager: { dispatchEvent: vi.fn().mockResolvedValue({}) },
       eventManager: { sendTaskUpdated: vi.fn() },
+      queueConnectorContextInfo: { cancel: vi.fn() },
       fileWatchGeneration: 0,
       fileWatchHandle: null,
       initialized,

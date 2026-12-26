@@ -126,6 +126,7 @@ describe('Task close interrupt guard', () => {
       kill: vi.fn().mockResolvedValue(undefined),
       sendClearTask: vi.fn(),
       agentIsRunning: vi.fn().mockReturnValue(false),
+      cancelContextInfo: vi.fn(),
     };
     const task = Object.assign(Object.create(Task.prototype), {
       taskId: 'close-task',
@@ -133,6 +134,7 @@ describe('Task close interrupt guard', () => {
       project: { baseDir: '/project' },
       extensionManager: { dispatchEvent: mocks.dispatchEvent },
       eventManager: { sendClearTask: mocks.sendClearTask },
+      queueConnectorContextInfo: { cancel: mocks.cancelContextInfo },
       fileWatchGeneration: 0,
       fileWatchHandle: null,
       initialized: true,
@@ -159,6 +161,7 @@ describe('Task close interrupt guard', () => {
 
     await task.close(false, false);
 
+    expect(mocks.cancelContextInfo).toHaveBeenCalledOnce();
     expect(mocks.interruptResponse).not.toHaveBeenCalled();
     expect(mocks.dispatchEvent).toHaveBeenCalledWith('onTaskClosed', expect.anything(), expect.anything(), task);
     expect(mocks.kill).toHaveBeenCalledOnce();

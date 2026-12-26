@@ -919,6 +919,31 @@ def create_io(connector, coder, prompt_context=None):
 
   return io
 
+class ReconnectBackoff:
+  DEFAULT_DELAY = 1
+  MAX_DELAY = 30
+  STABLE_SECONDS = 10
+
+  def __init__(self):
+    self.reset()
+
+  def reset(self):
+    self.connected_at = None
+    self.short_disconnects = 0
+
+  def connected(self):
+    self.connected_at = time.monotonic()
+
+  def disconnected(self):
+    if self.connected_at is not None:
+      if time.monotonic() - self.connected_at >= self.STABLE_SECONDS:
+        self.short_disconnects = 0
+      else:
+        self.short_disconnects = min(self.short_disconnects + 1, 6)
+      self.connected_at = None
+    return min(self.MAX_DELAY, self.DEFAULT_DELAY * 2 ** max(0, self.short_disconnects - 1))
+
+
 class Connector:
   def __init__(self, base_dir, task_id, task_dir, watch_files=False, server_url="http://localhost:24337", reasoning_effort=None, thinking_tokens=None, confirm_before_edit=False):
     self.base_dir = base_dir
@@ -964,7 +989,11 @@ class Connector:
       self.file_watcher = FileWatcher(self.coder, gitignores=ignores)
       self.file_watcher.start()
 
-    self.sio = socketio.AsyncClient()
+    self.reconnect_backoff = ReconnectBackoff()
+    self.sio = socketio.AsyncClient(
+      reconnection_delay=ReconnectBackoff.DEFAULT_DELAY,
+      reconnection_delay_max=ReconnectBackoff.MAX_DELAY,
+    )
     self.register_events()
 
   def monkey_patch_coder_functions(self, coder, prompt_context=None):
@@ -1057,8 +1086,8 @@ class Connector:
       await self.on_message(data)
 
     @self.sio.event
-    async def disconnect():
-      await self.on_disconnect()
+    async def disconnect(reason=None):
+      await self.on_disconnect(reason)
 
     @self.sio.event
     async def connect_error(error):
@@ -1073,6 +1102,7 @@ class Connector:
       return
 
     self._initialized = True
+    self.reconnect_backoff.connected()
     sys.stdout.write("---- AIDER CONNECTOR CONNECTED TO AIDER DESK ----")
     sys.stdout.write(f"DEBUG: Sending init message to {self.server_url}\n")
     sys.stdout.flush()
@@ -1121,8 +1151,13 @@ class Connector:
   async def on_message(self, data):
     await asyncio.create_task(self.process_message(data))
 
-  async def on_disconnect(self):
-    """Handle disconnection event."""
+  async def on_disconnect(self, reason=None):
+    """Handle disconnection before Socket.IO starts its next connect attempt."""
+    if reason in (None, self.sio.reason.TRANSPORT_ERROR):
+      self.sio.reconnection_delay = self.reconnect_backoff.disconnected()
+    else:
+      self.reconnect_backoff.reset()
+      self.sio.reconnection_delay = ReconnectBackoff.DEFAULT_DELAY
     self.coder.io.tool_output("AIDER CONNECTOR DISCONNECTED FROM AIDER DESK")
 
     self._initialized = False
@@ -1311,7 +1346,7 @@ class Connector:
       elif action == "request-context-info":
         messages = message.get('messages')
         files = message.get('files')
-        await self.send_tokens_info(messages, files)
+        await self.send_tokens_info(messages, files, message.get("chatHistoryTruncated") is True)
         await self.send_repo_map()
         await self.send_autocompletion(files)
 
@@ -1537,7 +1572,7 @@ class Connector:
       "error": error
     })
 
-  async def send_tokens_info(self, messages, files):
+  async def send_tokens_info(self, messages, files, chat_history_truncated=False):
     cost_per_token = self.coder.main_model.info.get("input_cost_per_token") or 0
     info = {
       "files": {}
@@ -1572,6 +1607,8 @@ class Connector:
       "tokens": tokens,
       "cost": tokens * cost_per_token,
     }
+    if chat_history_truncated:
+      info["chatHistory"]["tokensEstimated"] = True
 
     # Convert context_files to absolute file paths like coder does
     abs_fnames = set()

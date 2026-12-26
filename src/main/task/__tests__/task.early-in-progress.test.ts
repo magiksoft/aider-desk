@@ -32,6 +32,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
   const getTaskAgentProfile = vi.fn(async (): Promise<AgentProfile | null> => profile);
   const addLogMessage = vi.fn();
   const runAgent = vi.fn(async (): Promise<ContextMessage[]> => []);
+  const queueConnectorContextInfo = vi.fn();
   const fake = {
     task: taskData,
     project: { baseDir: '/project', addToInputHistory: vi.fn(async () => undefined) },
@@ -55,7 +56,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
     addLogMessage,
     telemetryManager: { captureRunPrompt: vi.fn(async () => undefined) },
     extensionManager: { getExecutionMode: vi.fn(), dispatchEvent: vi.fn(async (_name: string, event: Record<string, unknown>) => event) },
-    sendRequestContextInfo: vi.fn(),
+    queueConnectorContextInfo,
     sendTaskGitStatusUpdated: vi.fn(),
     sendUpdatedFilesUpdated: vi.fn(),
     sendSkillsUpdated: vi.fn(),
@@ -76,7 +77,7 @@ const createFakeTask = (state: TaskData['state'] = DefaultTaskState.ReadyForRevi
   return {
     fake: fake as unknown as Task,
     taskData,
-    mocks: { saveTask, runPromptInAgent, runPromptInAider, ensureWorktreeCreated, getTaskAgentProfile, addLogMessage, runAgent },
+    mocks: { saveTask, runPromptInAgent, runPromptInAider, ensureWorktreeCreated, getTaskAgentProfile, addLogMessage, runAgent, queueConnectorContextInfo },
     profile: profile as AgentProfile,
   };
 };
@@ -282,6 +283,7 @@ describe('runPromptInAgent state guard', () => {
 
     expect(mocks.saveTask).toHaveBeenCalledWith(expect.objectContaining({ state: DefaultTaskState.InProgress }));
     expect(mocks.runAgent).toHaveBeenCalledOnce();
+    expect(mocks.queueConnectorContextInfo).toHaveBeenCalledOnce();
   });
 });
 
