@@ -533,6 +533,10 @@
     "apiKey": "Chiave API",
     "affiliateDisclosure": "Usando il link qui sopra per ottenere la chiave API si utilizza un link di affiliazione: AiderDesk guadagna una commissione sulle iscrizioni senza costi aggiuntivi per te."
   },
+  "worldrouter": {
+    "getApiKeyLink": "Ottieni la chiave API WorldRouter",
+    "apiKey": "Chiave API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Ottieni la chiave API del piano Kimi Coding",
     "apiKey": "Chiave API"
@@ -667,6 +671,7 @@
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
+    "worldrouter": "WorldRouter",
     "neuralwatt": "Neuralwatt",
     "ollama": "Ollama",
     "openai": "OpenAI",

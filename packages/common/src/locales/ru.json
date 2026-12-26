@@ -537,6 +537,10 @@
     "apiKey": "API-ключ",
     "affiliateDisclosure": "Использование ссылки выше для получения API-ключа — это реферальная ссылка: AiderDesk получает комиссию за регистрации без дополнительных затрат для вас."
   },
+  "worldrouter": {
+    "getApiKeyLink": "Получить API-ключ WorldRouter",
+    "apiKey": "API-ключ"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Получить API-ключ Kimi Coding Plan",
     "apiKey": "API-ключ"
@@ -675,6 +679,7 @@
     "minimax": "MiniMax",
     "mistral": "Mistral",
     "morse": "Morse",
+    "worldrouter": "WorldRouter",
     "ollama": "Ollama",
     "openai": "OpenAI",
     "opencode": "OpenCode ZEN",
