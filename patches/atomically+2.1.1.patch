@@ -1,0 +1,45 @@
+diff --git a/node_modules/atomically/dist/index.js b/node_modules/atomically/dist/index.js
+index 868dec0..45a5f9b 100644
+--- a/node_modules/atomically/dist/index.js
++++ b/node_modules/atomically/dist/index.js
+@@ -74,7 +74,10 @@ async function writeFileAsync(filePath, data, options = DEFAULT_WRITE_OPTIONS) {
+             options.tmpCreated(tempPath);
+         }
+         if (isString(data)) {
+-            await fs.retry.write(retryOptions)(fd, data, 0, options.encoding || DEFAULT_ENCODING);
++            const buffer = Buffer.from(data, options.encoding || DEFAULT_ENCODING);
++            for (let offset = 0; offset < buffer.length;) { // the OS may write fewer bytes than requested
++                offset += await fs.retry.write(retryOptions)(fd, buffer, offset, buffer.length - offset, offset);
++            }
+         }
+         else if (data instanceof Readable) {
+             const writeStream = createWriteStream(tempPath, { fd, autoClose: false });
+@@ -83,7 +86,9 @@ async function writeFileAsync(filePath, data, options = DEFAULT_WRITE_OPTIONS) {
+             await finishPromise;
+         }
+         else if (!isUndefined(data)) {
+-            await fs.retry.write(retryOptions)(fd, data, 0, data.length, 0);
++            for (let offset = 0; offset < data.length;) { // the OS may write fewer bytes than requested
++                offset += await fs.retry.write(retryOptions)(fd, data, offset, data.length - offset, offset);
++            }
+         }
+         if (options.fsync !== false) {
+             if (options.fsyncWait !== false) {
+@@ -164,10 +169,15 @@ function writeFileSync(filePath, data, options = DEFAULT_WRITE_OPTIONS) {
+             options.tmpCreated(tempPath);
+         }
+         if (isString(data)) {
+-            fs.retry.writeSync(retryOptions)(fd, data, 0, options.encoding || DEFAULT_ENCODING);
++            const buffer = Buffer.from(data, options.encoding || DEFAULT_ENCODING);
++            for (let offset = 0; offset < buffer.length;) { // the OS may write fewer bytes than requested
++                offset += fs.retry.writeSync(retryOptions)(fd, buffer, offset, buffer.length - offset, offset);
++            }
+         }
+         else if (!isUndefined(data)) {
+-            fs.retry.writeSync(retryOptions)(fd, data, 0, data.length, 0);
++            for (let offset = 0; offset < data.length;) { // the OS may write fewer bytes than requested
++                offset += fs.retry.writeSync(retryOptions)(fd, data, offset, data.length - offset, offset);
++            }
+         }
+         if (options.fsync !== false) {
+             if (options.fsyncWait !== false) {
