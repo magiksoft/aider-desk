@@ -17,6 +17,7 @@
 - added API type setting (Chat Completions or Responses API) to the OpenAI and OpenAI Compatible providers, configurable per provider profile and per model override
 - improved onboarding provider setup by replacing Back/Next with always-visible Cancel/Save in the bottom panel while configuring a provider, removing the need to scroll to find Save
 - removed Create with AI from the extensions marketplace during onboarding, hiding the action in the header and the no-match state
+- fixed conversation history being cleared or lost when agent compaction fails or is cancelled
 - fixed audio from autoplaying media (e.g. YouTube videos) playing briefly when fetching a URL by muting the hidden scraping window
 - improved extension discovery to be manifest-first, avoiding git operations and TypeScript parsing during startup by preloading official and community manifests over HTTP with Git-based scanning kept as an on-demand fallback
 - added lazy README loading in the extensions details dialog with manifest-relative link and image resolution
