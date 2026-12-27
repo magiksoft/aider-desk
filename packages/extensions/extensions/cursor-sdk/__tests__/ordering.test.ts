@@ -20,7 +20,7 @@ const setup = () => {
     removeMessage: vi.fn(),
     getTaskDir: () => '/tmp',
   };
-  const processor = createStreamProcessor(task as unknown as TaskContext, { log: vi.fn() } as unknown as ExtensionContext, 'auto');
+  const processor = createStreamProcessor(task as unknown as TaskContext, { log: vi.fn() } as unknown as ExtensionContext, task.addContextMessage, 'auto');
   const emit = async (type: string, callId: string, toolType = 'read', result: unknown = { status: 'success', value: { content: 'hello' } }) => {
     await processor.onDelta({
       type,

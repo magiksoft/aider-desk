@@ -31,15 +31,15 @@ import type {
   SettingSource,
 } from '@cursor/sdk';
 import type {
-  AgentStartedEvent,
+  ExecutionContext,
+  ExecutionEngineDefinition,
+  ExecutionRequest,
+  ExecutionResult,
   ContextAssistantMessage,
   ContextMessage,
   ContextToolMessage,
-  ContextUserMessage,
   Extension,
   ExtensionContext,
-  FilePart,
-  InterruptedEvent,
   LoadModelsResponse,
   McpServerConfig as AiderDeskMcpServerConfig,
   Model,
@@ -649,11 +649,11 @@ const configComponentJsx = readFileSync(join(__dirname, './ConfigComponent.jsx')
 export default class CursorSdkExtension implements Extension {
   static metadata = {
     name: 'Cursor SDK',
-    version: '4.8.3',
-    description: 'Integrates the Cursor SDK as a provider with cursor-sdk/ prefix, overriding the agent loop',
+    version: '4.9.0',
+    description: 'Runs Cursor SDK agents through the cursor-sdk/ provider and execution engine',
     author: 'wladimiiir',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/cursor-sdk/icon.png',
-    capabilities: ['providers', 'agent-loop'],
+    capabilities: ['providers', 'execution-engines'],
   };
 
   private configPath = join(__dirname, 'config.json');
@@ -686,8 +686,8 @@ export default class CursorSdkExtension implements Extension {
         id: CURSOR_PROVIDER_ID,
         name: 'Cursor SDK',
         provider: { name: CURSOR_PROVIDER_ID },
+        executionEngine: CURSOR_PROVIDER_ID,
         strategy: {
-          createLlm: () => ({}),
           loadModels: async (profile, _settings): Promise<LoadModelsResponse> => {
             const config = this.loadConfig();
             const apiKey = config.apiKey || process.env.CURSOR_API_KEY;
@@ -712,7 +712,10 @@ export default class CursorSdkExtension implements Extension {
                     'debug',
                   );
                 }
-                return aliases.map((alias) => ({ id: alias.id, providerId: profile.id }));
+                return aliases.map((alias) => ({
+                  id: alias.id,
+                  providerId: profile.id,
+                }));
               });
               return { models, success: true };
             } catch (err) {
@@ -728,52 +731,52 @@ export default class CursorSdkExtension implements Extension {
     ];
   }
 
-  async onAgentStarted(event: AgentStartedEvent, context: ExtensionContext): Promise<void | Partial<AgentStartedEvent>> {
-    if (!event.providerProfile.id.startsWith(CURSOR_PROVIDER_ID)) {
-      return undefined;
-    }
+  getExecutionEngines(): ExecutionEngineDefinition[] {
+    return [{ id: CURSOR_PROVIDER_ID, name: 'Cursor SDK', execute: this.execute }];
+  }
 
-    const taskContext = context.getTaskContext();
-    if (!taskContext) {
-      return undefined;
-    }
-
-    const taskId = taskContext.data.id;
+  private execute = async (event: ExecutionRequest, execution: ExecutionContext): Promise<ExecutionResult> => {
+    const { task, extension: context } = execution;
+    const taskId = task.data.id;
     if (this.sessions.has(taskId)) {
-      taskContext.addLogMessage('warning', 'Cursor SDK: a run is already active for this task.');
-      return { blocked: true };
+      return {
+        status: 'failed',
+        messages: [],
+        error: 'Cursor SDK: a run is already active for this task.',
+      };
     }
     const session = new CursorRunSession();
     this.sessions.set(taskId, session);
-    const signal = event.modelCallSettings?.abortSignal;
+    const { signal } = event;
     const cancel = () => {
       void session.cancel().catch(() => context.log('Cursor cancellation failed', 'warn'));
     };
-    signal?.addEventListener('abort', cancel, { once: true });
-    if (signal?.aborted) cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    if (signal.aborted) cancel();
     try {
       session.throwIfAborted();
-      return await this.runAgent(event, context, taskContext, session);
+      return await this.runAgent(event, execution, session);
     } catch (error) {
-      if (!session.aborted) {
-        const config = this.loadConfig();
-        const message = formatCursorError(error, [config.apiKey, process.env.CURSOR_API_KEY ?? '']);
-        context.log(`Cursor agent setup error: ${message}`, 'error');
-        taskContext.addLogMessage('error', `Cursor SDK error: ${message}`);
+      if (session.aborted) {
+        return { status: 'interrupted', messages: [] };
       }
-      return { blocked: true };
+      const message = formatCursorError(error, [this.loadConfig().apiKey, process.env.CURSOR_API_KEY ?? '']);
+      return {
+        status: 'failed',
+        messages: [],
+        error: `Cursor SDK error: ${message}`,
+      };
     } finally {
-      signal?.removeEventListener('abort', cancel);
-      if (this.sessions.get(taskId) === session) this.sessions.delete(taskId);
+      signal.removeEventListener('abort', cancel);
+      this.sessions.delete(taskId);
     }
-  }
+  };
 
-  private async runAgent(
-    event: AgentStartedEvent,
-    context: ExtensionContext,
-    taskContext: TaskContext,
-    session: CursorRunSession,
-  ): Promise<Partial<AgentStartedEvent>> {
+  private async runAgent(event: ExecutionRequest, execution: ExecutionContext, session: CursorRunSession): Promise<ExecutionResult> {
+    const { task: taskContext, extension: context, publishMessage } = execution;
+    if (!event.model || !event.providerProfile) {
+      throw new Error('Select a Cursor model to run this agent.');
+    }
     configureVendoredRipgrepPath(context);
 
     const prompt = event.prompt || 'Continue where you left off.';
@@ -793,14 +796,13 @@ export default class CursorSdkExtension implements Extension {
     const config = this.loadConfig();
     const apiKey = config.apiKey || process.env.CURSOR_API_KEY;
     if (!apiKey) {
-      taskContext.addLogMessage('error', 'Cursor SDK: CURSOR_API_KEY not configured. Set it in extension settings or environment.');
-      return { blocked: true };
+      throw new Error('CURSOR_API_KEY not configured. Set it in extension settings or environment.');
     }
 
     const rawModelId = event.model.replace(`${CURSOR_PROVIDER_ID}/`, '');
     const projectDir = taskContext.getTaskDir();
 
-    const mcpServers = await this.buildMcpServersConfig(event.agentProfile.enabledServers, projectDir, context);
+    const mcpServers = await this.buildMcpServersConfig(event.agentProfile?.enabledServers ?? [], projectDir, context);
     if (mcpServers && Object.keys(mcpServers).length > 0) {
       context.log(`Passing ${Object.keys(mcpServers).length} MCP server(s) to Cursor agent: ${Object.keys(mcpServers).join(', ')}`, 'info');
     }
@@ -833,7 +835,7 @@ export default class CursorSdkExtension implements Extension {
     session.throwIfAborted();
     let agent: SDKAgent | undefined;
     const existingAgentId = taskContext.data.metadata?.[AGENT_ID_METADATA_KEY] as string | undefined;
-    const streamProcessor = createStreamProcessor(taskContext, context, rawModelId, modelConfig);
+    const streamProcessor = createStreamProcessor(taskContext, context, publishMessage, rawModelId, modelConfig);
 
     try {
       if (existingAgentId) {
@@ -859,36 +861,7 @@ export default class CursorSdkExtension implements Extension {
       }
 
       session.throwIfAborted();
-      if (prompt) {
-        const userMessage: ContextUserMessage = {
-          id: `user-cursor-${Date.now()}`,
-          role: 'user',
-          content:
-            images.length > 0
-              ? [
-                  { type: 'text' as const, text: prompt },
-                  ...images.map((dataUrl) => {
-                    const { data, mimeType } = parseDataUrl(dataUrl);
-                    return {
-                      type: 'file' as const,
-                      data,
-                      mediaType: mimeType,
-                    } satisfies FilePart;
-                  }),
-                ]
-              : prompt,
-        };
-        await taskContext.addContextMessage(userMessage);
-      }
-
-      const skillMessages: ContextMessage[] = [];
-      for (const skillName of event.skillsToActivate ?? []) {
-        const messages = await taskContext.activateSkill(skillName);
-        if (messages) {
-          skillMessages.push(...messages);
-        }
-      }
-      const activatedSkills = new Map(collectActivatedSkills([...(event.contextMessages ?? []), ...skillMessages]).map((skill) => [skill.name, skill]));
+      const activatedSkills = new Map(collectActivatedSkills([...event.contextMessages, ...event.activatedSkills]).map((skill) => [skill.name, skill]));
       let agentPrompt = prompt;
       if (activatedSkills.size > 0) {
         context.log(`Injecting activated skill(s) into the prompt: ${[...activatedSkills.keys()].join(', ')}`, 'info');
@@ -916,20 +889,36 @@ export default class CursorSdkExtension implements Extension {
       context.log(`Cursor run finished: ${result.status}`, 'info');
       context.log(`[cursor-sdk] run.wait() result.usage: ${result.usage ? JSON.stringify(result.usage) : 'undefined'}`, 'debug');
 
-      await streamProcessor.finish(result.usage ?? undefined);
+      const messages = await streamProcessor.finish(result.usage ?? undefined);
+      if (session.aborted || result.status === 'cancelled') {
+        return { status: 'interrupted', messages };
+      }
       if (result.status === 'error') {
-        const message = formatCursorError(result.error ?? { message: 'Cursor run failed without error details' }, [apiKey]);
-        context.log(`Cursor agent error: ${message}`, 'error');
-        taskContext.addLogMessage('error', `Cursor SDK error: ${message}`);
+        const message = formatCursorError(
+          result.error ?? {
+            message: 'Cursor run failed without error details',
+          },
+          [apiKey],
+        );
+        return {
+          status: 'failed',
+          messages,
+          error: `Cursor SDK error: ${message}`,
+        };
       }
-    } catch (err) {
-      if (!session.aborted) {
-        const message = formatCursorError(err, [apiKey]);
-        context.log(`Cursor agent error: ${message}`, 'error');
-        taskContext.addLogMessage('error', `Cursor SDK error: ${message}`);
-      }
+      return { status: 'completed', messages };
+    } catch (error) {
+      const interrupted = session.aborted;
       await session.cancel().catch(() => context.log('Cursor cancellation failed', 'warn'));
-      await streamProcessor.finish().catch(() => context.log('Cursor stream finalization failed', 'warn'));
+      const messages = await streamProcessor.finish().catch(() => []);
+      if (interrupted) {
+        return { status: 'interrupted', messages };
+      }
+      return {
+        status: 'failed',
+        messages,
+        error: `Cursor SDK error: ${formatCursorError(error, [apiKey])}`,
+      };
     } finally {
       taskContext.addLoadingMessage(undefined, true);
 
@@ -941,32 +930,6 @@ export default class CursorSdkExtension implements Extension {
         }
       }
     }
-
-    return { blocked: true };
-  }
-
-  async onInterrupted(event: InterruptedEvent, context: ExtensionContext): Promise<void | Partial<InterruptedEvent>> {
-    const taskContext = context.getTaskContext();
-    if (!taskContext) {
-      return undefined;
-    }
-
-    const taskId = taskContext.data.id;
-    const session = this.sessions.get(taskId);
-    if (session) {
-      context.log(`Interrupting Cursor agent for task ${taskId}`, 'info');
-
-      await session.cancel().catch(() => context.log('Cursor cancellation failed', 'warn'));
-
-      await taskContext.updateTask({
-        state: 'INTERRUPTED',
-        interruptedAt: new Date().toISOString(),
-      });
-
-      return { blocked: true };
-    }
-
-    return undefined;
   }
 
   private async buildMcpServersConfig(
@@ -1035,6 +998,7 @@ type PendingCursorTask = {
 export function createStreamProcessor(
   taskContext: TaskContext,
   context: ExtensionContext,
+  publishMessage: ExecutionContext['publishMessage'],
   modelName: string,
   model?: Model,
 ): {
@@ -1065,7 +1029,7 @@ export function createStreamProcessor(
           break;
         }
         try {
-          await taskContext.addContextMessage(message);
+          await publishMessage(message);
           persistedMessages.add(message.id);
           for (let index = pendingPersist.length - 1; index >= 0; index--) {
             if (pendingPersist[index] === message) {
@@ -1132,7 +1096,10 @@ export function createStreamProcessor(
     if (existing) {
       const pendingTask = pendingCursorTasks.get(callId);
       if (pendingTask) {
-        pendingTask.args = { ...pendingTask.args, ...(toolArgs as CursorTaskArgs) };
+        pendingTask.args = {
+          ...pendingTask.args,
+          ...(toolArgs as CursorTaskArgs),
+        };
       }
       return existing;
     }
@@ -1283,7 +1250,12 @@ export function createStreamProcessor(
             callId: nestedCallId,
             transformed,
             result: transformedResult,
-            ...(hasPreToolContent ? { preToolContent: batchText, preToolReasoning: batchReasoning || undefined } : {}),
+            ...(hasPreToolContent
+              ? {
+                  preToolContent: batchText,
+                  preToolReasoning: batchReasoning || undefined,
+                }
+              : {}),
           });
 
           resetBatch();
@@ -1794,10 +1766,7 @@ export function createStreamProcessor(
         break;
 
       case 'thinkingMessage':
-        context.log(
-          `[cursor-sdk] Step finished. Type: thinkingMessage, durationMs: ${step.message.thinkingDurationMs ?? 'n/a'}`,
-          'debug',
-        );
+        context.log(`[cursor-sdk] Step finished. Type: thinkingMessage, durationMs: ${step.message.thinkingDurationMs ?? 'n/a'}`, 'debug');
         break;
 
       case 'toolCall': {
@@ -1881,7 +1850,7 @@ export function createStreamProcessor(
     finishing = false;
     await flushPendingPersist();
 
-    return [];
+    return contextMessages;
   };
 
   let callbackQueue = Promise.resolve();

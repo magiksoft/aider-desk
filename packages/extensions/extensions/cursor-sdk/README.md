@@ -8,11 +8,7 @@ This is useful if you want to use AiderDesk as a UI for running Cursor agents �
 
 ## How It Works
 
-When a `cursor-sdk/` model is selected, the extension intercepts the agent lifecycle using two blocking hooks:
-
-1. **`onAgentStarted`** — Detects `cursor-sdk/` provider, creates a Cursor SDK agent via `Agent.create()` (or resumes an existing one), sends the prompt with `agent.send()`, and processes the streaming response via `run.stream()`. Returns `{ blocked: true }` so AiderDesk skips its own agent loop entirely.
-
-2. **`onInterrupted`** — When the user clicks Stop, resolves an internal abort promise that cancels the in-flight Cursor run. Returns `{ blocked: true }` to skip default cleanup.
+Selecting a `cursor-sdk/` model routes the run to the extension's execution engine. AiderDesk records the prompt, activates skills and owns task state. The extension creates or resumes a Cursor agent, streams updates, and publishes completed messages in order. Stop cancels the SDK run through the host's abort signal. Cursor controls tool execution; displaying an operation as a Power tool does not apply AiderDesk's approval rules.
 
 Streaming events from the Cursor SDK are mapped to AiderDesk's message system through `TaskContext` methods:
 
@@ -64,10 +60,10 @@ Configuration can also be managed through the extension's settings UI.
 
 When the user interrupts a running Cursor agent:
 
-1. AiderDesk fires `onInterrupted`
+1. AiderDesk aborts the execution request's `signal`.
 2. The extension calls `run.cancel()` on the active Cursor SDK run (if supported)
 3. The stream drains naturally until it ends with a terminal `status: "cancelled"` event
-4. `{ blocked: true }` is returned to prevent AiderDesk's default interrupt handling
+4. The engine returns `interrupted` with the messages collected so far.
 5. The agent ID is retained so the next prompt resumes the same conversation
 
 ## SDK version and shell workspace
@@ -79,7 +75,6 @@ Only one run per task is accepted, including during agent setup. Interruptions d
 ## Limitations / Known Gaps
 
 - **No tool approval control** — Tool execution happens inside Cursor's CLI subprocess and cannot be intercepted or approved by AiderDesk. Use the [cursor extension](https://github.com/magiksoft/aider-desk/tree/main/packages/extensions/extensions/cursor) if you need tool approval.
-- **No connector message forwarding** — Messages produced by the extension are sent directly to the UI via `TaskContext`. External API clients (REST API, MCP) will not see these messages.
 - **Limited abort integration** — Cancellation relies on `run.cancel()`. If the run does not support cancellation (e.g., detached/replayed run handles), the stream will still drain naturally until it ends.
 - **Edit tool diff parsing** — The `edit` tool results are parsed from unified diffs into search/replace pairs. Complex edits (creates, deletes, renames) may not be accurately represented.
 - **Agent resumption** — If the extension is unloaded or AiderDesk restarts mid-run, the agent ID stored in task metadata may reference a stale agent that cannot be resumed.

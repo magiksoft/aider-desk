@@ -207,15 +207,15 @@
     {
       "id": "cursor-sdk",
       "name": "Cursor SDK",
-      "description": "Integrates the Cursor SDK as a provider with cursor-sdk/ prefix, overriding the agent loop",
-      "version": "4.8.3",
+      "description": "Runs Cursor SDK agents through the cursor-sdk/ provider and execution engine",
+      "version": "4.9.0",
       "author": "wladimiiir",
       "type": "folder",
       "folder": "cursor-sdk",
       "hasDependencies": true,
       "capabilities": [
         "providers",
-        "agent-loop"
+        "execution-engines"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/cursor-sdk/icon.png",
       "readme": "cursor-sdk/README.md",

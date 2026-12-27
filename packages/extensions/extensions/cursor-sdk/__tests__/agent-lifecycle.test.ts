@@ -2,10 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CursorSdkExtension from '../index';
 
-import type { AgentStartedEvent, ContextAssistantMessage, ContextToolMessage, ExtensionContext, InterruptedEvent, TaskContext } from '@aiderdesk/extensions';
+import type { ExecutionRequest, ExecutionContext, ContextAssistantMessage, ContextToolMessage } from '@aiderdesk/extensions';
 
-const sdk = vi.hoisted(() => ({ create: vi.fn(), resume: vi.fn(), list: vi.fn() }));
-vi.mock('@cursor/sdk', () => ({ Agent: { create: sdk.create, resume: sdk.resume }, Cursor: { models: { list: sdk.list } } }));
+const sdk = vi.hoisted(() => ({
+  create: vi.fn(),
+  resume: vi.fn(),
+  list: vi.fn(),
+}));
+vi.mock('@cursor/sdk', () => ({
+  Agent: { create: sdk.create, resume: sdk.resume },
+  Cursor: { models: { list: sdk.list } },
+}));
 
 const deferred = <T>() => {
   let resolve!: (value: T) => void;
@@ -35,21 +42,32 @@ const setup = (signal?: AbortSignal, resume = false) => {
     getTaskDir: () => '/task/workspace',
     updateTask: vi.fn(async () => {}),
     addContextMessage: vi.fn(async () => {}),
-    activateSkill: vi.fn<TaskContext['activateSkill']>().mockResolvedValue(null),
     addLogMessage: vi.fn(),
     addLoadingMessage: vi.fn(),
     addResponseMessage: vi.fn(),
   };
-  const context = { getTaskContext: () => task, getModelConfigs: async () => [], log: vi.fn() };
+  const context = {
+    getTaskContext: () => task,
+    getModelConfigs: async () => [],
+    log: vi.fn(),
+  };
   const event = {
     providerProfile: { id: 'cursor-sdk' },
     model: 'auto',
     prompt: 'Hello',
     agentProfile: { enabledServers: [] },
-    modelCallSettings: { abortSignal: signal },
-  } as unknown as AgentStartedEvent;
+    signal: signal ?? new AbortController().signal,
+    contextMessages: [],
+    activatedSkills: [],
+  } as unknown as ExecutionRequest;
   const extension = new CursorSdkExtension();
-  return { extension, event, context: context as unknown as ExtensionContext, task, agent, run };
+  const execution = {
+    extension: context,
+    task,
+    publishMessage: task.addContextMessage,
+  } as unknown as ExecutionContext;
+  const [engine] = extension.getExecutionEngines();
+  return { extension, event, context: execution, task, agent, run, engine };
 };
 
 beforeEach(() => {
@@ -86,55 +104,48 @@ const skillMessages = (name: string): [ContextAssistantMessage, ContextToolMessa
   },
 ];
 
-describe('Cursor extension skill activation', () => {
-  it.each(['Execute writing-tests skill', 'Add coverage for the parser'])('activates requested skills after the user message for "%s"', async (prompt) => {
-    const { extension, event, context, task, agent } = setup();
-    event.prompt = prompt;
-    event.skillsToActivate = ['writing-tests'];
+describe('Cursor execution engine', () => {
+  it('routes its provider through the engine rather than a fake LLM', () => {
+    const { extension, engine, context } = setup();
+    const [provider] = extension.getProviders(context.extension);
+    expect(provider.executionEngine).toBe(engine.id);
+    expect(provider.strategy.createLlm).toBeUndefined();
+  });
+
+  it('uses host-activated skills without republishing the prompt', async () => {
+    const { engine, event, context, task, agent } = setup();
+    event.activatedSkills = skillMessages('writing-tests');
     event.contextMessages = [{ id: 'previous-user', role: 'user', content: 'Previous prompt' }];
-    task.activateSkill.mockImplementation(async () => {
-      expect(task.addContextMessage).toHaveBeenCalledWith(expect.objectContaining({ role: 'user', content: prompt }));
-      expect(agent.send).not.toHaveBeenCalled();
-      return skillMessages('writing-tests');
+    await expect(engine.execute(event, context)).resolves.toEqual({
+      status: 'completed',
+      messages: [],
     });
-
-    await expect(extension.onAgentStarted(event, context)).resolves.toEqual({ blocked: true });
-
-    expect(task.activateSkill).toHaveBeenCalledExactlyOnceWith('writing-tests');
-    expect(agent.send).toHaveBeenCalledWith(`<skill name="writing-tests">\nwriting-tests instructions\n</skill>\n\n${prompt}`, expect.anything());
-    expect(task.addContextMessage).toHaveBeenCalledTimes(1);
-  });
-
-  it('sends ordinary prompts without activating skills', async () => {
-    const { extension, event, context, task, agent } = setup();
-
-    await extension.onAgentStarted(event, context);
-
-    expect(task.activateSkill).not.toHaveBeenCalled();
-    expect(agent.send).toHaveBeenCalledWith('Hello', expect.anything());
-  });
-
-  it('preserves already activated skill content without duplicating it', async () => {
-    const { extension, event, context, task, agent } = setup();
-    event.skillsToActivate = ['writing-tests'];
-    event.contextMessages = skillMessages('writing-tests');
-
-    await extension.onAgentStarted(event, context);
-
-    expect(task.activateSkill).toHaveBeenCalledWith('writing-tests');
     expect(agent.send).toHaveBeenCalledWith('<skill name="writing-tests">\nwriting-tests instructions\n</skill>\n\nHello', expect.anything());
+    expect(task.addContextMessage).not.toHaveBeenCalled();
+  });
+
+  it('sends ordinary prompts and returns streamed messages', async () => {
+    const { engine, event, context, agent, run, task } = setup();
+    agent.send.mockImplementation(async (...args: unknown[]) => {
+      const options = args[1] as { onDelta: (data: unknown) => void };
+      options.onDelta({ update: { type: 'text-delta', text: 'Hi!' } });
+      return run;
+    });
+    const result = await engine.execute(event, context);
+    expect(agent.send).toHaveBeenCalledWith('Hello', expect.anything());
+    expect(result).toMatchObject({
+      status: 'completed',
+      messages: [{ role: 'assistant', content: [{ type: 'text', text: 'Hi!' }] }],
+    });
+    expect(task.addContextMessage).toHaveBeenCalledExactlyOnceWith(result.messages[0]);
   });
 
   it('injects multiple skills once and preserves images', async () => {
-    const { extension, event, context, task, agent } = setup();
-    event.skillsToActivate = ['writing-tests', 'review'];
+    const { engine, event, context, agent } = setup();
+    event.activatedSkills = [...skillMessages('writing-tests'), ...skillMessages('review')];
     event.contextMessages = skillMessages('writing-tests');
     event.images = ['data:image/png;base64,aGVsbG8='];
-    task.activateSkill.mockImplementation(async (name) => skillMessages(name));
-
-    await extension.onAgentStarted(event, context);
-
-    expect(task.activateSkill.mock.calls).toEqual([['writing-tests'], ['review']]);
+    await engine.execute(event, context);
     expect(agent.send).toHaveBeenCalledWith(
       {
         text: '<skill name="writing-tests">\nwriting-tests instructions\n</skill>\n\n<skill name="review">\nreview instructions\n</skill>\n\nHello',
@@ -143,36 +154,28 @@ describe('Cursor extension skill activation', () => {
       expect.anything(),
     );
   });
-
-  it('does not send the prompt if core skill activation fails', async () => {
-    const { extension, event, context, task, agent } = setup();
-    event.skillsToActivate = ['missing'];
-    task.activateSkill.mockRejectedValue(new Error("Skill 'missing' not found"));
-
-    await extension.onAgentStarted(event, context);
-
-    expect(agent.send).not.toHaveBeenCalled();
-    expect(task.addLogMessage).toHaveBeenCalledWith('error', expect.stringContaining("Skill 'missing' not found"));
-    expect(agent[Symbol.asyncDispose]).toHaveBeenCalledOnce();
-  });
 });
 
 describe('Cursor extension lifecycle integration', () => {
   it('does not create an agent for an already-aborted prompt', async () => {
     const controller = new AbortController();
     controller.abort();
-    const { extension, event, context } = setup(controller.signal);
-    await expect(extension.onAgentStarted(event, context)).resolves.toEqual({ blocked: true });
+    const { engine, event, context } = setup(controller.signal);
+    await expect(engine.execute(event, context)).resolves.toEqual({
+      status: 'interrupted',
+      messages: [],
+    });
     expect(sdk.create).not.toHaveBeenCalled();
   });
 
   it.each([false, true])('disposes late acquisition without sending after interruption (resume=%s)', async (resume) => {
-    const { extension, event, context, agent, task } = setup(undefined, resume);
+    const controller = new AbortController();
+    const { engine, event, context, agent, task } = setup(controller.signal, resume);
     const acquisition = deferred<typeof agent>();
     (resume ? sdk.resume : sdk.create).mockReturnValue(acquisition.promise);
-    const pending = extension.onAgentStarted(event, context);
+    const pending = engine.execute(event, context);
     await vi.waitFor(() => expect(resume ? sdk.resume : sdk.create).toHaveBeenCalled());
-    await extension.onInterrupted({} as InterruptedEvent, context);
+    controller.abort();
     acquisition.resolve(agent);
     await pending;
     expect(agent.send).not.toHaveBeenCalled();
@@ -183,10 +186,10 @@ describe('Cursor extension lifecycle integration', () => {
 
   it('cancels a run arriving after send was interrupted', async () => {
     const controller = new AbortController();
-    const { extension, event, context, agent, run } = setup(controller.signal);
+    const { engine, event, context, agent, run } = setup(controller.signal);
     const sending = deferred<typeof run>();
     agent.send.mockReturnValue(sending.promise);
-    const pending = extension.onAgentStarted(event, context);
+    const pending = engine.execute(event, context);
     await vi.waitFor(() => expect(agent.send).toHaveBeenCalled());
     controller.abort();
     sending.resolve(run);
@@ -196,34 +199,53 @@ describe('Cursor extension lifecycle integration', () => {
     expect(agent[Symbol.asyncDispose]).toHaveBeenCalledTimes(1);
   });
 
+  it('resumes the saved conversation and maps an SDK cancellation to interruption', async () => {
+    const { engine, event, context, agent, run } = setup(undefined, true);
+    event.prompt = null;
+    run.wait.mockResolvedValue({ status: 'cancelled' });
+    await expect(engine.execute(event, context)).resolves.toEqual({ status: 'interrupted', messages: [] });
+    expect(sdk.resume).toHaveBeenCalledWith('existing', expect.objectContaining({ local: expect.objectContaining({ cwd: '/task/workspace' }) }));
+    expect(sdk.create).not.toHaveBeenCalled();
+    expect(agent.send).toHaveBeenCalledWith('Continue where you left off.', expect.anything());
+  });
+
   it('rejects overlapping task runs and releases the reservation on completion', async () => {
-    const { extension, event, context, agent } = setup();
+    const { engine, event, context, agent } = setup();
     const acquisition = deferred<typeof agent>();
     sdk.create.mockReturnValueOnce(acquisition.promise);
-    const pending = extension.onAgentStarted(event, context);
+    const pending = engine.execute(event, context);
     await vi.waitFor(() => expect(sdk.create).toHaveBeenCalledTimes(1));
-    await expect(extension.onAgentStarted(event, context)).resolves.toEqual({ blocked: true });
+    await expect(engine.execute(event, context)).resolves.toMatchObject({
+      status: 'failed',
+      error: expect.stringContaining('already active'),
+    });
     expect(sdk.create).toHaveBeenCalledTimes(1);
     acquisition.resolve(agent);
     await pending;
-    await extension.onAgentStarted(event, context);
+    await engine.execute(event, context);
     expect(sdk.create).toHaveBeenCalledTimes(2);
   });
 
   it('reports terminal run errors with code and redacted key, without retrying', async () => {
-    const { extension, event, context, run, task } = setup();
-    run.wait.mockResolvedValue({ status: 'error', error: { message: 'Failed test-private-key', code: 'AUTH' } } as never);
-    await extension.onAgentStarted(event, context);
-    expect(task.addLogMessage).toHaveBeenCalledWith('error', expect.stringContaining('code=AUTH'));
-    expect(JSON.stringify(task.addLogMessage.mock.calls)).not.toContain('test-private-key');
+    const { engine, event, context, run } = setup();
+    run.wait.mockResolvedValue({
+      status: 'error',
+      error: { message: 'Failed test-private-key', code: 'AUTH' },
+    } as never);
+    const result = await engine.execute(event, context);
+    expect(result).toMatchObject({
+      status: 'failed',
+      error: expect.stringContaining('code=AUTH'),
+    });
+    expect(JSON.stringify(result)).not.toContain('test-private-key');
     expect(sdk.create).toHaveBeenCalledTimes(1);
   });
 
   it('marks setup sessions cancelled on unload', async () => {
-    const { extension, event, context, agent } = setup();
+    const { engine, extension, event, context, agent } = setup();
     const acquisition = deferred<typeof agent>();
     sdk.create.mockReturnValue(acquisition.promise);
-    const pending = extension.onAgentStarted(event, context);
+    const pending = engine.execute(event, context);
     await vi.waitFor(() => expect(sdk.create).toHaveBeenCalled());
     await extension.onUnload();
     acquisition.resolve(agent);
