@@ -377,6 +377,7 @@
                   {isExpanded && (
                     <div className="px-1">
                       <ui.ModelSelector
+                        includeEngineOnly
                         selectedModelId={selectedModelId}
                         onChange={(model) => handleModelChange(step.workflowId, model)}
                         className="text-text-primary"

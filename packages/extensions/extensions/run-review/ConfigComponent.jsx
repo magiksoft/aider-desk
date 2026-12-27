@@ -78,6 +78,7 @@
   const renderModelField = (modelId, placeholder, onChange, onClear, testId) => {
     const selector = (
       <ModelSelector
+        includeEngineOnly
         className={modelId ? 'w-full text-xs' : 'h-full w-full cursor-pointer'}
         selectedModelId={modelId || null}
         onChange={(model) => onChange(model ? `${model.providerId}/${model.id}` : '')}

@@ -16,7 +16,7 @@ const actions = readFileSync(join(dir, 'TaskActions.jsx'), 'utf8').trim().replac
 export default class RunReviewExtension implements Extension {
   static metadata = {
     name: 'Run review',
-    version: '1.0.0',
+    version: '1.0.1',
     description: 'Start an independent review or a project verification action in a fresh child task',
     author: 'AiderDesk',
     capabilities: ['workflows', 'ui'],

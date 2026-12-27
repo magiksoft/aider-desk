@@ -57,6 +57,7 @@
         {modelSelections.map((selection, index) => (
           <div key={selection.index} className="flex items-center ml-1 gap-1">
             <ModelSelector
+              includeEngineOnly
               models={models}
               providers={providers}
               selectedModelId={getModelId(selection.modelId)}

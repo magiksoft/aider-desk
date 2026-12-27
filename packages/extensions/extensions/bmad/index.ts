@@ -202,7 +202,7 @@ const getManager = (projectDir: string, context: ExtensionContext): BmadManager 
 export default class BmadExtension implements Extension {
   static metadata = {
     name: 'BMAD Method',
-    version: '2.1.0',
+    version: '2.1.1',
     description: 'Lean backend for a standard bmad-method installation: discovers its menu, starts original workflows, tracks progress',
     author: '777marvin',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/bmad/icon.png',

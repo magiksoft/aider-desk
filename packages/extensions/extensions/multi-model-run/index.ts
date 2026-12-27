@@ -26,7 +26,7 @@ const COMPONENT_ID = 'multi-model-selector';
 export default class MultiModelRunExtension implements Extension {
   static metadata = {
     name: 'Multi-Model Run',
-    version: '2.0.0',
+    version: '2.0.1',
     description: 'Run the same prompt across multiple models simultaneously',
     author: 'wladimiiir',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/multi-model-run/icon.png',
