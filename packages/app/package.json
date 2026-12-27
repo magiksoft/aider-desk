@@ -1,6 +1,6 @@
 {
   "name": "@aiderdesk/aiderdesk",
-  "version": "0.97.0",
+  "version": "0.98.0",
   "description": "AiderDesk - AI-Powered Development Platform",
   "bin": {
     "aiderdesk": "./bin/aiderdesk.js"
@@ -54,7 +54,7 @@
     "@ai-sdk/openai": "4.0.136",
     "@ai-sdk/openai-compatible": "3.0.106",
     "@ai-sdk/otel": "1.0.198",
-    "@aiderdesk/extensions": "0.47.0",
+    "@aiderdesk/extensions": "0.48.0",
     "@aws-sdk/client-bedrock": "3.1059.0",
     "@aws-sdk/credential-providers": "3.1059.0",
     "@dotenvx/dotenvx": "1.52.0",
