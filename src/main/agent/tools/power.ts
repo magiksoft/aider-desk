@@ -156,8 +156,13 @@ Do not use escape characters \\ in the string like \\n or \\" and others. Do not
             const regex = new RegExp(searchTerm, replaceAll ? 'g' : '');
             modifiedContent = fileContent.replace(regex, replacementText);
           } else {
-            const sanitizedSearchTerm = sanitize(searchTerm).replace(/\r\n/g, '\n');
-            const sanitizedReplacementText = sanitize(replacementText);
+            // Sanitize only when the search term is not in the file as given, so that text starting with \ (e.g. LaTeX commands) stays intact
+            const normalizedSearchTerm = searchTerm.replace(/\r\n/g, '\n');
+            const isExactMatch = fileContent.includes(normalizedSearchTerm);
+            // A leading \ followed by a newline is an escape artifact, so it is still removed from the replacement
+            const keepReplacementText = isExactMatch && !/^\\\r?\n/.test(replacementText);
+            const sanitizedSearchTerm = isExactMatch ? normalizedSearchTerm : sanitize(searchTerm).replace(/\r\n/g, '\n');
+            const sanitizedReplacementText = keepReplacementText ? replacementText : sanitize(replacementText);
 
             logger.debug('Sanitized search term:', { sanitizedSearchTerm });
             logger.debug('Sanitized replacement text:', { sanitizedReplacementText });

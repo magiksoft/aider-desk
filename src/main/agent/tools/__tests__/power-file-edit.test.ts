@@ -641,4 +641,59 @@ const c = \`updated\`;
       expect(content).toBe('one\ntwo\nadded\nthree\n');
     });
   });
+
+  describe('text starting with a backslash', () => {
+    const editFile = async (content: string, input: { searchTerm: string; replacementText: string; replaceAll?: boolean }) => {
+      const fullPath = path.join(tempDir, 'file.tex');
+      await fs.writeFile(fullPath, content, 'utf8');
+
+      const result = await getFileEditTool().execute(
+        { filePath: 'file.tex', isRegex: false, replaceAll: false, ...input },
+        { toolCallId: 'tool-call-backslash' },
+      );
+      expect(result).toContain('Successfully edited');
+
+      return fs.readFile(fullPath, 'utf8');
+    };
+
+    it('should keep the leading backslash of the replacement', async () => {
+      const content = await editFile('Intro\nSome text.\n', { searchTerm: 'Intro', replacementText: '\\section{Intro}' });
+
+      expect(content).toBe('\\section{Intro}\nSome text.\n');
+    });
+
+    it('should replace the leading backslash of the search term', async () => {
+      const content = await editFile('\\caption{Draft}\nSome text.\n', { searchTerm: '\\caption{Draft}', replacementText: '% Draft' });
+
+      expect(content).toBe('% Draft\nSome text.\n');
+    });
+
+    it('should not match a different command that ends with the same text', async () => {
+      const content = await editFile('\\subsection{A}\n\\section{A}\n', { searchTerm: '\\section{A}', replacementText: '\\section{B}' });
+
+      expect(content).toBe('\\subsection{A}\n\\section{B}\n');
+    });
+
+    it('should not touch different commands when replacing all occurrences', async () => {
+      const content = await editFile('\\section{A}\n\\subsection{B}\n\\section{C}\n', {
+        searchTerm: '\\section{',
+        replacementText: '\\chapter{',
+        replaceAll: true,
+      });
+
+      expect(content).toBe('\\chapter{A}\n\\subsection{B}\n\\chapter{C}\n');
+    });
+
+    it('should still remove a leading backslash when the search term is not in the file as given', async () => {
+      const content = await editFile('const a = 1;\n', { searchTerm: '\\const a = 1;', replacementText: '\\const a = 2;' });
+
+      expect(content).toBe('const a = 2;\n');
+    });
+
+    it('should still remove a leading backslash followed by a newline from the replacement', async () => {
+      const content = await editFile('one\ntwo\n', { searchTerm: 'two', replacementText: '\\\ntwo\nthree' });
+
+      expect(content).toBe('one\n\ntwo\nthree\n');
+    });
+  });
 });
