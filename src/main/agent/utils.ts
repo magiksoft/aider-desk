@@ -357,6 +357,48 @@ export const safeStringifyToolOutput = (value: unknown, maxChars = TOOL_RESULT_M
 };
 
 /**
+ * Puts the line endings of the original content back after an edit was made on LF-normalized content.
+ * Lines outside of the edited range keep their own ending, lines added by the edit get the prevailing one.
+ */
+export const restoreLineEndings = (originalContent: string, editedContent: string): string => {
+  if (!originalContent.includes('\r\n')) {
+    return editedContent;
+  }
+
+  const originalLines = originalContent.split('\n');
+  const originalTexts = originalLines.map((line) => line.replace(/\r$/, ''));
+  const editedLines = editedContent.replace(/\r\n/g, '\n').split('\n');
+  const lineCountDiff = originalLines.length - editedLines.length;
+  const lastOriginal = originalLines.length - 1;
+  const lastEdited = editedLines.length - 1;
+
+  let unchangedStart = 0;
+  while (unchangedStart < Math.min(lastOriginal, lastEdited) && originalTexts[unchangedStart] === editedLines[unchangedStart]) {
+    unchangedStart++;
+  }
+  const maxUnchangedEnd = Math.min(originalLines.length, editedLines.length) - unchangedStart;
+  let unchangedEnd = 0;
+  while (unchangedEnd < maxUnchangedEnd && originalTexts[lastOriginal - unchangedEnd] === editedLines[lastEdited - unchangedEnd]) {
+    unchangedEnd++;
+  }
+
+  const crlfCount = originalLines.slice(0, lastOriginal).filter((line) => line.endsWith('\r')).length;
+  const isMostlyCrlf = crlfCount * 2 >= lastOriginal;
+
+  const isCrlfLine = (index: number): boolean => {
+    if (lineCountDiff === 0 || index < unchangedStart) {
+      return originalLines[index].endsWith('\r');
+    }
+    if (index > lastEdited - unchangedEnd) {
+      return originalLines[index + lineCountDiff].endsWith('\r');
+    }
+    return isMostlyCrlf;
+  };
+
+  return editedLines.map((line, index) => (index < lastEdited && isCrlfLine(index) ? `${line}\r` : line)).join('\n');
+};
+
+/**
  * Reads a file and returns its content with optional line numbering and line range.
  * Files larger than LARGE_FILE_READ_THRESHOLD_BYTES are streamed instead of loaded
  * into memory in full, keeping the heap footprint bounded.

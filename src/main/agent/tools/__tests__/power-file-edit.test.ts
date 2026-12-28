@@ -583,4 +583,62 @@ const c = \`updated\`;
 `);
     });
   });
+
+  describe('line endings', () => {
+    const editFile = async (content: string, input: { searchTerm: string; replacementText: string; isRegex?: boolean; replaceAll?: boolean }) => {
+      const fullPath = path.join(tempDir, 'file.txt');
+      await fs.writeFile(fullPath, content, 'utf8');
+
+      const result = await getFileEditTool().execute({ filePath: 'file.txt', isRegex: false, replaceAll: false, ...input }, { toolCallId: 'tool-call-eol' });
+      expect(result).toContain('Successfully edited');
+
+      return fs.readFile(fullPath, 'utf8');
+    };
+
+    it('should keep CRLF line endings of the whole file', async () => {
+      const content = await editFile('one\r\ntwo\r\nthree\r\n', { searchTerm: 'two', replacementText: 'TWO' });
+
+      expect(content).toBe('one\r\nTWO\r\nthree\r\n');
+    });
+
+    it.each(['\n', '\r\n'])('should use CRLF for lines added to a CRLF file when the edit uses %j', async (eol) => {
+      const content = await editFile('one\r\ntwo\r\nthree', {
+        searchTerm: ['two', 'three'].join(eol),
+        replacementText: ['two', 'added', 'three', 'four'].join(eol),
+      });
+
+      expect(content).toBe('one\r\ntwo\r\nadded\r\nthree\r\nfour');
+    });
+
+    it('should keep CRLF line endings when lines are removed', async () => {
+      const content = await editFile('one\r\ntwo\r\nthree\r\n', { searchTerm: 'two\n', replacementText: '' });
+
+      expect(content).toBe('one\r\nthree\r\n');
+    });
+
+    it('should keep CRLF line endings for regex and replaceAll edits', async () => {
+      const content = await editFile('a = 1\r\nb = 2\r\nc = 3\r\n', {
+        searchTerm: '(\\w) = (\\d)\\n',
+        replacementText: '$1: $2\n',
+        isRegex: true,
+        replaceAll: true,
+      });
+
+      expect(content).toBe('a: 1\r\nb: 2\r\nc: 3\r\n');
+    });
+
+    it('should not change line endings of untouched lines in a file with mixed line endings', async () => {
+      const original = 'one\r\ntwo\nthree\r\nfour\nfive\r\nsix\r\n';
+
+      expect(await editFile(original, { searchTerm: 'two', replacementText: 'TWO' })).toBe('one\r\nTWO\nthree\r\nfour\nfive\r\nsix\r\n');
+      expect(await editFile(original, { searchTerm: 'three', replacementText: 'three\nadded' })).toBe('one\r\ntwo\nthree\r\nadded\r\nfour\nfive\r\nsix\r\n');
+      expect(await editFile(original, { searchTerm: 'three\n', replacementText: '' })).toBe('one\r\ntwo\nfour\nfive\r\nsix\r\n');
+    });
+
+    it('should keep LF line endings', async () => {
+      const content = await editFile('one\ntwo\nthree\n', { searchTerm: 'two', replacementText: 'two\nadded' });
+
+      expect(content).toBe('one\ntwo\nadded\nthree\n');
+    });
+  });
 });
