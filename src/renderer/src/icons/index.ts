@@ -28,4 +28,5 @@ export { OpenRouterIcon } from './OpenRouterIcon';
 export { RequestyIcon } from './RequestyIcon';
 export { SyntheticIcon } from './SyntheticIcon';
 export { VertexAiIcon } from './VertexAiIcon';
+export { VoightIcon } from './VoightIcon';
 export { ZaiPlanIcon } from './ZaiPlanIcon';

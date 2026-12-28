@@ -543,6 +543,10 @@
     "apiKey": "API-ключ",
     "affiliateDisclosure": "Использование ссылки выше для получения API-ключа — это реферальная ссылка: AiderDesk получает комиссию за регистрации без дополнительных затрат для вас."
   },
+  "voight": {
+    "getApiKeyLink": "Получить API-ключ Voight",
+    "apiKey": "API-ключ"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Получить API-ключ Kimi Coding Plan",
     "apiKey": "API-ключ"
@@ -692,6 +696,7 @@
     "clinepass": "ClinePass",
     "synthetic": "Синтетический",
     "vertex-ai": "Vertex AI",
+    "voight": "Voight",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure",
     "neuralwatt": "Neuralwatt"

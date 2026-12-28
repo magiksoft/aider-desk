@@ -51,6 +51,7 @@ import { openrouterProviderStrategy } from './providers/openrouter';
 import { requestyProviderStrategy } from './providers/requesty';
 import { syntheticProviderStrategy } from './providers/synthetic';
 import { vertexAiProviderStrategy } from './providers/vertex-ai';
+import { voightProviderStrategy } from './providers/voight';
 import { zaiPlanProviderStrategy } from './providers/zai-plan';
 
 import type { RegisteredProvider } from '@/extensions/extension-manager';
@@ -140,6 +141,7 @@ export class ModelManager {
     requesty: requestyProviderStrategy,
     synthetic: syntheticProviderStrategy,
     'vertex-ai': vertexAiProviderStrategy,
+    voight: voightProviderStrategy,
     'zai-plan': zaiPlanProviderStrategy,
   };
 

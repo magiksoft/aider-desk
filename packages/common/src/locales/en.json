@@ -539,6 +539,10 @@
     "apiKey": "API Key",
     "affiliateDisclosure": "Using the link above to get the API key is a referral link — AiderDesk earns a commission on sign-ups at no extra cost to you."
   },
+  "voight": {
+    "getApiKeyLink": "Get Voight API key",
+    "apiKey": "API Key"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Get Kimi Coding Plan API Key",
     "apiKey": "API Key"
@@ -688,6 +692,7 @@
     "requesty": "Requesty",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
+    "voight": "Voight",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure",
     "clinepass": "ClinePass"

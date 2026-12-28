@@ -40,6 +40,7 @@ import {
   RequestyIcon,
   SyntheticIcon,
   VertexAiIcon,
+  VoightIcon,
   ZaiPlanIcon,
 } from '@/icons';
 
@@ -74,6 +75,7 @@ const PROVIDER_ICON_MAP: Record<LlmProviderName, ComponentType<{ width?: number;
   requesty: RequestyIcon,
   synthetic: SyntheticIcon,
   'vertex-ai': VertexAiIcon,
+  voight: VoightIcon,
   'zai-plan': ZaiPlanIcon,
 };
 
