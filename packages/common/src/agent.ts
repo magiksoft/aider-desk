@@ -51,6 +51,7 @@ export type LlmProviderName =
   | 'litellm'
   | 'llmapi'
   | 'lmstudio'
+  | 'martllm'
   | 'minimax'
   | 'mistral'
   | 'morse'
@@ -105,6 +106,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'litellm',
   'llmapi',
   'lmstudio',
+  'martllm',
   'minimax',
   'mistral',
   'morse',
@@ -337,6 +339,12 @@ export interface ZaiPlanProvider extends LlmProviderBase {
 }
 export const isZaiPlanProvider = (provider: LlmProviderBase): provider is ZaiPlanProvider => provider.name === 'zai-plan';
 
+export interface MartLlmProvider extends LlmProviderBase {
+  name: 'martllm';
+  apiKey: string;
+}
+export const isMartLlmProvider = (provider: LlmProviderBase): provider is MartLlmProvider => provider.name === 'martllm';
+
 export interface MinimaxProvider extends LlmProviderBase {
   name: 'minimax';
   apiKey: string;
@@ -416,6 +424,7 @@ export type LlmProvider =
   | RequestyProvider
   | SyntheticProvider
   | ZaiPlanProvider
+  | MartLlmProvider
   | MinimaxProvider
   | MistralProvider
   | NeuralwattProvider
@@ -968,6 +977,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         apiKey: '',
         reasoningEffort: ReasoningEffort.Max,
       } satisfies ZaiPlanProvider;
+      break;
+    case 'martllm':
+      provider = {
+        name: 'martllm',
+        apiKey: '',
+      } satisfies MartLlmProvider;
       break;
     case 'minimax':
       provider = {
