@@ -1,5 +1,9 @@
 # Changelog
 
+## [UNRELEASED]
+
+- added Hopscotch as first-class provider
+
 ## [0.98.0]
 
 - streamlined default system prompt, workflow template, important reminders, and skill/memory tool descriptions into concise Markdown to reduce token usage while preserving autonomy-mode planning, memory reminders, and tool behavior

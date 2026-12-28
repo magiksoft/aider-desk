@@ -53,6 +53,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Gemini](#gemini)
 - [GPUStack](#gpustack)
 - [Groq](#groq)
+- [Hopscotch](#hopscotch)
 - [Kimi Plan](#kimi-plan)
 - [LiteLLM](#litellm)
 - [LM Studio](#lm-studio)
@@ -383,6 +384,30 @@ Groq offers ultra-fast inference with specialized hardware acceleration.
 3. Enter the API key in the Model Library Groq configuration
 4. Add the models you want to use (e.g., `llama3-70b-8192`, `mixtral-8x7b-32768`)
 5. Or set the `GROQ_API_KEY` environment variable
+
+---
+
+## Hopscotch
+
+[Hopscotch](https://hopscotchlabs.ai) is an OpenAI-compatible LLM router. Model ids have the form `provider/model`, for example `z-ai/glm-5.3`.
+
+### Configuration Parameters
+
+- **API Key**: Your Hopscotch API key
+  - Environment variable: `HOPSCOTCH_API_KEY`
+  - Get your API key from [Hopscotch](https://platform.hopscotchlabs.ai/keys)
+- **Models**: Discovered automatically from the API after the key is provided, with context window and output limit
+
+### Setup
+
+1. Create an API key at [hopscotchlabs.ai/keys](https://platform.hopscotchlabs.ai/keys)
+2. Open the **Model Library**, add a **Hopscotch** profile, and paste your API key
+3. Select a model from the discovered list, for example `z-ai/glm-5.3`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+- **Embeddings**: Hopscotch also serves embedding models at `/v1/embeddings`, but AiderDesk does not route embeddings to it yet; only chat models are listed
 
 ---
 
@@ -955,6 +980,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Gemini | `gemini/` |
 | GPUStack | `openai/` |
 | Groq | `groq/` |
+| Hopscotch | `openai/` |
 | Kimi Plan | `anthropic/` |
 | LiteLLM | `litellm/` |
 | LM Studio | `lmstudio/` |
