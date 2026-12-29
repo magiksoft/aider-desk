@@ -12,7 +12,7 @@ import logger from '@/logger';
 import { getEffectiveEnvironmentVariable } from '@/utils';
 
 const TRUSTEDROUTER_BASE_URL = 'https://api.trustedrouter.com/v1';
-const TRUSTEDROUTER_MODELS_URL = `${TRUSTEDROUTER_BASE_URL}/models?output_modalities=text&view=compact`;
+const TRUSTEDROUTER_MODELS_URL = `${TRUSTEDROUTER_BASE_URL}/models?output_modalities=text`;
 
 interface TrustedRouterPricing {
   prompt?: string;
@@ -27,6 +27,7 @@ interface TrustedRouterModel {
   top_provider?: { max_completion_tokens?: number | null };
   pricing?: TrustedRouterPricing;
   architecture?: { input_modalities?: string[] };
+  trustedrouter?: { supports_chat?: boolean };
 }
 
 interface TrustedRouterModelsResponse {
@@ -83,7 +84,7 @@ const loadTrustedRouterModels = async (profile: ProviderProfile, settings: Setti
   }
 
   try {
-    // The catalog is public, so the API key is not sent. The compact view keeps the response small and output_modalities leaves out image, audio and embedding models
+    // The catalog is public, so the API key is not sent. output_modalities leaves out most image, audio and embedding models
     const response = await fetch(TRUSTEDROUTER_MODELS_URL);
     if (!response.ok) {
       const errorMsg = `TrustedRouter models API response failed: ${response.status} ${response.statusText} ${await response.text()}`;
@@ -92,7 +93,8 @@ const loadTrustedRouterModels = async (profile: ProviderProfile, settings: Setti
     }
 
     const data = (await response.json()) as TrustedRouterModelsResponse;
-    const models = data.data?.map((model) => toModel(model, profile.id)) || [];
+    // A few text models are helpers that do not accept chat requests
+    const models = data.data?.filter((model) => model.trustedrouter?.supports_chat !== false).map((model) => toModel(model, profile.id)) || [];
 
     logger.info(`Loaded ${models.length} TrustedRouter models for profile ${profile.id}`);
     return { models, success: true };

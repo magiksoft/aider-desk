@@ -37,6 +37,7 @@ describe('trustedrouter provider', () => {
             pricing: { prompt: '0.00000211', completion: '0.00001055', input_cache_read: '0.0000001055' },
             architecture: { input_modalities: ['text', 'image'], output_modalities: ['text'] },
           },
+          { id: 'helper/no-chat', trustedrouter: { supports_chat: false } },
           { id: 'bare/model', context_length: null, top_provider: { max_completion_tokens: null } },
         ],
       }),
@@ -45,8 +46,9 @@ describe('trustedrouter provider', () => {
 
     const result = await trustedRouterProviderStrategy.loadModels!(profile, settings);
 
-    expect(fetchMock.mock.calls).toEqual([['https://api.trustedrouter.com/v1/models?output_modalities=text&view=compact']]);
+    expect(fetchMock.mock.calls).toEqual([['https://api.trustedrouter.com/v1/models?output_modalities=text']]);
     expect(result.success).toBe(true);
+    expect(result.models.map((model) => model.id)).toEqual(['anthropic/claude-sonnet-5.6', 'bare/model']);
     expect(result.models[0]).toEqual({
       id: 'anthropic/claude-sonnet-5.6',
       providerId: 'trustedrouter-test',
