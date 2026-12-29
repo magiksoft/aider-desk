@@ -58,6 +58,7 @@ vi.mock('@/components/ModelLibrary/providers', () => ({
   VertexAIParameters: () => <div>VertexAI Parameters</div>,
   ZaiPlanParameters: () => <div>ZaiPlan Parameters</div>,
   SyntheticParameters: () => <div>Synthetic Parameters</div>,
+  TrustedRouterParameters: () => <div>TrustedRouter Parameters</div>,
   OpenCodeParameters: () => <div>OpenCode Parameters</div>,
   OpenCodeGoParameters: () => <div>OpenCode Go Parameters</div>,
   OpenLlmParameters: () => <div>OpenLlm Parameters</div>,

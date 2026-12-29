@@ -557,6 +557,10 @@
     "getApiKeyLink": "获取 Synthetic API 密钥",
     "apiKey": "API 密钥"
   },
+  "trustedRouter": {
+    "getApiKeyLink": "获取 TrustedRouter API 密钥",
+    "apiKey": "API 密钥"
+  },
   "llmApi": {
     "getApiKeyLink": "获取 LLM API 密钥",
     "apiKey": "API 密钥"
@@ -692,6 +696,7 @@
     "requesty": "Requesty",
     "clinepass": "ClinePass",
     "synthetic": "Synthetic",
+    "trustedrouter": "TrustedRouter",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure"

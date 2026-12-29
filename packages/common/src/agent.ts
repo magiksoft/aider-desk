@@ -64,6 +64,7 @@ export type LlmProviderName =
   | 'openrouter'
   | 'requesty'
   | 'synthetic'
+  | 'trustedrouter'
   | 'vertex-ai'
   | 'zai-plan'
   | string;
@@ -118,6 +119,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'openrouter',
   'requesty',
   'synthetic',
+  'trustedrouter',
   'vertex-ai',
   'zai-plan',
 ];
@@ -362,6 +364,12 @@ export interface SyntheticProvider extends LlmProviderBase {
 }
 export const isSyntheticProvider = (provider: LlmProviderBase): provider is SyntheticProvider => provider.name === 'synthetic';
 
+export interface TrustedRouterProvider extends LlmProviderBase {
+  name: 'trustedrouter';
+  apiKey: string;
+}
+export const isTrustedRouterProvider = (provider: LlmProviderBase): provider is TrustedRouterProvider => provider.name === 'trustedrouter';
+
 export interface AtlasCloudProvider extends LlmProviderBase {
   name: 'atlascloud';
   apiKey: string;
@@ -415,6 +423,7 @@ export type LlmProvider =
   | OpenRouterProvider
   | RequestyProvider
   | SyntheticProvider
+  | TrustedRouterProvider
   | ZaiPlanProvider
   | MinimaxProvider
   | MistralProvider
@@ -441,6 +450,7 @@ export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> =
   'opencode-go': 'glm-5.4',
   requesty: 'anthropic/claude-opus-5.5',
   synthetic: 'hf:zai-org/GLM-5.2',
+  trustedrouter: 'anthropic/claude-opus-5.5',
   'zai-plan': 'glm-5.4',
   minimax: 'MiniMax-M4',
   mistral: 'mistral-large-latest',
@@ -961,6 +971,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'synthetic',
         apiKey: '',
       } satisfies SyntheticProvider;
+      break;
+    case 'trustedrouter':
+      provider = {
+        name: 'trustedrouter',
+        apiKey: '',
+      } satisfies TrustedRouterProvider;
       break;
     case 'zai-plan':
       provider = {

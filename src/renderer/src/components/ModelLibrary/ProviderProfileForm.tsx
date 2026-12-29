@@ -38,6 +38,7 @@ import {
   OpenRouterParameters,
   RequestyParameters,
   SyntheticParameters,
+  TrustedRouterParameters,
   VertexAIParameters,
   ZaiPlanParameters,
 } from '@/components/ModelLibrary/providers';
@@ -81,6 +82,7 @@ const PROVIDER_PARAMETERS_MAP: Record<LlmProviderName, ComponentType<ProviderPar
   openrouter: OpenRouterParameters,
   requesty: RequestyParameters,
   synthetic: SyntheticParameters,
+  trustedrouter: TrustedRouterParameters,
   'vertex-ai': VertexAIParameters,
   'zai-plan': ZaiPlanParameters,
 };

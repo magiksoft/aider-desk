@@ -57,6 +57,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   neuralwatt: NeuralwattModelOverrides,
   ollama: DefaultModelOverrides,
   synthetic: DefaultModelOverrides,
+  trustedrouter: DefaultModelOverrides,
   'zai-plan': ZaiPlanModelOverrides,
   'alibaba-plan': AlibabaPlanModelOverrides,
 };

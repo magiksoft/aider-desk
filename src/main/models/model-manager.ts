@@ -50,6 +50,7 @@ import { openLlmProviderStrategy } from './providers/openllm';
 import { openrouterProviderStrategy } from './providers/openrouter';
 import { requestyProviderStrategy } from './providers/requesty';
 import { syntheticProviderStrategy } from './providers/synthetic';
+import { trustedRouterProviderStrategy } from './providers/trustedrouter';
 import { vertexAiProviderStrategy } from './providers/vertex-ai';
 import { zaiPlanProviderStrategy } from './providers/zai-plan';
 
@@ -139,6 +140,7 @@ export class ModelManager {
     openrouter: openrouterProviderStrategy,
     requesty: requestyProviderStrategy,
     synthetic: syntheticProviderStrategy,
+    trustedrouter: trustedRouterProviderStrategy,
     'vertex-ai': vertexAiProviderStrategy,
     'zai-plan': zaiPlanProviderStrategy,
   };

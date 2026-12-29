@@ -609,6 +609,10 @@
     "getApiKeyLink": "Obtener clave de API de Synthetic",
     "apiKey": "Clave de API"
   },
+  "trustedRouter": {
+    "getApiKeyLink": "Obtener clave de API de TrustedRouter",
+    "apiKey": "Clave de API"
+  },
   "llmApi": {
     "getApiKeyLink": "Obtener clave de LLM API",
     "apiKey": "Clave de API"
@@ -687,6 +691,7 @@
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
     "synthetic": "Synthetic",
+    "trustedrouter": "TrustedRouter",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure",

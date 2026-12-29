@@ -39,6 +39,7 @@ import {
   OpenRouterIcon,
   RequestyIcon,
   SyntheticIcon,
+  TrustedRouterIcon,
   VertexAiIcon,
   ZaiPlanIcon,
 } from '@/icons';
@@ -73,6 +74,7 @@ const PROVIDER_ICON_MAP: Record<LlmProviderName, ComponentType<{ width?: number;
   openrouter: OpenRouterIcon,
   requesty: RequestyIcon,
   synthetic: SyntheticIcon,
+  trustedrouter: TrustedRouterIcon,
   'vertex-ai': VertexAiIcon,
   'zai-plan': ZaiPlanIcon,
 };

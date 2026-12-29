@@ -27,5 +27,6 @@ export { OpenLlmIcon } from './OpenLlmIcon';
 export { OpenRouterIcon } from './OpenRouterIcon';
 export { RequestyIcon } from './RequestyIcon';
 export { SyntheticIcon } from './SyntheticIcon';
+export { TrustedRouterIcon } from './TrustedRouterIcon';
 export { VertexAiIcon } from './VertexAiIcon';
 export { ZaiPlanIcon } from './ZaiPlanIcon';
