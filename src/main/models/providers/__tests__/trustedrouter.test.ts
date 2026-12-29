@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { generateText } from 'ai';
+import { generateText, streamText } from 'ai';
 import { Model, ModelModality, ProviderProfile, SettingsData } from '@common/types';
 
 const mockGetEffectiveEnvironmentVariable = vi.fn();
@@ -102,6 +102,24 @@ describe('trustedrouter provider', () => {
     const headers = new Headers(init.headers);
     expect(headers.get('authorization')).toBe('Bearer test-key');
     expect(headers.get('x-title')).toBe('AiderDesk');
+  });
+
+  it('asks for token usage when streaming', async () => {
+    const chunk = { id: 'x', object: 'chat.completion.chunk', created: 0, model: 'z-ai/glm-5.4' };
+    const events = [
+      { ...chunk, choices: [{ index: 0, delta: { role: 'assistant', content: 'ok' }, finish_reason: 'stop' }] },
+      { ...chunk, choices: [], usage: { prompt_tokens: 3, completion_tokens: 2, total_tokens: 5 } },
+    ];
+    const body = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('') + 'data: [DONE]\n\n';
+    const fetchMock = vi.fn().mockResolvedValue(new Response(body, { headers: { 'content-type': 'text/event-stream' } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const model = await trustedRouterProviderStrategy.createLlm(profile, { id: 'z-ai/glm-5.4', providerId: profile.id } as Model, settings, '/project');
+    const result = streamText({ model, prompt: 'hi' });
+
+    expect(await result.text).toBe('ok');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).stream_options).toEqual({ include_usage: true });
+    expect((await result.usage).outputTokens).toBe(2);
   });
 
   it('detects TRUSTEDROUTER_API_KEY from the environment', () => {

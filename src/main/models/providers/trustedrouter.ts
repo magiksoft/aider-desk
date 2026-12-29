@@ -148,6 +148,7 @@ const createTrustedRouterLlm = (profile: ProviderProfile, model: Model, settings
     name: provider.name,
     apiKey,
     baseURL: TRUSTEDROUTER_BASE_URL,
+    includeUsage: true,
     headers: {
       ...profile.headers,
       'HTTP-Referer': AIDER_DESK_WEBSITE,

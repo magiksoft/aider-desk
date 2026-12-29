@@ -921,7 +921,7 @@ Synthetic provides AI models through an OpenAI-compatible API endpoint.
 ### Important Notes
 
 - **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
-- **Costs**: Shown costs use the lowest list price in the catalog. The price of the route that serves a request can be higher
+- **Costs**: Shown costs use the lowest list price in the catalog. The price of the route that serves a request, or of a very long prompt, can be higher
 
 ---
 
