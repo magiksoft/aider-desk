@@ -32,6 +32,7 @@ describe('Project - deferred archived tasks', () => {
     sendTaskCreated: vi.fn(),
     sendTaskUpdated: vi.fn(),
     sendTaskDeleted: vi.fn(),
+    sendProjectSettingsUpdated: vi.fn(),
   };
   const metadata = new Map<string, Partial<TaskData>>();
 
@@ -191,7 +192,17 @@ describe('Project - deferred archived tasks', () => {
     metadata.set('unrelated', { archived: true });
     await internals.loadTasks();
 
+    const group = { id: 'group', name: 'Work', color: '#667788', collapsed: true, taskIds: ['parent', 'child', 'unrelated'] };
+    const store = {
+      getProjectSettings: () => ({ taskGroups: { groups: [group], pinnedCollapsed: false } }),
+      saveProjectSettings: vi.fn((_dir: string, settings: unknown) => settings),
+    };
+    Object.assign(project, { store });
     await project.deleteTask('parent');
+
+    expect(eventManager.sendProjectSettingsUpdated).toHaveBeenCalledWith('/project', {
+      taskGroups: { groups: [{ ...group, taskIds: ['unrelated'] }], pinnedCollapsed: false },
+    });
 
     expect([...internals.tasks.keys()]).toEqual([]);
     expect([...internals.deferredTasks.keys()]).toEqual(['unrelated']);

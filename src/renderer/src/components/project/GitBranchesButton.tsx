@@ -587,6 +587,9 @@ export const GitBranchesButton = ({
   };
 
   useEffect(() => {
+    if (!isActive) {
+      return;
+    }
     const actions: Record<string, () => void> = {
       'git.pull': handlePull,
       'git.push': handlePush,
@@ -656,6 +659,7 @@ export const GitBranchesButton = ({
       }
     };
   }, [
+    isActive,
     handlePull,
     handlePush,
     handleEditBranch,
@@ -677,7 +681,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.pull');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.PULL) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.PULL) },
     [GIT_HOTKEYS.PULL],
   );
   useHotkeys(
@@ -686,7 +690,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.push');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.PUSH) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.PUSH) },
     [GIT_HOTKEYS.PUSH],
   );
   useHotkeys(
@@ -695,7 +699,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.branches');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.BRANCHES) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.BRANCHES) },
     [GIT_HOTKEYS.BRANCHES],
   );
   useHotkeys(
@@ -704,7 +708,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.newBranch');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.NEW_BRANCH) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.NEW_BRANCH) },
     [GIT_HOTKEYS.NEW_BRANCH],
   );
   useHotkeys(
@@ -713,7 +717,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.renameBranch');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.RENAME_BRANCH) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.RENAME_BRANCH) },
     [GIT_HOTKEYS.RENAME_BRANCH],
   );
   useHotkeys(
@@ -722,7 +726,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.merge');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_MERGE) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_MERGE) },
     [GIT_HOTKEYS.WORKTREE_MERGE],
   );
   useHotkeys(
@@ -731,7 +735,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.squash');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_SQUASH) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_SQUASH) },
     [GIT_HOTKEYS.WORKTREE_SQUASH],
   );
   useHotkeys(
@@ -740,7 +744,12 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.applyUncommitted');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_APPLY_UNCOMMITTED) },
+    {
+      scopes: 'task',
+      enableOnFormTags: true,
+      enableOnContentEditable: true,
+      enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_APPLY_UNCOMMITTED),
+    },
     [GIT_HOTKEYS.WORKTREE_APPLY_UNCOMMITTED],
   );
   useHotkeys(
@@ -749,7 +758,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.rebase');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_REBASE) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_REBASE) },
     [GIT_HOTKEYS.WORKTREE_REBASE],
   );
   useHotkeys(
@@ -758,7 +767,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.abortRebase');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_ABORT_REBASE) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_ABORT_REBASE) },
     [GIT_HOTKEYS.WORKTREE_ABORT_REBASE],
   );
   useHotkeys(
@@ -767,7 +776,7 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.continueRebase');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_CONTINUE_REBASE) },
+    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_CONTINUE_REBASE) },
     [GIT_HOTKEYS.WORKTREE_CONTINUE_REBASE],
   );
   useHotkeys(
@@ -776,7 +785,12 @@ export const GitBranchesButton = ({
       e.preventDefault();
       invokeAction('git.worktree.resolveConflicts');
     },
-    { scopes: 'task', enableOnFormTags: true, enableOnContentEditable: true, enabled: Boolean(GIT_HOTKEYS.WORKTREE_RESOLVE_CONFLICTS) },
+    {
+      scopes: 'task',
+      enableOnFormTags: true,
+      enableOnContentEditable: true,
+      enabled: isActive && !disabled && Boolean(GIT_HOTKEYS.WORKTREE_RESOLVE_CONFLICTS),
+    },
     [GIT_HOTKEYS.WORKTREE_RESOLVE_CONFLICTS],
   );
 

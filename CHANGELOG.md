@@ -2,6 +2,16 @@
 
 ## [UNRELEASED]
 
+- added batch state change for selected tasks in the task sidebar multiselect menu, with a state submenu that opens outside the sidebar to stay visible at narrow widths
+- fixed the `file_edit` power tool changing line endings on untouched lines and stripping leading backslashes, which could cause it to edit the wrong text
+- added prefilling of the commit message with the full last commit message (subject, body and trailers) when using the Amend option in the updated files diff
+- fixed a flicker when newly sent messages appeared in chat, especially the first message in an empty task
+- added custom task groups in the task sidebar with colors, collapse, reordering, drag-and-drop task assignment, multiselect menu support, and persistence per project across app restarts
+- added contextual worktree actions at the bottom of the updated files section, suggesting rebase from the base branch, merge and switch to local, squash merge, apply uncommitted changes or revert last merge based on the current worktree state
+- removed the legacy non-virtual message rendering option (`fullMessageRendering` setting); messages are always rendered with the virtualized list, including the readonly task view
+- kept ephemeral agent groups (conflict resolution) visible as their own cards in zen view mode instead of hiding them inside the collapsed activity group
+- fixed stdio MCP servers failing to start when AiderDesk was launched from the macOS Dock and couldn't find `npx`, `uvx`, or other tools on the shell PATH
+- fixed stale diffs in Updated Files after subsequent edits, even when the number of added and deleted lines stayed the same
 - added Voight as first-class provider
 
 ## [0.98.0]

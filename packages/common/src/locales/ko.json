@@ -1304,8 +1304,6 @@
       "style": "메시지 스타일",
       "styleFull": "전체",
       "styleClean": "깔끔하게",
-      "fullMessageRendering": "전체 메시지 렌더링 사용 (레거시)",
-      "fullMessageRenderingTooltip": "가상화 없이 모든 메시지를 DOM에 렌더링합니다. 대화 기록이 많으면 성능에 영향을 줄 수 있습니다.",
       "messageMap": "메시지 맵 표시"
     },
     "memory": {
@@ -2299,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "고정됨",
+      "create": "새 작업 그룹",
+      "edit": "작업 그룹 편집",
+      "createNew": "새 그룹 만들기",
+      "createTask": "{{name}}에 작업 만들기",
+      "move": "그룹으로 이동",
+      "up": "위로 이동",
+      "down": "아래로 이동",
+      "delete": "그룹 삭제",
+      "actions": "{{name}} 그룹 작업"
+    },
     "title": "작업",
     "noTasks": "사용 가능한 작업 없음",
     "deleteTask": "작업 삭제",
@@ -2511,6 +2521,8 @@
     "mergeIntoBranch": "브랜치로 병합...",
     "squashIntoBranch": "브랜치로 스쿼시 후 병합...",
     "applyUncommittedChanges": "커밋되지 않은 변경 사항 적용",
+    "mergeAndSwitchToLocal": "병합 후 로컬로 전환",
+    "revertLastMerge": "마지막 병합 되돌리기",
     "mergeIntoBranchTooltip": "이 워크트리의 모든 커밋과 커밋되지 않은 변경 사항을 대상 브랜치로 병합합니다(병합 커밋 생성).",
     "squashIntoBranchTooltip": "모든 워크트리 커밋과 커밋되지 않은 변경 사항을 대상 브랜치의 단일 새 커밋으로 압축하여 결합합니다.",
     "applyUncommittedChangesTooltip": "커밋을 병합하지 않고 이 워크트리의 커밋되지 않은 변경 사항만 프로젝트 디렉토리에 현재 체크아웃된 브랜치에 적용합니다.",

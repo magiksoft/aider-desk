@@ -1301,8 +1301,6 @@
       "style": "Stile dei messaggi",
       "styleFull": "Completo",
       "styleClean": "Pulito",
-      "fullMessageRendering": "Utilizza il rendering completo dei messaggi (Legacy)",
-      "fullMessageRenderingTooltip": "Renderizza tutti i messaggi nel DOM senza virtualizzazione. Potrebbe impattare le prestazioni con cronologie di conversazione lunghe.",
       "messageMap": "Mostra mappa dei messaggi"
     },
     "memory": {
@@ -2297,6 +2295,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fissate",
+      "create": "Nuovo gruppo di attività",
+      "edit": "Modifica gruppo di attività",
+      "createNew": "Crea nuovo gruppo",
+      "createTask": "Crea attività in {{name}}",
+      "move": "Sposta nel gruppo",
+      "up": "Sposta su",
+      "down": "Sposta giù",
+      "delete": "Elimina gruppo",
+      "actions": "Azioni per {{name}}"
+    },
     "title": "Compiti",
     "noTasks": "Nessun compito disponibile",
     "deleteTask": "Elimina compito",
@@ -2424,6 +2434,8 @@
     "mergeIntoBranch": "Unisci nel ramo...",
     "squashIntoBranch": "Schiaccia e unisci nel ramo...",
     "applyUncommittedChanges": "Applica modifiche non impegnate",
+    "mergeAndSwitchToLocal": "Unisci e passa a locale",
+    "revertLastMerge": "Annulla l'ultimo merge",
     "mergeIntoBranchTooltip": "Unisce tutti i commit e le modifiche non impegnate da questo worktree in un ramo di destinazione (crea un commit di unione).",
     "squashIntoBranchTooltip": "Combina tutti i commit del worktree e le modifiche non impegnate in un singolo nuovo commit su un ramo di destinazione.",
     "applyUncommittedChangesTooltip": "Applica solo le modifiche non impegnate da questo worktree al ramo attualmente selezionato nella directory del progetto, senza unire alcun commit.",

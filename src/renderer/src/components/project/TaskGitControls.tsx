@@ -17,6 +17,7 @@ import { RadioButton } from '@/components/common/RadioButton';
 import { useApi } from '@/contexts/ApiContext';
 import { useTaskGitStatus } from '@/hooks/useTaskGitStatus';
 import { useCommitChanges } from '@/hooks/useCommitChanges';
+import { useGitBusy, useGitStateStore } from '@/stores/gitStateStore';
 import { useProjectTasks } from '@/stores/projectStore';
 import { getTaskDir } from '@/utils/task-utils';
 import { showErrorNotification } from '@/utils/notifications';
@@ -73,8 +74,21 @@ export const TaskGitControls = ({
   const [worktreeOption, setWorktreeOption] = useState<WorktreeSwitchOption>(WorktreeSwitchOption.JustSwitch);
   const [localUncommittedFiles, setLocalUncommittedFiles] = useState<UncommittedFiles | null>(null);
   const isWorktree = task.workingMode === 'worktree';
-  const { taskGitStatus } = useTaskGitStatus(task.baseDir, task.id, getTaskDir(task));
+  const taskDir = getTaskDir(task);
+  const { taskGitStatus } = useTaskGitStatus(task.baseDir, task.id, taskDir);
   const { isCommitting, cancelCommit } = useCommitChanges(task.baseDir, task.id);
+
+  const setGitBusy = useGitStateStore((state) => state.setGitBusy);
+  const gitBusy = useGitBusy(taskDir);
+  const isBusy = isMerging || isSwitching || isCommitting || gitBusy;
+
+  useEffect(() => {
+    if (!isMerging && !isSwitching) {
+      return;
+    }
+    setGitBusy(taskDir, true);
+    return () => setGitBusy(taskDir, false);
+  }, [isMerging, isSwitching, taskDir, setGitBusy]);
 
   const [isGitRepo, setIsGitRepo] = useState<boolean | null>(null);
 
@@ -157,6 +171,9 @@ export const TaskGitControls = ({
 
   const handleWorkingModeChanged = useCallback(
     async (mode: WorkingMode) => {
+      if (isBusy || mode === task.workingMode) {
+        return;
+      }
       if (mode === 'local' && task.workingMode === 'worktree' && taskGitStatus) {
         const hasUncommitted = taskGitStatus.uncommittedFiles.count > 0;
         const hasUnmerged = (taskGitStatus.worktree?.aheadCommits.count ?? 0) > 0;
@@ -185,7 +202,7 @@ export const TaskGitControls = ({
 
       await performSwitch(mode);
     },
-    [task.workingMode, task.baseDir, task.id, taskGitStatus, api, performSwitch, isWorktreeShared],
+    [task.workingMode, task.baseDir, task.id, taskGitStatus, api, performSwitch, isWorktreeShared, isBusy],
   );
 
   const performMergeAndSwitch = async (targetBranch?: string) => {
@@ -311,6 +328,9 @@ export const TaskGitControls = ({
   };
 
   useEffect(() => {
+    if (!isActive) {
+      return;
+    }
     const actions: Record<string, () => void> = {
       'task.workingMode.local': () => handleWorkingModeChanged('local'),
       'task.workingMode.worktree': () => handleWorkingModeChanged('worktree'),
@@ -323,7 +343,7 @@ export const TaskGitControls = ({
         unregisterAction(id);
       }
     };
-  }, [handleWorkingModeChanged]);
+  }, [handleWorkingModeChanged, isActive]);
 
   useHotkeys(
     'enter',
@@ -332,7 +352,7 @@ export const TaskGitControls = ({
       e.stopPropagation();
       void handleLocalConfirm();
     },
-    { enabled: showConfirmLocal && !isSwitching, scopes: 'dialog', enableOnFormTags: true, enableOnContentEditable: true },
+    { enabled: isActive && showConfirmLocal && !isBusy, scopes: 'dialog', enableOnFormTags: true, enableOnContentEditable: true },
   );
 
   useHotkeys(
@@ -342,7 +362,7 @@ export const TaskGitControls = ({
       e.stopPropagation();
       void handleWorktreeConfirm();
     },
-    { enabled: showConfirmWorktree && !isSwitching, scopes: 'dialog', enableOnFormTags: true, enableOnContentEditable: true },
+    { enabled: isActive && showConfirmWorktree && !isBusy, scopes: 'dialog', enableOnFormTags: true, enableOnContentEditable: true },
   );
 
   const handleCancelCommit = () => {
@@ -369,9 +389,9 @@ export const TaskGitControls = ({
         </span>
       ) : (
         <>
-          {task.workingMode === 'worktree' && task.lastMergeState && <WorktreeRevertButton onRevert={onRevert} disabled={isMerging} />}
+          {task.workingMode === 'worktree' && task.lastMergeState && <WorktreeRevertButton isActive={isActive} onRevert={onRevert} disabled={isBusy} />}
           {isGitRepo === false ? (
-            <GitInitButton baseDir={task.baseDir} taskId={task.id} disabled={isMerging} onInitialized={handleGitInitialized} />
+            <GitInitButton baseDir={task.baseDir} taskId={task.id} disabled={isBusy} onInitialized={handleGitInitialized} />
           ) : (
             isGitRepo && (
               <GitBranchesButton
@@ -381,7 +401,7 @@ export const TaskGitControls = ({
                 worktreePath={task.workingMode === 'worktree' ? task.worktree?.path : undefined}
                 status={taskGitStatus}
                 taskName={task.name}
-                disabled={isMerging}
+                disabled={isBusy}
                 onSwitchToLocal={handleSwitchToLocal}
                 onSwitchToWorktree={handleSwitchToWorktree}
                 willShowConfirmDialog={willShowConfirmDialog}

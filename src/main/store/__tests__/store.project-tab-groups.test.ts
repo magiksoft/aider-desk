@@ -48,6 +48,25 @@ describe('Store project tab groups', () => {
     expect(restored.getOpenProjects()).toEqual([projects[0], projects[2], projects[1]]);
   });
 
+  it('restores sidebar groups only for their own project after closing and restarting', async () => {
+    const taskGroups = {
+      groups: [{ id: 'one', name: 'Backend', color: '#345678', collapsed: true, taskIds: ['task'] }],
+      pinnedCollapsed: false,
+    };
+    store.saveProjectSettings('/frontend', { ...settings, taskGroups });
+    expect(store.getProjectSettings('/new-project').taskGroups).toBeUndefined();
+    store.setOpenProjects(projects.slice(1));
+    const restored = new Store();
+    await restored.init(directory);
+    restored.setOpenProjects(projects);
+    expect(restored.getProjectSettings('/frontend').taskGroups).toEqual(taskGroups);
+    expect(restored.getProjectSettings('/backend').taskGroups).toBeUndefined();
+    restored.saveProjectSettings('/frontend', { ...settings, taskGroups: { groups: [], pinnedCollapsed: false } });
+    restored.setOpenProjects([]);
+    restored.setOpenProjects(projects);
+    expect(restored.getProjectSettings('/frontend').taskGroups).toBeUndefined();
+  });
+
   it('relinks a project in place with its settings, selection and group intact', async () => {
     const groupId = createGroup();
     store.updateProjectTabGroups({ type: ProjectTabGroupActionType.Move, groupId, projectDir: '/backend' });

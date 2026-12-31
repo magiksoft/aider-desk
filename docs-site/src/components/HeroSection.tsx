@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { ArrowRightIcon, DownloadIcon } from './Icons';
+import { captureLandingEvent } from '../lib/posthog';
 import base from '../pages/index.module.css';
 import styles from './HeroSection.module.css';
 
@@ -7,6 +8,8 @@ export const HeroSection = () => {
   const preview = useRef<HTMLDialogElement>(null);
   const showPreview = () => preview.current?.showModal();
   const closePreview = () => preview.current?.close();
+  const handleDownloadClick = () => captureLandingEvent('landing-cta-clicked', { cta: 'download' });
+  const handleWorkflowClick = () => captureLandingEvent('landing-cta-clicked', { cta: 'workflow' });
 
   return (
     <header className={styles.hero}>
@@ -22,10 +25,10 @@ export const HeroSection = () => {
           project commands.
         </p>
         <div className={base.actions}>
-          <a className={base.primary} href="#download">
+          <a className={base.primary} href="#download" onClick={handleDownloadClick}>
             <DownloadIcon /> Download AiderDesk
           </a>
-          <a className={base.secondary} href="#workflow">
+          <a className={base.secondary} href="#workflow" onClick={handleWorkflowClick}>
             Explore the workspace <ArrowRightIcon />
           </a>
         </div>

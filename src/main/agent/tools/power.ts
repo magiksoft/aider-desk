@@ -31,7 +31,7 @@ import logger from '@/logger';
 import { ensureRipgrepBinary, filterIgnoredFiles, scrapeWeb } from '@/utils';
 import { isAbortError, isFileNotFoundError } from '@/utils/errors';
 import { getShellCommandArgs, getShellInitCommand, getShellPath } from '@/utils/shell';
-import { BoundedOutputAccumulator, expandTilde, readFileContent, truncateToolResult, coerceBoolean } from '@/agent/utils';
+import { applyFileEdit, BoundedOutputAccumulator, expandTilde, readFileContent, truncateToolResult, coerceBoolean } from '@/agent/utils';
 import { RIPGREP_BINARY_PATH } from '@/constants';
 
 /**
@@ -77,11 +77,9 @@ export const createPowerToolset = (
         `The string or regular expression to find in the file.
 *EXACTLY MATCH* the existing file content, character for character, including all comments, docstrings, etc.
 Include enough lines in each to uniquely match each set of lines that need to change.
-Do not use escape characters \\ in the string like \\n or \\" and others. Do not start the search term with a \\ character.`,
+In literal mode, use actual newlines and include backslashes only where they appear in the file.`,
       ),
-      replacementText: z
-        .string()
-        .describe('The string to replace the searchTerm with. Do not use escape characters \\ in the string like \\n or \\" and others'),
+      replacementText: z.string().describe('Use actual newlines. Backslashes are preserved. In regex mode, use $1, $2, etc. for capture groups.'),
       isRegex: coerceBoolean
         .optional()
         .default(false)
@@ -89,45 +87,13 @@ Do not use escape characters \\ in the string like \\n or \\" and others. Do not
       replaceAll: coerceBoolean.optional().default(false).describe('Whether to replace all occurrences or just the first one. Default: false.'),
     }),
     execute: async (input, { toolCallId }) => {
-      const { filePath, searchTerm, replacementText, isRegex, replaceAll } = input;
+      const { filePath, searchTerm, replacementText, isRegex } = input;
       const expandedPath = expandTilde(filePath);
       task.addToolMessage(toolCallId, TOOL_GROUP_NAME, TOOL_FILE_EDIT, input, undefined, undefined, promptContext);
 
-      if (searchTerm === replacementText) {
+      if (!isRegex && searchTerm === replacementText) {
         return 'Already updated - no changes were needed.';
       }
-
-      // Sanitize escape characters from searchTerm and replacementText
-      const sanitize = (str: string) => {
-        // Check if string contains single escaped backslashes (like \n, \t, etc.)
-        const hasSingleEscaped = /\\[nrt"'](?!\\)/.test(str);
-
-        // Only sanitize if no single escaped backslashes are found
-        if (hasSingleEscaped) {
-          return str;
-        }
-
-        // Remove leading backslash
-        let updated = str.replace(/^\\+/, '');
-        // Remove escaped newlines, quotes, tabs, etc. only when they have double backslashes
-        updated = updated.replace(/\\[nrt"']/g, (match) => {
-          switch (match) {
-            case '\\n':
-              return '\n';
-            case '\\r':
-              return '\r';
-            case '\\t':
-              return '\t';
-            case '\\"':
-              return '"';
-            case "\\'":
-              return "'";
-            default:
-              return '';
-          }
-        });
-        return updated;
-      };
 
       const toolName = `${TOOL_GROUP_NAME}${TOOL_GROUP_NAME_SEPARATOR}${TOOL_FILE_EDIT}`;
       const questionKey = toolName;
@@ -144,40 +110,19 @@ Do not use escape characters \\ in the string like \\n or \\" and others. Do not
       return withFileLock(absolutePath, async () => {
         try {
           logger.debug('Reading file content:', { absolutePath });
-          let fileContent = await fs.readFile(absolutePath, {
+          const originalContent = await fs.readFile(absolutePath, {
             encoding: 'utf8',
             signal: abortSignal,
           });
-          // Normalize Windows line endings to Unix for consistent matching
-          fileContent = fileContent.replace(/\r\n/g, '\n');
-          let modifiedContent: string;
-
-          if (isRegex) {
-            const regex = new RegExp(searchTerm, replaceAll ? 'g' : '');
-            modifiedContent = fileContent.replace(regex, replacementText);
-          } else {
-            const sanitizedSearchTerm = sanitize(searchTerm).replace(/\r\n/g, '\n');
-            const sanitizedReplacementText = sanitize(replacementText);
-
-            logger.debug('Sanitized search term:', { sanitizedSearchTerm });
-            logger.debug('Sanitized replacement text:', { sanitizedReplacementText });
-
-            if (replaceAll) {
-              // Use replacer function to avoid special replacement patterns ($&, $`, '$', $$)
-              modifiedContent = fileContent.replaceAll(sanitizedSearchTerm, () => sanitizedReplacementText);
-            } else {
-              modifiedContent = fileContent.replace(sanitizedSearchTerm, () => sanitizedReplacementText);
-            }
+          const modifiedContent = applyFileEdit(originalContent, input);
+          if (modifiedContent === undefined) {
+            const hint = isRegex
+              ? 'Check the pattern against the file with LF line endings.'
+              : 'Copy the exact text from the file, including only backslashes present in the original.';
+            return `Warning: Given 'searchTerm' was not found in the file. Content remains the same. ${hint}`;
           }
-
-          if (fileContent === modifiedContent) {
-            const improveInfo = searchTerm.startsWith('\\\n')
-              ? 'Do not start the search term with a \\ character. No escape characters are needed.'
-              : searchTerm.includes('\\"')
-                ? 'Try not using the \\ in the string like \\" and others, but use only ".'
-                : 'When you try again make sure to exactly match content, character for character, including all comments, docstrings, etc.';
-
-            return `Warning: Given 'searchTerm' was not found in the file. Content remains the same. ${improveInfo}`;
+          if (modifiedContent === originalContent) {
+            return 'Already updated - no changes were needed.';
           }
 
           await fs.writeFile(absolutePath, modifiedContent, {

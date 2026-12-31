@@ -335,19 +335,6 @@ export const GeneralSettings = ({ settings, setSettings, onLanguageChange, onZoo
                   })
                 }
               />
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  label={t('settings.messages.fullMessageRendering')}
-                  checked={settings.fullMessageRendering ?? false}
-                  onChange={(checked) =>
-                    setSettings({
-                      ...settings,
-                      fullMessageRendering: checked,
-                    })
-                  }
-                />
-                <InfoIcon tooltip={t('settings.messages.fullMessageRenderingTooltip')} />
-              </div>
               <Checkbox label={t('settings.messages.messageMap')} checked={settings.showMessageMap ?? true} onChange={handleShowMessageMapChange} />
             </div>
           </div>

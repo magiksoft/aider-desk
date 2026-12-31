@@ -136,14 +136,22 @@ vi.mock('../../message/Messages', () => ({
   ),
 }));
 
+const { renderedMessagesHistory, taskMessagesRef } = vi.hoisted(() => ({
+  renderedMessagesHistory: [] as Message[][],
+  taskMessagesRef: { current: [] as Message[] },
+}));
+
 vi.mock('../../message/VirtualizedMessages', () => ({
-  VirtualizedMessages: ({ messages }: { messages: { id: string; content: string }[] }) => (
-    <div data-testid="virtualized-messages">
-      {messages.map((m) => (
-        <div key={m.id}>{m.content}</div>
-      ))}
-    </div>
-  ),
+  VirtualizedMessages: ({ messages }: { messages: Message[] }) => {
+    renderedMessagesHistory.push(messages);
+    return (
+      <div data-testid="virtualized-messages">
+        {messages.map((m) => (
+          <div key={m.id}>{m.content}</div>
+        ))}
+      </div>
+    );
+  },
 }));
 
 const { promptFieldCalls } = vi.hoisted(() => ({
@@ -236,10 +244,12 @@ describe('TaskView', () => {
       taskMessagesMap: new Map([['task-1', mockMessages]]),
     });
     vi.mocked(useApi).mockReturnValue(mockApi);
+    renderedMessagesHistory.length = 0;
+    taskMessagesRef.current = mockMessages;
+    vi.mocked(useTaskMessages).mockImplementation(() => taskMessagesRef.current);
     vi.mocked(useSettingsStore).mockImplementation(((selector: (state: unknown) => unknown) =>
       selector({
         settings: {
-          fullMessageRendering: false,
           renderMarkdown: true,
           taskSettings: { contextCompactingThreshold: { percentage: 90, tokens: 100000 } },
         },
@@ -254,7 +264,6 @@ describe('TaskView', () => {
     vi.mocked(useProjectSettings).mockReturnValue({ projectSettings: { agentProfileId: 'default' } } as ReturnType<typeof useProjectSettings>);
     vi.mocked(useTask).mockReturnValue(mockTaskContext as ReturnType<typeof useTask>);
     vi.mocked(useOptimizedTaskState).mockReturnValue(mockTaskState);
-    vi.mocked(useTaskMessages).mockReturnValue(mockMessages);
     vi.mocked(useModelProviders).mockReturnValue(createMockModelProviderContext());
     vi.mocked(useAgents).mockReturnValue(createMockAgentsContext());
     vi.mocked(useResponsive).mockReturnValue(createMockResponsive());
@@ -350,6 +359,79 @@ describe('TaskView', () => {
       fireEvent.click(screen.getByText('Run Prompt'));
     });
     expect(mockApi.runPrompt).toHaveBeenCalledWith(projectDir, mockTask.id, 'hello', 'code', undefined, expect.any(String));
+  });
+
+  it('adds the optimistic user message and thinking indicator to the store once on submit', async () => {
+    render(
+      <TaskView
+        projectDir={projectDir}
+        task={mockTask}
+        updateTask={mockUpdateTask}
+        updateOptimisticTaskState={mockUpdateOptimisticTaskState}
+        inputHistory={[]}
+      />,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByText('Run Prompt'));
+    });
+
+    expect(mockTaskContext.setMessages).toHaveBeenCalledTimes(1);
+    const [taskId, updateMessages] = vi.mocked(mockTaskContext.setMessages).mock.calls[0];
+    expect(taskId).toBe(mockTask.id);
+    const nextMessages = updateMessages([]) as Message[];
+    expect(nextMessages).toHaveLength(2);
+    expect(nextMessages[0]).toMatchObject({ type: 'user', content: 'hello', isOptimistic: true });
+    expect(nextMessages[1]).toMatchObject({ type: 'loading' });
+  });
+
+  it('does not blink the optimistic user message across the rAF store flush', async () => {
+    const makeView = () => (
+      <TaskView
+        projectDir={projectDir}
+        task={mockTask}
+        updateTask={mockUpdateTask}
+        updateOptimisticTaskState={mockUpdateOptimisticTaskState}
+        inputHistory={[]}
+      />
+    );
+    const result = render(makeView());
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    renderedMessagesHistory.length = 0;
+    await act(async () => {
+      fireEvent.click(screen.getByText('Run Prompt'));
+    });
+
+    // Renders that happened before the store flush: an optimistic layer mounted ahead of the
+    // commit would show the user message here and then blink it away on revert.
+    const historyBeforeFlush = renderedMessagesHistory.slice();
+
+    // Emulate taskStore.setMessages' rAF-deferred flush committing the optimistic messages,
+    // then let useDeferredValue catch up across subsequent renders.
+    const [, updateMessages] = vi.mocked(mockTaskContext.setMessages).mock.calls[0];
+    await act(async () => {
+      taskMessagesRef.current = updateMessages(taskMessagesRef.current);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      result.rerender(makeView());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      result.rerender(makeView());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    const optimisticUserMessage = taskMessagesRef.current.find((message) => message.type === 'user');
+    expect(optimisticUserMessage).toBeDefined();
+
+    // The message must not be mounted before the store flush commits it...
+    expect(historyBeforeFlush.some((msgs) => msgs.some((message) => message.id === optimisticUserMessage!.id))).toBe(false);
+    // ...and once committed it must stay rendered (no appear/disappear blink).
+    const postFlushHistory = renderedMessagesHistory.slice(historyBeforeFlush.length);
+    expect(postFlushHistory.length).toBeGreaterThan(0);
+    expect(postFlushHistory.every((msgs) => msgs.some((message) => message.id === optimisticUserMessage!.id))).toBe(true);
   });
 
   it('saves an edited sole saved prompt without running it', async () => {

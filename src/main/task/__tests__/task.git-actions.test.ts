@@ -214,6 +214,7 @@ describe('Task - git actions', () => {
       getUncommittedFiles: vi.fn().mockResolvedValue({ count: 0, files: [] }),
       getRebaseState: vi.fn().mockResolvedValue({ inProgress: false, hasUnmergedPaths: false }),
       getProjectMainBranch: vi.fn().mockResolvedValue('main'),
+      getLastCommit: vi.fn().mockResolvedValue(undefined),
       checkWorktreeForUnmergedWork: vi.fn().mockResolvedValue({ unmergedCommitCount: 0, unmergedCommits: [], uncommittedFiles: [] }),
       checkForRebaseConflicts: vi.fn().mockResolvedValue(null),
     };
@@ -423,6 +424,16 @@ describe('Task - git actions', () => {
 
       expect(mockGitManager.getProjectMainBranch).not.toHaveBeenCalled();
       expect(status?.worktree?.targetBranch).toBe('develop');
+    });
+
+    it('includes the last commit info in the status', async () => {
+      mockGitManager.getLastCommit = vi.fn().mockResolvedValue({ hash: 'abc123', message: 'feat: add login' });
+      const worktreeTask = createTask('worktree', { baseBranch: 'main' });
+
+      const status = await worktreeTask.getTaskGitStatus();
+
+      expect(mockGitManager.getLastCommit).toHaveBeenCalledWith(worktreePath);
+      expect(status?.lastCommit).toEqual({ hash: 'abc123', message: 'feat: add login' });
     });
   });
 

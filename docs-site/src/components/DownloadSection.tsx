@@ -3,6 +3,7 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 import Link from '@docusaurus/Link';
 import type { Release } from '../../plugins/releases';
 import { AppleIcon, WindowsIcon, LinuxIcon, DownloadIcon } from './Icons';
+import { captureLandingEvent } from '../lib/posthog';
 import base from '../pages/index.module.css';
 import styles from './DownloadSection.module.css';
 
@@ -19,6 +20,8 @@ export const DownloadSection = () => {
     else if (ua.includes('Macintosh') && navigator.maxTouchPoints < 2) setPlatform('macOS');
     else if (ua.includes('Linux')) setPlatform('Linux');
   }, []);
+
+  const handleGitHubReleaseClick = () => captureLandingEvent('landing-download-clicked', { source: 'github' });
 
   return (
     <section id="download" className={styles.section} aria-labelledby="download-title">
@@ -41,12 +44,16 @@ export const DownloadSection = () => {
                     {platform === name && <small>Your OS</small>}
                   </h3>
                   <div className={styles.links}>
-                    {links.map(({ label, href }) => (
-                      <a key={href} href={href} aria-label={`Download AiderDesk for ${name}: ${label}`}>
-                        <DownloadIcon size={15} />
-                        {label}
-                      </a>
-                    ))}
+                    {links.map(({ label, href }) => {
+                      const handleDownloadClick = () =>
+                        captureLandingEvent('landing-download-clicked', { platform: name, installer: label });
+                      return (
+                        <a key={href} href={href} aria-label={`Download AiderDesk for ${name}: ${label}`} onClick={handleDownloadClick}>
+                          <DownloadIcon size={15} />
+                          {label}
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -57,6 +64,7 @@ export const DownloadSection = () => {
           <a
             className={downloads.length ? base.link : base.primary}
             href="https://github.com/magiksoft/aider-desk/releases/latest"
+            onClick={handleGitHubReleaseClick}
           >
             View release on GitHub ↗
           </a>

@@ -1,3 +1,16 @@
+@keyframes user-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .user-message-enter {
+    animation: user-message-enter 100ms ease-out;
+  }
+}
+
 [data-messages-area][data-message-style='clean'] {
   background-color: var(--color-bg-primary);
 }

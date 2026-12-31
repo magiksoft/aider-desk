@@ -2,6 +2,7 @@ import { PageMetadata } from '@docusaurus/theme-common';
 import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import Layout from '@theme/Layout';
 import { HeroSection } from '../components/HeroSection';
+import { PostHogPageView } from '../components/PostHogPageView';
 import { WorkflowSection } from '../components/WorkflowSection';
 import { ExtensionStory } from '../components/ExtensionStory';
 import { ProvidersSection } from '../components/ProvidersSection';
@@ -22,6 +23,7 @@ const Home = () => {
       wrapperClassName={styles.page}
     >
       <PageMetadata image="/img/home/share.jpg" />
+      <PostHogPageView />
       <main>
         <HeroSection />
         <WorkflowSection />

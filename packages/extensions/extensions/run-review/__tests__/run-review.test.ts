@@ -106,10 +106,53 @@ const setup = (worktree = false) => {
   };
 };
 
+const setupChild = () => {
+  const parentTask = {
+    data: { id: 'parent', baseDir: '/project', name: 'Search', state: 'READY_FOR_REVIEW' },
+    runPrompt: vi.fn().mockResolvedValue([]),
+    addLogMessage: vi.fn(),
+  };
+  const child = {
+    data: {
+      id: 'child',
+      baseDir: '/project',
+      parentId: 'parent',
+      name: 'Review: Search',
+      state: 'READY_FOR_IMPLEMENTATION',
+      metadata: { runReview: true },
+    },
+    getContextMessages: vi.fn(async () => [
+      { role: 'user', content: 'Review the changes.' },
+      {
+        role: 'assistant',
+        content:
+          '## Findings\n\n- [Critical] Crash on empty input in src/search.ts:12\n- [High] Missing regression test for casing in src/search.ts:40\n  Detail line for the missing test\n- [Low] Typo in README',
+      },
+    ]),
+    addLogMessage: vi.fn(),
+  };
+  const project = {
+    baseDir: '/project',
+    getAgentProfiles: vi.fn(() => []),
+    getTask: vi.fn((id: string) => (id === 'parent' ? parentTask : null)),
+  };
+  const context = {
+    getProjectContext: () => project,
+    getProjectDir: () => '/project',
+    getTaskContext: () => child,
+    triggerUIDataRefresh: vi.fn(),
+  } as unknown as ExtensionContext;
+  const extension = new RunReview();
+  const execute = (action: string, ...args: unknown[]) => extension.executeUIExtensionAction('run-review-actions', action, args, context);
+  return { extension, execute, context, project, child, parentTask };
+};
+
 describe('Run review', () => {
   it.each([false, true])('reviews the exact dirty checkout in autonomous mode using the first user prompt (worktree: %s)', async (worktree) => {
     const { project, child, parent, execute, git } = setup(worktree);
     expect(await execute()).toEqual({ taskId: 'child' });
+    expect(child.updateTask).toHaveBeenCalledWith(expect.objectContaining({ metadata: { runReview: true } }));
+    expect(child.data.metadata).toEqual({ runReview: true });
     expect(project.createTask).toHaveBeenCalledWith({
       parentId: 'parent',
       name: 'Review: Search',
@@ -308,6 +351,31 @@ describe('Run review', () => {
     });
   });
 
+  it('upgrades stored legacy default prompts to the current default and keeps custom prompts', () => {
+    const { root, project } = setup();
+    const path = join(root, 'config.json');
+    const legacy = 'Review the changes in this checkout against the task request. Look for correctness issues, regressions, edge cases, and missing tests. Report concrete findings in severity order with file and line references. Do not edit files.';
+    writeFileSync(
+      path,
+      JSON.stringify({
+        [project.baseDir]: {
+          defaultAction: { agentProfileId: 'reviewer', modelId: '', prompt: legacy },
+          actions: [
+            { label: 'Old default', agentProfileId: '', modelId: '', prompt: legacy },
+            { label: 'Custom', agentProfileId: '', modelId: '', prompt: 'Check security only.' },
+          ],
+        },
+      }),
+    );
+    expect(loadConfig(path, project.baseDir)).toEqual({
+      defaultAction: { agentProfileId: 'reviewer', modelId: '', prompt: DEFAULT_REVIEW_PROMPT },
+      actions: [
+        { label: 'Old default', agentProfileId: '', modelId: '', prompt: DEFAULT_REVIEW_PROMPT },
+        { label: 'Custom', agentProfileId: '', modelId: '', prompt: 'Check security only.' },
+      ],
+    });
+  });
+
   it('returns project agent profiles from getConfigData', async () => {
     const { extension, context } = setup();
     const data = await extension.getConfigData(context);
@@ -333,5 +401,71 @@ describe('Run review', () => {
     expect(child.runCustomCommand).toHaveBeenCalledWith('workflow', ['verify'], 'agent');
     expect(parent.getContextMessages).not.toHaveBeenCalled();
     expect(child.runPrompt).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send findings', () => {
+  it('sends the whole report to the parent and runs its agent', async () => {
+    const { execute, parentTask } = setupChild();
+    expect(await execute('send-findings', 'all')).toEqual({ sent: true, findings: 3 });
+    const [prompt, mode] = parentTask.runPrompt.mock.calls[0];
+    expect(mode).toBe('agent');
+    expect(prompt).toContain('Review findings from the "Review: Search" review task');
+    expect(prompt).toContain('[Critical] Crash on empty input in src/search.ts:12');
+    expect(prompt).toContain('[Low] Typo in README');
+    expect(prompt).toContain('Address these findings, or explain why each one does not apply.');
+  });
+
+  it.each([
+    ['Critical', ['[Critical]'], ['[High]', '[Low]']],
+    ['High', ['[Critical]', '[High]'], ['[Low]']],
+    ['Low', ['[Critical]', '[High]', '[Low]'], []],
+  ])('filters findings by minimum severity (%s and above)', async (filter, included, excluded) => {
+    const { execute, parentTask } = setupChild();
+    expect(await execute('send-findings', filter)).toEqual({ sent: true, findings: included.length });
+    const [prompt] = parentTask.runPrompt.mock.calls[0];
+    expect(prompt).toContain(`severity ${filter} and above`);
+    for (const part of included) expect(prompt).toContain(part);
+    for (const part of excluded) expect(prompt).not.toContain(part);
+  });
+
+  it('falls back to all findings for unknown filters and rejects missing parents, empty reports, and non-review tasks', async () => {
+    const { execute, project, child, parentTask } = setupChild();
+    expect(await execute('send-findings', 'Bogus')).toEqual({ sent: true, findings: 3 });
+    project.getTask.mockReturnValueOnce(null);
+    expect(await execute('send-findings', 'High')).toHaveProperty('error');
+    child.getContextMessages.mockResolvedValueOnce([]);
+    expect(await execute('send-findings', 'all')).toHaveProperty('error');
+    child.data.metadata = {};
+    expect(await execute('send-findings', 'all')).toHaveProperty('error');
+    expect(parentTask.runPrompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects severity filters when the report has no tagged findings', async () => {
+    const { execute, child, parentTask } = setupChild();
+    child.getContextMessages.mockResolvedValue([{ role: 'assistant', content: 'No issues found.' }]);
+    expect(await execute('send-findings', 'High')).toHaveProperty('error');
+    expect(await execute('send-findings', 'all')).toEqual({ sent: true, findings: 0 });
+    expect(parentTask.runPrompt).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes the reviewed parent and detected severities to the UI', async () => {
+    const { extension, context, project } = setupChild();
+    const data = await extension.getUIExtensionData('run-review-actions', context);
+    expect(data.reviewOf).toEqual({
+      parentTaskId: 'parent',
+      parentName: 'Search',
+      parentState: 'READY_FOR_REVIEW',
+      severityCounts: { Critical: 1, High: 1, Low: 1 },
+    });
+    project.getTask.mockReturnValueOnce(null);
+    const missing = await extension.getUIExtensionData('run-review-actions', context);
+    expect(missing.reviewOf).toEqual({ parentTaskId: 'parent', parentName: '', parentState: '', severityCounts: {} });
+  });
+
+  it('returns plain config data for tasks that are not review children', async () => {
+    const { extension, context } = setup();
+    const data = await extension.getUIExtensionData('run-review-actions', context);
+    expect(data.reviewOf).toBeUndefined();
   });
 });

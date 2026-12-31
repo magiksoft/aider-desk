@@ -1,0 +1,40 @@
+{
+  "name": "@aiderdesk/acp-client",
+  "version": "0.1.1",
+  "description": "Agent Client Protocol provider adapter for AiderDesk extensions",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "vitest run --no-color"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "1.9.0",
+    "@ai-sdk/provider": "4.0.41",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "ai": "7.1.7",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@aiderdesk/extensions": "0.48.0",
+    "@types/node": "22.19.15",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

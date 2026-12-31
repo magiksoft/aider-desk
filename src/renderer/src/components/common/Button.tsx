@@ -5,7 +5,7 @@ import { Tooltip } from '@/components/ui/Tooltip';
 
 export type ButtonVariant = 'contained' | 'text' | 'outline';
 export type ButtonColor = 'primary' | 'secondary' | 'tertiary' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'xs';
+export type ButtonSize = 'sm' | 'md' | 'xs' | '2xs';
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'color' | 'onClick'> & {
   ref?: Ref<HTMLButtonElement>;
@@ -49,6 +49,7 @@ const sizeClasses: Record<ButtonSize, string> = {
   md: 'px-4 py-2 text-base',
   sm: 'px-2.5 py-1.5 text-sm rounded-md',
   xs: 'px-2 py-1 text-xs rounded',
+  '2xs': 'px-1.5 py-0.5 text-2xs rounded',
 };
 
 export const Button = ({

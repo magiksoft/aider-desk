@@ -19,7 +19,7 @@ import { useResponsive } from '@/hooks/useResponsive';
 import { useOS } from '@/hooks/useOS';
 import { ExtensionComponentWrapper } from '@/components/extensions/ExtensionComponentWrapper';
 import { ProjectTabGroupHeader } from '@/components/project/ProjectTabGroupHeader';
-import { ProjectTabGroupDialog } from '@/components/project/ProjectTabGroupDialog';
+import { GroupDialog } from '@/components/project/GroupDialog';
 import { ProjectTabContent } from '@/components/project/ProjectTabContent';
 import { SortableProjectTab } from '@/components/project/SortableProjectTab';
 
@@ -346,11 +346,11 @@ export const ProjectTabs = ({
         <ExtensionComponentWrapper placement="header-left" projectDir={extensionProjectDir} />
       </TabList>
       {groupEditor && (
-        <ProjectTabGroupDialog
+        <GroupDialog
           key={'group' in groupEditor ? groupEditor.group.id : groupEditor.projectDir}
           initialName={'group' in groupEditor ? groupEditor.group.name : (groupEditor.projectDir.split(/[\\/]/).pop() || '').slice(0, 64)}
           initialColor={'group' in groupEditor ? groupEditor.group.color : DEFAULT_PROJECT_TAB_GROUP_COLOR}
-          editing={'group' in groupEditor}
+          title={t('group' in groupEditor ? 'projectTabs.groups.edit' : 'projectTabs.groups.create')}
           pending={groupUpdatePending}
           onSave={handleSaveGroup}
           onCancel={handleCloseEditor}

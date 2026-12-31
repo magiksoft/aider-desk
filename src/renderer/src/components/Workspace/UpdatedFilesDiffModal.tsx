@@ -64,7 +64,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   const [isFilesDrawerOpen, openFilesDrawer, closeFilesDrawer] = useBooleanState();
   const [isCommentsDrawerOpen, openCommentsDrawer, closeCommentsDrawer] = useBooleanState();
 
-  const [currentFile, setCurrentFile] = useState<UpdatedFile | null>(initialFile);
+  const [selectedFile, setSelectedFile] = useState<Pick<UpdatedFile, 'path' | 'commitHash'> | null>(initialFile);
   const [diffViewMode, setDiffViewMode] = useLocalStorage<DiffViewMode>('updated-files-diff-view-mode', DiffViewMode.SideBySide);
   const [activeLineInfo, setActiveLineInfo] = useState<{
     lineKey: string;
@@ -94,12 +94,8 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const programmaticScrollRef = useRef(false);
   const isScrollDrivenUpdateRef = useRef(false);
-
-  // Full file context for the current file (single-file view), loaded on demand via the header button.
-  // Tracks which file is expanded so switching files collapses automatically.
-  const { contents: currentFileContents, loading: contentsLoading, load: loadCurrentFileContents } = useUpdatedFileContents(baseDir, taskId, currentFile);
-  // Lazily fetched diff for the current file (single-file view)
-  const currentFileDiff = useUpdatedFileDiff(baseDir, taskId, currentFile);
+  const lastCommitPrefillRef = useRef<string | null>(null);
+  const amendRequestIdRef = useRef(0);
 
   // Sort each group's files to match the sidebar tree order so the all-files view,
   // navigation and scroll spy agree with the sidebar
@@ -152,14 +148,21 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   // Find the position of a file in the flat list, matching by path and commitHash.
   // When commitHash is undefined/null, the file belongs to the uncommitted group.
   const findFilePosition = useCallback(
-    (file: UpdatedFile): number => {
+    (file: Pick<UpdatedFile, 'path' | 'commitHash'>): number => {
       return flatFiles.findIndex((f) => f.path === file.path && f.commitHash === file.commitHash);
     },
     [flatFiles],
   );
 
-  // Derive current position from the active file object
-  const currentPosition = currentFile ? findFilePosition(currentFile) : -1;
+  const currentPosition = selectedFile && flatFiles.length > 0 ? Math.max(0, findFilePosition(selectedFile)) : -1;
+  const currentFile = flatFiles[currentPosition] ?? null;
+  const currentFileDiff = useUpdatedFileDiff(baseDir, taskId, currentFile, !isAllFilesView);
+  const {
+    contents: currentFileContents,
+    loading: contentsLoading,
+    expanded: showFullContext,
+    toggle: handleToggleExpandContext,
+  } = useUpdatedFileContents(baseDir, taskId, currentFile);
 
   // Cumulative file counts per group for rendering offsets in all-files view
   const groupFileOffsets = useMemo(() => {
@@ -184,14 +187,14 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
   const handlePrevious = useCallback(() => {
     if (currentPosition > 0) {
-      setCurrentFile(flatFiles[currentPosition - 1]);
+      setSelectedFile(flatFiles[currentPosition - 1]);
       resetLineState();
     }
   }, [currentPosition, flatFiles, resetLineState]);
 
   const handleNext = useCallback(() => {
     if (currentPosition >= 0 && currentPosition < flatFiles.length - 1) {
-      setCurrentFile(flatFiles[currentPosition + 1]);
+      setSelectedFile(flatFiles[currentPosition + 1]);
       resetLineState();
     }
   }, [currentPosition, flatFiles, resetLineState]);
@@ -351,6 +354,36 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
     }
   }, [api, baseDir, taskId, selectedFiles]);
 
+  const handleAmendChange = useCallback(
+    (checked: boolean) => {
+      setAmend(checked);
+      const requestId = ++amendRequestIdRef.current;
+      if (!checked) {
+        const prefill = lastCommitPrefillRef.current;
+        if (prefill) {
+          setCommitMessage((prev) => (prev === prefill ? '' : prev));
+          lastCommitPrefillRef.current = null;
+        }
+        return;
+      }
+      void (async () => {
+        try {
+          const status = await api.getTaskGitStatus(baseDir, taskId);
+          const message = status?.lastCommit?.message;
+          if (!message || amendRequestIdRef.current !== requestId) {
+            return;
+          }
+          lastCommitPrefillRef.current = message;
+          setCommitMessage((prev) => (prev.trim() ? prev : message));
+        } catch (error) {
+          // eslint-disable-next-line no-console
+          console.error('Failed to load last commit message:', error);
+        }
+      })();
+    },
+    [api, baseDir, taskId],
+  );
+
   const handleCommit = useCallback(async () => {
     // Allow empty message only when amending
     if (!commitMessage.trim() && !amend) {
@@ -367,6 +400,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
       );
       setCommitMessage('');
       setAmend(false);
+      lastCommitPrefillRef.current = null;
       setSkipGitHooks(false);
       onClose();
     } catch (error) {
@@ -440,7 +474,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
         } else {
           element.scrollIntoView({ block: 'start' });
         }
-        setCurrentFile(flatFiles[pos]);
+        setSelectedFile(flatFiles[pos]);
       }
     },
     [flatFiles, findFilePosition, isAllFilesView],
@@ -448,7 +482,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
   const handleFileSelect = useCallback(
     (file: UpdatedFile) => {
-      setCurrentFile(file);
+      setSelectedFile(file);
       resetLineState();
       if (isAllFilesView) {
         scrollToFile(file);
@@ -488,20 +522,6 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   // On mobile, side-by-side diffs are unusable at phone width, so force the unified view.
   const effectiveDiffViewMode = isMobile ? DiffViewMode.Unified : diffViewMode || DiffViewMode.SideBySide;
 
-  // Tracks which file is expanded so switching files collapses automatically.
-  const [expandedFileKey, setExpandedFileKey] = useState<string | null>(null);
-  const currentFileKey = currentFile ? `${currentFile.commitHash ?? 'uncommitted'}:${currentFile.path}` : null;
-  const showFullContext = expandedFileKey !== null && expandedFileKey === currentFileKey;
-
-  const handleToggleExpandContext = useCallback(() => {
-    if (!showFullContext) {
-      loadCurrentFileContents();
-      setExpandedFileKey(currentFileKey);
-    } else {
-      setExpandedFileKey(null);
-    }
-  }, [showFullContext, loadCurrentFileContents, currentFileKey]);
-
   const handleLoadLargeDiff = useCallback(() => {
     currentFileDiff.load();
   }, [currentFileDiff]);
@@ -528,7 +548,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
   // Sync currentFile when initialFile prop changes (user clicks a different file)
   useEffect(() => {
     if (initialFile) {
-      setCurrentFile(initialFile);
+      setSelectedFile(initialFile);
     }
   }, [initialFile]);
 
@@ -580,7 +600,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
       if (bestIdx !== -1) {
         isScrollDrivenUpdateRef.current = true;
-        setCurrentFile(flatFiles[bestIdx]);
+        setSelectedFile(flatFiles[bestIdx]);
       }
     };
 
@@ -590,7 +610,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
   useEffect(() => {
     resetLineState();
-  }, [resetLineState, currentFile]);
+  }, [resetLineState, currentFile?.path, currentFile?.commitHash]);
 
   // Whether data is in flat mode (single group with no commit hashes)
   const isFlatMode = orderedGroups.length === 1 && !orderedGroups[0].commitHash;
@@ -993,7 +1013,7 @@ export const UpdatedFilesDiffModal = ({ groups, initialFile, onClose, baseDir, t
 
             <div className="flex items-center justify-between w-full gap-4 flex-wrap gap-y-2">
               <div className="flex items-center gap-4 flex-wrap gap-y-2">
-                <Checkbox checked={amend} onChange={setAmend} label={t('contextFiles.amend')} tooltip={t('contextFiles.amendTooltip')} size="xs" />
+                <Checkbox checked={amend} onChange={handleAmendChange} label={t('contextFiles.amend')} tooltip={t('contextFiles.amendTooltip')} size="xs" />
                 <Checkbox
                   checked={skipGitHooks}
                   onChange={setSkipGitHooks}

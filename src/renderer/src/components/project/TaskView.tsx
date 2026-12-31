@@ -16,19 +16,7 @@ import {
   TodoItem,
   UserMessage,
 } from '@common/types';
-import {
-  forwardRef,
-  startTransition,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useOptimistic,
-  useRef,
-  useState,
-  useTransition,
-} from 'react';
+import { forwardRef, useCallback, useDeferredValue, useEffect, useImperativeHandle, useMemo, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ResizableBox, ResizeCallbackData } from 'react-resizable';
 import { clsx } from 'clsx';
@@ -41,7 +29,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { useSidebarWidth } from './useSidebarWidth';
 
 import { Tooltip } from '@/components/ui/Tooltip';
-import { Messages, MessagesRef } from '@/components/message/Messages';
 import { VirtualizedMessages, VirtualizedMessagesRef } from '@/components/message/VirtualizedMessages';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useProjectSettings } from '@/contexts/ProjectSettingsContext';
@@ -121,7 +108,6 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     ref,
   ) => {
     const { t } = useTranslation();
-    const fullMessageRendering = useSettingsStore((state) => state.settings?.fullMessageRendering);
     const renderMarkdown = useSettingsStore((state) => state.settings?.renderMarkdown);
     const showTaskStateActions = useSettingsStore((state) => state.settings?.taskSettings?.showTaskStateActions);
     const defaultMode = useSettingsStore((state) => state.settings?.taskSettings?.defaultProjectMode);
@@ -153,8 +139,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     const autocompletionWords = useTaskAutocompletionWords(getTaskDir(task));
 
     const messages = useTaskMessages(task.id);
-    const deferredMessages = useDeferredValue(messages);
-    const [displayedMessages, setDisplayedMessages] = useOptimistic(deferredMessages);
+    const displayedMessages = useDeferredValue(messages);
     const messagesPending = task.updatedAt && messages.length !== displayedMessages.length;
 
     // On first mount, defer the heavy message list until after the shell has painted: the first
@@ -202,7 +187,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
     const promptFieldRef = useRef<PromptFieldRef>(null);
     const projectTopBarRef = useRef<TaskBarRef>(null);
     const taskControlBarRef = useRef<TaskControlBarRef>(null);
-    const messagesRef = useRef<MessagesRef | VirtualizedMessagesRef>(null);
+    const messagesRef = useRef<VirtualizedMessagesRef>(null);
     const terminalViewRef = useRef<TerminalViewRef | null>(null);
     const activeAgentProfile = useActiveAgentProfile(task, projectDir);
 
@@ -408,25 +393,23 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
       } else {
         const userMessageId = !question && !inProgress ? uuidv4() : undefined;
         if (userMessageId) {
-          startTransition(() => {
-            // OPTIMISTIC: Add user message immediately before backend response
-            const optimisticUserMessage = {
-              id: userMessageId,
-              type: 'user',
-              content: prompt,
-              images,
-              isOptimistic: true,
-            } satisfies UserMessage;
-            // OPTIMISTIC: Show the thinking indicator right away; the server-side loading event
-            // replaces it in place, and the first response chunk or a log event removes it.
-            const optimisticLoadingMessage = {
-              id: uuidv4(),
-              type: 'loading',
-              content: t('messages.thinking'),
-            } satisfies LoadingMessage;
-            setMessages(task.id, (prevMessages) => [...prevMessages, optimisticUserMessage, optimisticLoadingMessage]);
-            setDisplayedMessages([...displayedMessages, optimisticUserMessage, optimisticLoadingMessage]);
-          });
+          // OPTIMISTIC: Add user message immediately before backend response. The store flushes
+          // on the next animation frame, before paint, so the block mounts once without blinking.
+          const optimisticUserMessage = {
+            id: userMessageId,
+            type: 'user',
+            content: prompt,
+            images,
+            isOptimistic: true,
+          } satisfies UserMessage;
+          // OPTIMISTIC: Show the thinking indicator right away; the server-side loading event
+          // replaces it in place, and the first response chunk or a log event removes it.
+          const optimisticLoadingMessage = {
+            id: uuidv4(),
+            type: 'loading',
+            content: t('messages.thinking'),
+          } satisfies LoadingMessage;
+          setMessages(task.id, (prevMessages) => [...prevMessages, optimisticUserMessage, optimisticLoadingMessage]);
         }
         api.runPrompt(projectDir, task.id, prompt, currentMode, images, userMessageId);
       }
@@ -828,7 +811,7 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
       });
     }, []);
 
-    const setMessagesRef = useCallback((node: MessagesRef | VirtualizedMessagesRef | null) => {
+    const setMessagesRef = useCallback((node: VirtualizedMessagesRef | null) => {
       messagesRef.current = node;
     }, []);
 
@@ -884,44 +867,24 @@ export const TaskView = forwardRef<TaskViewRef, Props>(
                 />
               ) : (
                 <>
-                  {fullMessageRendering ? (
-                    <Messages
-                      ref={setMessagesRef}
-                      baseDir={projectDir}
-                      taskId={task.id}
-                      inProgress={inProgress}
-                      messages={visibleMessages}
-                      allFiles={allFiles}
-                      renderMarkdown={renderMarkdown!}
-                      onContainerRef={setSearchContainer}
-                      removeMessage={handleRemoveMessage}
-                      removeGroup={handleRemoveGroup}
-                      redoUserPrompt={handleRedoUserPrompt}
-                      editUserMessage={handleEditUserMessage}
-                      onInterrupt={handleInterruptResponse}
-                      onForkFromMessage={handleForkFromMessage}
-                      onRemoveUpToMessage={handleRemoveUpToMessage}
-                    />
-                  ) : (
-                    <VirtualizedMessages
-                      ref={setMessagesRef}
-                      isActive={isActive && isProjectActive}
-                      baseDir={projectDir}
-                      taskId={task.id}
-                      inProgress={inProgress}
-                      messages={visibleMessages}
-                      allFiles={allFiles}
-                      renderMarkdown={renderMarkdown!}
-                      onContainerRef={setSearchContainer}
-                      removeMessage={handleRemoveMessage}
-                      removeGroup={handleRemoveGroup}
-                      redoUserPrompt={handleRedoUserPrompt}
-                      editUserMessage={handleEditUserMessage}
-                      onInterrupt={handleInterruptResponse}
-                      onForkFromMessage={handleForkFromMessage}
-                      onRemoveUpToMessage={handleRemoveUpToMessage}
-                    />
-                  )}
+                  <VirtualizedMessages
+                    ref={setMessagesRef}
+                    isActive={isActive && isProjectActive}
+                    baseDir={projectDir}
+                    taskId={task.id}
+                    inProgress={inProgress}
+                    messages={visibleMessages}
+                    allFiles={allFiles}
+                    renderMarkdown={renderMarkdown!}
+                    onContainerRef={setSearchContainer}
+                    removeMessage={handleRemoveMessage}
+                    removeGroup={handleRemoveGroup}
+                    redoUserPrompt={handleRedoUserPrompt}
+                    editUserMessage={handleEditUserMessage}
+                    onInterrupt={handleInterruptResponse}
+                    onForkFromMessage={handleForkFromMessage}
+                    onRemoveUpToMessage={handleRemoveUpToMessage}
+                  />
                 </>
               )}
             </div>

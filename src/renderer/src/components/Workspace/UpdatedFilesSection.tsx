@@ -10,6 +10,7 @@ import { RiEyeLine, RiEyeOffLine } from 'react-icons/ri';
 
 import { createFileTree, normalizePath } from './types';
 import { SectionLoading } from './SectionLoading';
+import { UpdatedFilesActionsFooter } from './UpdatedFilesActionsFooter';
 import { SectionContent } from './SectionContent';
 import { UpdatedFilesDiffModal } from './UpdatedFilesDiffModal';
 import { groupFilesByCommit, UNCOMMITTED_GROUP_ID } from './group-files';
@@ -100,6 +101,7 @@ type Props = {
   visitedSections: Set<string>;
   onToggle: () => void;
   taskName?: string;
+  hasLastMergeState?: boolean;
   editMode?: boolean;
   isHidden?: boolean;
   onToggleHidden?: () => void;
@@ -117,6 +119,7 @@ export const UpdatedFilesSectionComponent = ({
   visitedSections,
   onToggle,
   taskName,
+  hasLastMergeState,
   editMode,
   isHidden,
   onToggleHidden,
@@ -580,6 +583,8 @@ export const UpdatedFilesSectionComponent = ({
               <div className="absolute inset-0 flex items-center justify-center text-center text-text-muted text-2xs">{t('common.noFiles')}</div>
             )}
           </div>
+
+          {!editMode && <UpdatedFilesActionsFooter baseDir={baseDir} taskId={taskId} taskDir={taskDir} hasLastMergeState={hasLastMergeState} />}
         </Activity>
       </motion.div>
 

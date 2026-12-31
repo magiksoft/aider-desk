@@ -1301,8 +1301,6 @@
       "style": "Nachrichtenstil",
       "styleFull": "Vollständig",
       "styleClean": "Schlicht",
-      "fullMessageRendering": "Vollständiges Nachrichten-Rendering verwenden (veraltet)",
-      "fullMessageRenderingTooltip": "Rendert alle Nachrichten im DOM ohne Virtualisierung. Kann die Leistung bei großen Konversationsverläufen beeinträchtigen.",
       "messageMap": "Nachrichtenkarte anzeigen"
     },
     "memory": {
@@ -2295,6 +2293,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Angeheftet",
+      "create": "Neue Aufgabengruppe",
+      "edit": "Aufgabengruppe bearbeiten",
+      "createNew": "Neue Gruppe erstellen",
+      "createTask": "Aufgabe in {{name}} erstellen",
+      "move": "In Gruppe verschieben",
+      "up": "Nach oben",
+      "down": "Nach unten",
+      "delete": "Gruppe löschen",
+      "actions": "Aktionen für {{name}}"
+    },
     "title": "Aufgaben",
     "noTasks": "Keine Aufgaben verfügbar",
     "deleteTask": "Aufgabe löschen",
@@ -2422,6 +2432,8 @@
     "mergeIntoBranch": "In Zweig zusammenführen...",
     "squashIntoBranch": "Squash & Merge in Zweig...",
     "applyUncommittedChanges": "Nicht committete Änderungen anwenden",
+    "mergeAndSwitchToLocal": "Zusammenführen und zu lokal wechseln",
+    "revertLastMerge": "Letzten Merge zurücksetzen",
     "mergeIntoBranchTooltip": "Führt alle Commits und nicht committeten Änderungen aus diesem Worktree in einen Zielzweig zusammen (erstellt einen Merge-Commit).",
     "squashIntoBranchTooltip": "Kombiniert alle Worktree-Commits und nicht committeten Änderungen zu einem einzigen neuen Commit auf einem Zielzweig.",
     "applyUncommittedChangesTooltip": "Wendet nur die nicht committeten Änderungen aus diesem Worktree auf den im Projektverzeichnis aktuell ausgecheckten Zweig an, ohne Commits zusammenzuführen.",

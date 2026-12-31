@@ -3,7 +3,12 @@
   const [draft, setDraft] = React.useState(null);
   const [pending, setPending] = React.useState(null);
   const [error, setError] = React.useState('');
-  if (task?.state !== 'READY_FOR_REVIEW' || !data) return null;
+  if (!data) return null;
+
+  const reviewOf = data.reviewOf;
+  const canSend = reviewOf && (task?.state === 'READY_FOR_REVIEW' || task?.state === 'READY_FOR_IMPLEMENTATION');
+  const canRun = !reviewOf && task?.state === 'READY_FOR_REVIEW';
+  if (!canRun && !canSend) return null;
 
   const { actions = [], Editor, projectDir } = data;
   const { SplitButton, ConfirmDialog } = ui;
@@ -26,6 +31,42 @@
       setBusy(false);
     }
   };
+  if (canSend) {
+    const severities = ['Critical', 'High', 'Medium', 'Low'];
+    const counts = reviewOf.severityCounts ?? {};
+    const cumulative = (severity) =>
+      severities.slice(0, severities.indexOf(severity) + 1).reduce((sum, item) => sum + (counts[item] ?? 0), 0);
+    const send = (filter) => {
+      close();
+      return submit('send-findings', filter);
+    };
+    const menu = severities.map((severity) => ({
+      id: severity,
+      label: `${severity} and above (${cumulative(severity)})`,
+      disabled: cumulative(severity) === 0,
+      onClick: () => send(severity),
+    }));
+    return (
+      <>
+        <SplitButton
+          size="xs"
+          variant="outline"
+          className="whitespace-nowrap"
+          onClick={() => send('all')}
+          actions={menu}
+          menuLabel="Filter findings"
+          disabled={busy}
+        >
+          Send findings
+        </SplitButton>
+        {error && (
+          <span role="alert" className="text-error text-xs">
+            {error}
+          </span>
+        )}
+      </>
+    );
+  }
   const run = () => submit('run');
   const save = () =>
     submit('save', {

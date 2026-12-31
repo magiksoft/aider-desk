@@ -223,7 +223,7 @@ describe('GitManager - untracked files', () => {
     vi.clearAllMocks();
     gitManager = new GitManager();
     vi.spyOn(gitManager, 'isGitRepository').mockResolvedValue(true);
-    (lstatSync as Mock).mockReturnValue({ isSymbolicLink: () => false, isDirectory: () => false });
+    (lstatSync as Mock).mockReturnValue({ isSymbolicLink: () => false, isDirectory: () => false, mtimeMs: 1234 });
     (fs.default.access as Mock).mockResolvedValue(undefined);
     (fs.default.readFile as Mock).mockResolvedValue(Buffer.from('updated'));
   });
@@ -243,7 +243,7 @@ describe('GitManager - untracked files', () => {
     const result = await gitManager.getUpdatedFiles(testPath);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toMatchObject({ path: 'src/modified.ts' });
+    expect(result[0]).toMatchObject({ path: 'src/modified.ts', mtimeMs: 1234 });
     expect(result[0].isUntracked).toBeUndefined();
   });
 
@@ -262,6 +262,7 @@ describe('GitManager - untracked files', () => {
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({
       path: 'src/new file.ts',
+      mtimeMs: 1234,
       additions: 2,
       deletions: 0,
       diff: '',

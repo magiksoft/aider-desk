@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GroupMessage, Message, MessageViewMode, ResponseMessage, ToolMessage } from '@common/types';
 
-import { Messages } from '../Messages';
 import { VirtualizedMessages } from '../VirtualizedMessages';
 import { GroupMessageBlock } from '../GroupMessageBlock';
 
@@ -51,20 +50,17 @@ describe('Message view mode integration', () => {
     settings.messageViewMode = MessageViewMode.Full;
   });
 
-  it.each([
-    { name: 'regular', Component: Messages },
-    { name: 'virtualized', Component: VirtualizedMessages },
-  ])('switches $name lists between full, compact and Zen without changing history', ({ Component }) => {
-    const { rerender } = render(<Component {...props} messages={messages} inProgress={false} />);
+  it('switches the virtualized list between full, compact and Zen without changing history', () => {
+    const { rerender } = render(<VirtualizedMessages {...props} messages={messages} inProgress={false} />);
     expect(renderedTypes()).toEqual(['user', 'response', 'tool', 'response']);
     settings.messageViewMode = MessageViewMode.Compact;
-    rerender(<Component {...props} messages={[...messages]} inProgress={false} />);
+    rerender(<VirtualizedMessages {...props} messages={[...messages]} inProgress={false} />);
     expect(renderedTypes()).toEqual(['user', 'assistant-group', 'response']);
     settings.messageViewMode = MessageViewMode.Zen;
-    rerender(<Component {...props} messages={[...messages]} inProgress={false} />);
+    rerender(<VirtualizedMessages {...props} messages={[...messages]} inProgress={false} />);
     expect(renderedTypes()).toEqual(['user', 'zen-group']);
     settings.messageViewMode = MessageViewMode.Full;
-    rerender(<Component {...props} messages={[...messages]} inProgress={false} />);
+    rerender(<VirtualizedMessages {...props} messages={[...messages]} inProgress={false} />);
     expect(renderedTypes()).toEqual(['user', 'response', 'tool', 'response']);
     expect(messages).toHaveLength(4);
   });

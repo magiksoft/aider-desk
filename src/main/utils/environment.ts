@@ -287,6 +287,7 @@ export const getDefaultProjectSettings = (
   if (activeProject) {
     return {
       ...activeProject.settings,
+      taskGroups: undefined,
       aider: undefined,
     };
   }

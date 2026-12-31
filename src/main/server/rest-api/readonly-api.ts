@@ -136,7 +136,6 @@ export class ReadonlyApi extends BaseApi {
             font: settings.font ?? 'Sono',
             fontSize: settings.fontSize ?? 16,
             renderMarkdown: settings.renderMarkdown,
-            fullMessageRendering: settings.fullMessageRendering,
             messageViewMode: settings.messageViewMode,
             messageStyle: settings.messageStyle,
             showMessageMap: settings.showMessageMap ?? true,

@@ -45,12 +45,22 @@ const setup = () => ({
     ],
   },
   ui: {
-    SplitButton: ({ children, onClick, actions }: { children: ReactNode; onClick: () => void; actions: { label: string; onClick: () => void }[] }) =>
+    SplitButton: ({
+      children,
+      onClick,
+      actions,
+      disabled,
+    }: {
+      children: ReactNode;
+      onClick: () => void;
+      actions: { label: string; onClick: () => void; disabled?: boolean }[];
+      disabled?: boolean;
+    }) =>
       createElement(
         'div',
         null,
-        createElement('button', { onClick }, children),
-        ...actions.map((item) => createElement('button', { onClick: item.onClick }, item.label)),
+        createElement('button', { onClick, disabled }, children),
+        ...actions.map((item) => createElement('button', { onClick: item.onClick, disabled: item.disabled }, item.label)),
       ),
     ConfirmDialog: ({
       children,
@@ -181,5 +191,59 @@ describe('review menu', () => {
         ],
       }),
     );
+  });
+});
+
+describe('send findings', () => {
+  const reviewData = {
+    projectDir: '/project',
+    reviewOf: {
+      parentTaskId: 'parent',
+      parentName: 'Search',
+      parentState: 'READY_FOR_REVIEW',
+      severityCounts: { Critical: 1, High: 2, Low: 1 },
+    },
+  };
+
+  it('replaces Run review with Send findings on review child tasks', () => {
+    const props = setup();
+    render(createElement(Actions, { ...props, data: { ...props.data, ...reviewData } }));
+    expect(screen.queryByText('Run review')).toBeNull();
+    expect(screen.getByText('Send findings')).toBeTruthy();
+    expect(screen.getByText('High and above (3)')).toBeTruthy();
+  });
+
+  it('sends all findings on click and filtered findings from the menu', async () => {
+    const props = setup();
+    render(createElement(Actions, { ...props, data: { ...props.data, ...reviewData } }));
+    fireEvent.click(screen.getByText('Send findings'));
+    await waitFor(() => expect(props.executeExtensionAction).toHaveBeenCalledWith('send-findings', 'all'));
+    fireEvent.click(screen.getByText('Medium and above (3)'));
+    await waitFor(() => expect(props.executeExtensionAction).toHaveBeenCalledWith('send-findings', 'Medium'));
+  });
+
+  it('disables severity options without detected findings', () => {
+    const props = setup();
+    render(
+      createElement(Actions, {
+        ...props,
+        data: { ...props.data, reviewOf: { ...reviewData.reviewOf, severityCounts: { Low: 1 } } },
+      }),
+    );
+    expect(screen.getByText('Low and above (1)')).toBeTruthy();
+    expect(screen.getByText('Critical and above (0)').disabled).toBe(true);
+    expect(screen.getByText('Medium and above (0)').disabled).toBe(true);
+  });
+
+  it('shows Send findings in READY_FOR_IMPLEMENTATION and READY_FOR_REVIEW states only', () => {
+    const props = setup();
+    const view = render(
+      createElement(Actions, { ...props, task: { state: 'IN_PROGRESS' }, data: { ...props.data, ...reviewData } }),
+    );
+    expect(screen.queryByText('Send findings')).toBeNull();
+    view.rerender(createElement(Actions, { ...props, task: { state: 'READY_FOR_IMPLEMENTATION' }, data: { ...props.data, ...reviewData } }));
+    expect(screen.getByText('Send findings')).toBeTruthy();
+    view.rerender(createElement(Actions, { ...props, task: { state: 'DONE' }, data: { ...props.data, ...reviewData } }));
+    expect(screen.queryByText('Send findings')).toBeNull();
   });
 });

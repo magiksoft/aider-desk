@@ -18,6 +18,7 @@ import { showErrorNotification } from '@/utils/notifications';
 import { EditFormatSelector } from '@/components/PromptField/EditFormatSelector';
 import { TaskGitControls } from '@/components/project/TaskGitControls';
 import { Tooltip } from '@/components/ui/Tooltip';
+import { loadGitBranches, loadGitSyncCommits } from '@/stores/gitStateStore';
 import { useSaveSettings, useSettingsStore } from '@/stores/settingsStore';
 import { useApi } from '@/contexts/ApiContext';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -330,6 +331,7 @@ export const TaskBar = forwardRef<TaskBarRef, Props>(
         setIsMerging(true);
         try {
           await api.rebaseWorktreeFromBranch(baseDir, task.id, fromBranch);
+          await Promise.all([loadGitBranches(task.worktree.path, true), loadGitSyncCommits(task.worktree.path)]);
         } catch (error) {
           // eslint-disable-next-line no-console
           console.error('Failed to rebase worktree:', error);

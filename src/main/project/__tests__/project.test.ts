@@ -81,7 +81,6 @@ describe('Project - createNewTask', () => {
           ({
             language: 'en',
             renderMarkdown: true,
-            fullMessageRendering: true,
             aiderDeskAutoUpdate: true,
             promptBehavior: {
               suggestionMode: 'automatically',
@@ -482,7 +481,6 @@ describe('Project - deleteTask', () => {
           ({
             language: 'en',
             renderMarkdown: true,
-            fullMessageRendering: true,
             aiderDeskAutoUpdate: true,
             promptBehavior: {
               suggestionMode: 'automatically',

@@ -60,6 +60,7 @@ export const FilesContextInfoContent = ({
           mode={mode}
           onToggleFilesSidebarCollapse={onToggleFilesSidebarCollapse}
           taskName={task.name}
+          hasLastMergeState={Boolean(task.lastMergeState)}
         />
       </div>
       <CostInfo

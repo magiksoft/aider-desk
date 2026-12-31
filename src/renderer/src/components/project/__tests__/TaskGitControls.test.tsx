@@ -7,6 +7,8 @@ import { TaskGitControls } from '../TaskGitControls';
 import { render } from '@/__tests__/render';
 import { createMockApi } from '@/__tests__/mocks/api';
 import { useApi } from '@/contexts/ApiContext';
+import { UpdatedFilesActionsFooter } from '@/components/Workspace/UpdatedFilesActionsFooter';
+import { invokeAction } from '@/stores/actionsStore';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -47,6 +49,7 @@ describe('TaskGitControls worktree switching', () => {
   let api: ReturnType<typeof createMockApi>;
 
   afterEach(() => {
+    localStorage.removeItem('worktree-revert-confirmation-disabled');
     vi.restoreAllMocks();
   });
 
@@ -76,6 +79,115 @@ describe('TaskGitControls worktree switching', () => {
       expect(api.listGitBranches).toHaveBeenCalled();
       expect(api.getSyncCommits).toHaveBeenCalled();
     });
+  });
+
+  const worktreeTask = (id: string): TaskData => ({
+    ...task,
+    id,
+    workingMode: 'worktree',
+    worktree: { path: `/worktrees/${id}`, branch: id, baseBranch: 'main' },
+    lastMergeState: { beforeMergeCommitHash: 'before', worktreeBranchCommitHash: 'after', timestamp: 1 },
+  });
+
+  const mockCleanWorktree = () => {
+    vi.mocked(api.getTaskGitStatus).mockResolvedValue({
+      currentBranch: 'feature',
+      uncommittedFiles: { count: 0, files: [] },
+      rebaseState: { inProgress: false, hasUnmergedPaths: false },
+      worktree: { baseBranch: 'main', targetBranch: 'main', aheadCommits: { count: 0, commits: [] }, predictedConflicts: { hasConflicts: false } },
+    });
+  };
+
+  it('routes Git, revert and mode actions only to the active task across pooled task switches', async () => {
+    mockCleanWorktree();
+    const first = { ...props, task: worktreeTask('first') };
+    const second = { ...props, task: worktreeTask('second'), onRebaseFromBranch: vi.fn(), onRevert: vi.fn() };
+    const controls = (firstActive: boolean) => (
+      <>
+        <TaskGitControls {...first} isActive={firstActive} />
+        <TaskGitControls {...second} isActive={!firstActive} />
+      </>
+    );
+    const { rerender } = render(controls(true));
+    await act(async () => {});
+    for (const active of [first, second, first]) {
+      rerender(controls(active === first));
+      await act(async () => {
+        invokeAction('git.worktree.rebase');
+        invokeAction('git.worktree.revert');
+      });
+      expect(active.onRebaseFromBranch).toHaveBeenCalledWith('main');
+      expect(active.onRevert).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'worktree.revert' }));
+      expect(active.onRevert).toHaveBeenCalledTimes(1);
+      await act(async () => {
+        invokeAction('task.workingMode.local');
+      });
+      expect(api.switchToLocalWorkingMode).toHaveBeenCalledExactlyOnceWith('/project', active.task.id, { discardWorktreeChanges: false });
+      vi.clearAllMocks();
+    }
+  });
+
+  it('honors the saved preference to skip revert confirmation', async () => {
+    localStorage.setItem('worktree-revert-confirmation-disabled', 'true');
+    render(<TaskGitControls {...props} task={worktreeTask('first')} />);
+    await act(async () => {
+      invokeAction('git.worktree.revert');
+    });
+    expect(props.onRevert).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('worktree.confirmRevertTitle')).not.toBeInTheDocument();
+  });
+
+  it('blocks working mode changes and disables the footer while merging or switching', async () => {
+    mockCleanWorktree();
+    const currentTask = worktreeTask('first');
+    const controls = (isMerging: boolean) => (
+      <>
+        <TaskGitControls {...props} task={currentTask} isMerging={isMerging} />
+        <UpdatedFilesActionsFooter baseDir="/project" taskId="first" taskDir="/worktrees/first" hasLastMergeState />
+      </>
+    );
+    const { rerender } = render(controls(true));
+    const primary = await screen.findByRole('button', { name: 'workingMode.switchToLocal' });
+    const dropdown = screen.getByRole('button', { name: 'splitButton.moreActions' });
+    expect(primary).toBeDisabled();
+    expect(dropdown).toBeDisabled();
+    await act(async () => {
+      invokeAction('task.workingMode.local');
+      invokeAction('git.worktree.revert');
+    });
+    expect(api.switchToLocalWorkingMode).not.toHaveBeenCalled();
+    expect(screen.queryByText('worktree.confirmRevertTitle')).not.toBeInTheDocument();
+
+    rerender(controls(false));
+    expect(primary).toBeEnabled();
+    let finishSwitch!: () => void;
+    vi.mocked(api.switchToLocalWorkingMode).mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finishSwitch = resolve;
+      }),
+    );
+    fireEvent.click(primary);
+    expect(primary).toBeDisabled();
+    expect(dropdown).toBeDisabled();
+    await act(async () => {
+      invokeAction('task.workingMode.local');
+    });
+    expect(api.switchToLocalWorkingMode).toHaveBeenCalledTimes(1);
+    await act(async () => finishSwitch());
+    expect(primary).toBeEnabled();
+    expect(dropdown).toBeEnabled();
+  });
+
+  it('ignores switch-to-worktree actions while busy', async () => {
+    render(<TaskGitControls {...props} isMerging />);
+    await act(async () => {});
+    vi.mocked(api.getLocalUncommittedFiles).mockClear();
+    await act(async () => {
+      invokeAction('task.workingMode.worktree');
+    });
+    expect(api.getLocalUncommittedFiles).not.toHaveBeenCalled();
+    expect(api.switchToWorktreeWorkingMode).not.toHaveBeenCalled();
   });
 
   const openBranches = async () => {

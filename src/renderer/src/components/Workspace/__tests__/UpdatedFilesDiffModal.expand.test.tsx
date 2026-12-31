@@ -8,9 +8,8 @@ import type { UpdatedFile } from '@common/types';
 
 import { render } from '@/__tests__/render';
 
-vi.mock('@/contexts/ApiContext', () => ({
-  useApi: () => ({ openUrlInWindow: vi.fn() }) as unknown as Record<string, never>,
-}));
+const api = vi.hoisted(() => ({ openUrlInWindow: vi.fn(), getUpdatedFileDiff: vi.fn().mockResolvedValue('') }));
+vi.mock('@/contexts/ApiContext', () => ({ useApi: () => api }));
 
 const mkFile = (path: string): UpdatedFile => ({ path, additions: 1, deletions: 0 }) as UpdatedFile;
 
@@ -28,7 +27,7 @@ describe('UpdatedFilesDiffModal folder expand/collapse (Activity-wrapped like th
   it('collapses a folder immediately and keeps the state through selection-change re-renders', async () => {
     const { rerender } = render(<Harness open={false} />);
 
-    act(() => {
+    await act(async () => {
       rerender(<Harness open={true} />);
     });
 
@@ -42,7 +41,7 @@ describe('UpdatedFilesDiffModal folder expand/collapse (Activity-wrapped like th
     expect(screen.getByText('c.ts')).toBeInTheDocument();
 
     // re-render with new props, like a selection toggle does in the modal
-    act(() => {
+    await act(async () => {
       rerender(<Harness open={true} />);
     });
     expect(screen.queryByText('a.ts')).not.toBeInTheDocument();

@@ -33,6 +33,7 @@ import { truncateToolResult } from './utils';
 import logger from '@/logger';
 import { AIDER_DESK_CACHE_DIR } from '@/constants';
 import { translate } from '@/utils/i18n';
+import { getShellPath } from '@/utils/shell';
 import { Task } from '@/task';
 
 const MCP_TOOLS_CACHE_FILE = path.join(AIDER_DESK_CACHE_DIR, 'mcp-tools-cache.json');
@@ -738,9 +739,7 @@ export class McpManager {
 
     if (config.command) {
       const env = { ...config.env };
-      if (!env.PATH && process.env.PATH) {
-        env.PATH = process.env.PATH;
-      }
+      env.PATH ??= getShellPath();
       if (!env.HOME && process.env.HOME) {
         env.HOME = process.env.HOME;
       }

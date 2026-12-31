@@ -50,7 +50,7 @@ describe('Updated Files renames', () => {
 
     const files = await manager.getUpdatedFiles(projectPath, mode, 'main', group);
 
-    expect(files).toEqual([{ path: 'renamed.txt', previousPath: 'original.txt', additions: 0, deletions: 0, diff: '' }]);
+    expect(files).toEqual([{ path: 'renamed.txt', previousPath: 'original.txt', additions: 0, deletions: 0, diff: '', mtimeMs: expect.any(Number) }]);
     const diff = await manager.getFileDiff(projectPath, mode, 'main', files[0].path, undefined, files[0].previousPath);
     expect(diff).toContain('rename from original.txt');
     expect(diff).toContain('rename to renamed.txt');
@@ -89,7 +89,7 @@ describe('Updated Files renames', () => {
       newContent: `${originalContent}added line\n`,
     });
     expect(await manager.getUpdatedFiles(projectPath, 'worktree', 'main', UpdatedFilesGroupMode.Flat)).toEqual([
-      { path: newPath, previousPath: 'original.txt', additions: 1, deletions: 0, diff: '' },
+      { path: newPath, previousPath: 'original.txt', additions: 1, deletions: 0, diff: '', mtimeMs: expect.any(Number) },
     ]);
   });
 
@@ -129,7 +129,9 @@ describe('Updated Files renames', () => {
     await git.commit('binary file');
     await git.mv(oldPath, 'new.bin');
 
-    expect(await manager.getUpdatedFiles(projectPath)).toEqual([{ path: 'new.bin', previousPath: oldPath, additions: 0, deletions: 0, diff: '' }]);
+    expect(await manager.getUpdatedFiles(projectPath)).toEqual([
+      { path: 'new.bin', previousPath: oldPath, additions: 0, deletions: 0, diff: '', mtimeMs: expect.any(Number) },
+    ]);
     await manager.restoreFile(projectPath, 'new.bin', oldPath);
     expect((await git.status()).files).toEqual([]);
   });
@@ -141,8 +143,8 @@ describe('Updated Files renames', () => {
     await git.add('z-last.txt');
 
     expect(await manager.getUpdatedFiles(projectPath)).toEqual([
-      { path: 'renamed.txt', previousPath: 'original.txt', additions: 0, deletions: 0, diff: '' },
-      { path: 'z-last.txt', additions: 1, deletions: 0, diff: '' },
+      { path: 'renamed.txt', previousPath: 'original.txt', additions: 0, deletions: 0, diff: '', mtimeMs: expect.any(Number) },
+      { path: 'z-last.txt', additions: 1, deletions: 0, diff: '', mtimeMs: expect.any(Number) },
     ]);
   });
 });

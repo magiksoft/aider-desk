@@ -46,13 +46,11 @@ export const DiffFileItem = ({
 }: Props) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(true);
-  // Full file context with expandable unchanged regions, loaded on demand via the header button
-  const [showFullContext, setShowFullContext] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   // Diffs are fetched lazily only when the file item scrolls into the viewport
   const [isVisible, setIsVisible] = useState(false);
   const { diff, loading, isLarge, load: loadLargeDiff } = useUpdatedFileDiff(baseDir, taskId, file, isVisible);
-  const { contents, loading: contentsLoading, load: loadContents } = useUpdatedFileContents(baseDir, taskId, file);
+  const { contents, loading: contentsLoading, expanded: showFullContext, toggle: toggleFullContext } = useUpdatedFileContents(baseDir, taskId, file);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -79,13 +77,9 @@ export const DiffFileItem = ({
   const handleToggleFullContext = useCallback(
     (e?: MouseEvent<HTMLButtonElement>) => {
       e?.stopPropagation();
-      const next = !showFullContext;
-      if (next) {
-        loadContents();
-      }
-      setShowFullContext(next);
+      toggleFullContext();
     },
-    [showFullContext, loadContents],
+    [toggleFullContext],
   );
 
   const handleLoadLargeDiff = useCallback(

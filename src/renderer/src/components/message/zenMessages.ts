@@ -171,7 +171,7 @@ export const groupZenMessages = (messages: Message[]): Message[] => {
   let current: ZenGroupMessage | undefined;
 
   for (const message of messages) {
-    if (isResponseMessage(message) || isToolMessage(message) || (isGroupMessage(message) && !hasZenActivityError(message))) {
+    if (isResponseMessage(message) || isToolMessage(message) || (isGroupMessage(message) && !hasZenActivityError(message) && !message.group.ephemeral)) {
       if (!current) {
         let id = `zen-${message.id}`;
         while (usedIds.has(id)) {

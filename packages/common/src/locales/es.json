@@ -1305,8 +1305,6 @@
       "style": "Estilo de mensajes",
       "styleFull": "Completo",
       "styleClean": "Limpio",
-      "fullMessageRendering": "Dibujar todos los mensajes (heredado)",
-      "fullMessageRenderingTooltip": "Dibuja todos los mensajes en el DOM sin virtualización. Puede afectar el rendimiento con historiales de conversación largos.",
       "messageMap": "Mostrar mapa de mensajes"
     },
     "memory": {
@@ -2301,6 +2299,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Fijadas",
+      "create": "Nuevo grupo de tareas",
+      "edit": "Editar grupo de tareas",
+      "createNew": "Crear nuevo grupo",
+      "createTask": "Crear tarea en {{name}}",
+      "move": "Mover a un grupo",
+      "up": "Subir",
+      "down": "Bajar",
+      "delete": "Eliminar grupo",
+      "actions": "Acciones de {{name}}"
+    },
     "title": "Tareas",
     "noTasks": "No hay tareas",
     "deleteTask": "Eliminar tarea",
@@ -2428,6 +2438,8 @@
     "mergeIntoBranch": "Merge en la rama...",
     "squashIntoBranch": "Squash y merge en la rama...",
     "applyUncommittedChanges": "Aplicar cambios sin commit",
+    "mergeAndSwitchToLocal": "Fusionar y cambiar a local",
+    "revertLastMerge": "Deshacer el último merge",
     "mergeIntoBranchTooltip": "Fusiona todos los commits y cambios sin commit de este worktree en una rama destino (crea un commit de merge).",
     "squashIntoBranchTooltip": "Combina todos los commits y cambios sin commit del worktree en un único commit nuevo en la rama destino.",
     "applyUncommittedChangesTooltip": "Aplica solo los cambios sin commit de este worktree en la rama activa de la carpeta del proyecto, sin fusionar commits.",

@@ -16,6 +16,8 @@ interface GitStateEntry {
 }
 
 interface GitStateStore {
+  busyTaskDirs: Set<string>;
+  setGitBusy: (taskDir: string, busy: boolean) => void;
   gitStateMap: Map<string, GitStateEntry>;
   gitStatusMap: Map<string, TaskGitStatus | null>;
 
@@ -52,6 +54,18 @@ const DEVTOOLS_OPTIONS = {
 export const useGitStateStore = createWithEqualityFn<GitStateStore>()(
   devtools(
     (set) => ({
+      busyTaskDirs: new Set(),
+      setGitBusy: (taskDir, busy) =>
+        set((state) => {
+          const busyTaskDirs = new Set(state.busyTaskDirs);
+          if (busy) {
+            busyTaskDirs.add(taskDir);
+          } else {
+            busyTaskDirs.delete(taskDir);
+          }
+          return { busyTaskDirs };
+        }),
+
       gitStateMap: new Map(),
       gitStatusMap: new Map(),
 
@@ -534,6 +548,8 @@ export const useGitLoadingState = (taskDir: string) =>
       return { loading: entry?.loading ?? false, syncLoading: entry?.syncLoading ?? false };
     }),
   );
+
+export const useGitBusy = (taskDir: string) => useGitStateStore((state) => state.busyTaskDirs.has(taskDir));
 
 export const useGitStatus = (taskDir: string) => useGitStateStore((state) => state.gitStatusMap.get(taskDir) ?? null);
 

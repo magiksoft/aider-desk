@@ -1305,8 +1305,6 @@
       "style": "Message style",
       "styleFull": "Full",
       "styleClean": "Clean",
-      "fullMessageRendering": "Use full message rendering (Legacy)",
-      "fullMessageRenderingTooltip": "Renders all messages in the DOM without virtualization. May impact performance with large conversation histories.",
       "messageMap": "Show message map"
     },
     "memory": {
@@ -2299,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "Pinned",
+      "create": "New task group",
+      "edit": "Edit task group",
+      "createNew": "Create new group",
+      "createTask": "Create task in {{name}}",
+      "move": "Move to group",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete group",
+      "actions": "Actions for {{name}}"
+    },
     "title": "Tasks",
     "noTasks": "No tasks available",
     "deleteTask": "Delete task",
@@ -2426,6 +2436,8 @@
     "mergeIntoBranch": "Merge into branch...",
     "squashIntoBranch": "Squash & merge into branch...",
     "applyUncommittedChanges": "Apply uncommitted changes",
+    "mergeAndSwitchToLocal": "Merge and switch to local",
+    "revertLastMerge": "Revert last merge",
     "mergeIntoBranchTooltip": "Merges all commits and uncommitted changes from this worktree into a target branch (creates a merge commit).",
     "squashIntoBranchTooltip": "Combines all worktree commits and uncommitted changes into a single new commit on a target branch.",
     "applyUncommittedChangesTooltip": "Applies only uncommitted changes from this worktree to the branch currently checked out in the project directory, without merging any commits.",

@@ -1238,8 +1238,6 @@
       "style": "消息样式",
       "styleFull": "完整",
       "styleClean": "简洁",
-      "fullMessageRendering": "使用完整消息渲染（旧版）",
-      "fullMessageRenderingTooltip": "在 DOM 中渲染所有消息而不使用虚拟化。在对话历史较多时可能影响性能。",
       "messageMap": "显示消息地图"
     },
     "memory": {
@@ -2299,6 +2297,18 @@
     }
   },
   "taskSidebar": {
+    "groups": {
+      "pinned": "已置顶",
+      "create": "新建任务组",
+      "edit": "编辑任务组",
+      "createNew": "创建新组",
+      "createTask": "在「{{name}}」中创建任务",
+      "move": "移动到组",
+      "up": "上移",
+      "down": "下移",
+      "delete": "删除组",
+      "actions": "{{name}} 的操作"
+    },
     "title": "任务",
     "noTasks": "没有可用的任务",
     "deleteTask": "删除任务",
@@ -2426,6 +2436,8 @@
     "mergeIntoBranch": "合并到分支...",
     "squashIntoBranch": "压缩并合并到分支...",
     "applyUncommittedChanges": "应用未提交的更改",
+    "mergeAndSwitchToLocal": "合并并切换到本地",
+    "revertLastMerge": "撤销上次合并",
     "mergeIntoBranchTooltip": "将此工作树的所有提交和未提交更改合并到目标分支中（创建合并提交）。",
     "squashIntoBranchTooltip": "将所有工作树提交和未提交更改压缩为目标分支上的单个新提交。",
     "applyUncommittedChangesTooltip": "仅将此工作树的未提交更改应用到项目目录当前检出的分支，不合并任何提交。",

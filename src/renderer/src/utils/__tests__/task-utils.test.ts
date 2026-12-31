@@ -178,6 +178,51 @@ describe('task-utils', () => {
     });
   });
 
+  describe('task groups', () => {
+    const group = { id: 'a', name: 'Work', color: '#667788', taskIds: ['parent', 'pin', 'missing'], collapsed: false };
+    const empty = { ...group, id: 'b', name: 'Empty', taskIds: [] };
+    const tasks = [
+      { id: 'plain', name: 'Ungrouped' },
+      { id: 'pin', name: 'Pinned', pinned: true },
+      { id: 'parent', name: 'Parent' },
+      { id: 'child', name: 'Child', state: DefaultTaskState.InProgress, parentId: 'parent' },
+    ] as TaskData[];
+    const flatten = (collapsed: boolean, query = '', items = tasks) =>
+      flattenTasksForVirtualization(items, new Set(['parent']), defaultStates, false, query, defaultStates, {
+        groups: [empty, { ...group, collapsed }],
+        pinnedCollapsed: false,
+      });
+
+    it('keeps pins first, retains empty groups in order and leaves only ungrouped roots under dates', () => {
+      expect(flatten(false).map((row) => row.id)).toEqual(['pinned', 'pin', 'group-b', 'group-a', 'parent', 'child', 'date-today', 'plain']);
+      expect(
+        flatten(
+          false,
+          '',
+          tasks.map((task) => ({ ...task, pinned: false })),
+        ).map((row) => row.id),
+      ).toEqual(['group-b', 'group-a', 'pin', 'parent', 'child', 'date-today', 'plain']);
+    });
+
+    it('rolls running descendants up to a collapsed group and temporarily reveals search matches in that group', () => {
+      const rows = flatten(true);
+      expect(rows.find((row) => row.id === 'group-a')).toMatchObject({ collapsed: true, count: 1, running: true });
+      expect(rows.filter((row) => row.type === 'task').map((row) => row.id)).toEqual(['pin', 'plain']);
+      expect(flatten(true, 'Child').map((row) => row.id)).toEqual(['group-a', 'child']);
+      expect(flatten(true, 'absent')).toEqual([]);
+    });
+
+    it('does not show archived trees or count missing tasks', () => {
+      const rows = flatten(
+        false,
+        '',
+        tasks.map((task) => ({ ...task, archived: task.id === 'parent' })),
+      );
+      expect(rows.find((row) => row.id === 'group-a')).toMatchObject({ count: 0 });
+      expect(rows.find((row) => row.id === 'child')).toBeUndefined();
+    });
+  });
+
   describe('flattenTasksForVirtualization', () => {
     const mockTasks: Partial<TaskData>[] = [
       { id: '1', name: 'Pinned Task', updatedAt: '2026-01-14T10:00:00Z', pinned: true, parentId: null },

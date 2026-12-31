@@ -9,13 +9,13 @@ import { Input } from '@/components/common/Input';
 type Props = {
   initialName: string;
   initialColor: string;
-  editing: boolean;
+  title: string;
   pending: boolean;
   onSave: (name: string, color: string) => void;
   onCancel: () => void;
 };
 
-export const ProjectTabGroupDialog = ({ initialName, initialColor, editing, pending, onSave, onCancel }: Props) => {
+export const GroupDialog = ({ initialName, initialColor, title, pending, onSave, onCancel }: Props) => {
   const { t } = useTranslation();
   const nameId = useId();
   const colorId = useId();
@@ -36,7 +36,7 @@ export const ProjectTabGroupDialog = ({ initialName, initialColor, editing, pend
 
   return (
     <ConfirmDialog
-      title={t(editing ? 'projectTabs.groups.edit' : 'projectTabs.groups.create')}
+      title={title}
       confirmButtonText={t('common.save')}
       disabled={pending || !name.trim() || !parsedColor.success}
       onConfirm={handleSave}

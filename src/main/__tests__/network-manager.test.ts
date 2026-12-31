@@ -32,7 +32,6 @@ vi.mock('global-agent', () => ({
 const baseSettings = {
   language: 'en',
   renderMarkdown: true,
-  fullMessageRendering: true,
   aiderDeskAutoUpdate: true,
   telemetryEnabled: false,
 } as SettingsData;

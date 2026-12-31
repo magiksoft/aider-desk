@@ -1,4 +1,4 @@
-import { DefaultTaskState, TaskData } from '@common/types';
+import { DefaultTaskState, TaskData, TaskGroupSettings } from '@common/types';
 import { useTranslation } from 'react-i18next';
 import {
   MouseEvent,
@@ -17,7 +17,7 @@ import {
   ForwardedRef,
 } from 'react';
 import { HiPlus } from 'react-icons/hi';
-import { RiMenuUnfold4Line, RiMenuFold2Line } from 'react-icons/ri';
+import { RiFolderAddLine, RiMenuUnfold4Line, RiMenuFold2Line } from 'react-icons/ri';
 import { CgSpinner } from 'react-icons/cg';
 import { MdOutlineSearch } from 'react-icons/md';
 import { clsx } from 'clsx';
@@ -28,6 +28,9 @@ import { useDebounce, useLocalStorage } from '@reactuses/core';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 import { TaskSidebarMultiSelectMenu } from './TaskSidebarMultiSelectMenu';
+import { TaskGroupHeader } from './TaskGroupHeader';
+import { TaskGroupDialogs } from './TaskGroupDialogs';
+import { useTaskGroups } from './useTaskGroups';
 import { TaskItem } from './TaskItem';
 import { TaskSectionHeader } from './TaskSectionHeader';
 
@@ -54,10 +57,12 @@ type Props = {
   onShowArchivedChange: (show: boolean) => void;
   loading: boolean;
   tasks: TaskData[];
+  taskGroups?: TaskGroupSettings;
+  onTaskGroupsChange?: (settings: TaskGroupSettings) => void;
   readonly?: boolean;
   activeTaskId: string | null;
   onTaskSelect: (taskId: string) => void;
-  createNewTask?: (parentId?: string) => void;
+  createNewTask?: (parentId?: string, groupId?: string) => void;
   className?: string;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
@@ -75,6 +80,7 @@ type Props = {
 };
 
 export type TaskSidebarRef = {
+  getVisibleTasks: () => TaskData[];
   startRenaming: (taskId: string) => void;
 };
 
@@ -85,6 +91,8 @@ const TaskSidebarComponent = (
     onShowArchivedChange,
     loading,
     tasks,
+    taskGroups,
+    onTaskGroupsChange,
     readonly = false,
     activeTaskId,
     onTaskSelect,
@@ -107,6 +115,8 @@ const TaskSidebarComponent = (
   ref: ForwardedRef<TaskSidebarRef>,
 ) => {
   const { t } = useTranslation();
+  const groupControls = useTaskGroups(taskGroups, onTaskGroupsChange);
+  const canGroup = !readonly && !!onTaskGroupsChange;
   const [deleteConfirmTaskId, setDeleteConfirmTaskId] = useState<string | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const definitions = useTaskStates(projectDir);
@@ -213,6 +223,7 @@ const TaskSidebarComponent = (
   const [bulkArchiveConfirm, setBulkArchiveConfirm] = useState<boolean>(false);
   const multiselectMenuRef = useRef<HTMLDivElement>(null);
   const multiselectButtonRef = useRef<HTMLDivElement>(null);
+  const multiselectSubmenuRef = useRef<HTMLDivElement>(null);
   const lastClickedTaskIdRef = useRef<string | null>(null);
   const selectedArchived = Array.from(selectedTasks).filter((taskId) => tasks.find((task) => task.id === taskId)?.archived);
 
@@ -249,7 +260,7 @@ const TaskSidebarComponent = (
 
   // Handle click outside for multiselect menu
   useClickOutside(
-    [multiselectMenuRef, multiselectButtonRef],
+    [multiselectMenuRef, multiselectButtonRef, multiselectSubmenuRef],
     () => {
       setIsMultiselectMenuOpen(false);
     },
@@ -299,8 +310,8 @@ const TaskSidebarComponent = (
   }, [tasks, expandedIdsSet]);
 
   const virtualItems = useMemo(
-    () => flattenTasksForVirtualization(tasks, expandedIdsSet, selectedStates, showArchived, debouncedSearchQuery, knownStates),
-    [tasks, expandedIdsSet, selectedStates, showArchived, debouncedSearchQuery, knownStates],
+    () => flattenTasksForVirtualization(tasks, expandedIdsSet, selectedStates, showArchived, debouncedSearchQuery, knownStates, taskGroups),
+    [tasks, expandedIdsSet, selectedStates, showArchived, debouncedSearchQuery, knownStates, taskGroups],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -424,6 +435,7 @@ const TaskSidebarComponent = (
 
   useImperativeHandle(ref, () => ({
     startRenaming: handleEditClick,
+    getVisibleTasks: () => sortedTasks,
   }));
 
   const handleEditConfirm = useCallback(
@@ -453,6 +465,13 @@ const TaskSidebarComponent = (
       if (isMobile && onClose) {
         onClose();
       }
+    }
+  };
+
+  const handleCreateGroupTask = (groupId: string) => {
+    createNewTask?.(undefined, groupId);
+    if (isMobile) {
+      onClose?.();
     }
   };
 
@@ -578,6 +597,18 @@ const TaskSidebarComponent = (
     setDragOverTaskId(null);
     setDragOverList(false);
   }, []);
+
+  const isGroupableTask = (task: TaskData) => !task.parentId && (!!task.createdAt || groupControls.groups.some((group) => group.taskIds.includes(task.id)));
+  const groupableTaskIds = (ids: Set<string>) => tasks.filter((task) => ids.has(task.id) && isGroupableTask(task)).map((task) => task.id);
+  const draggedRoots = draggedTaskId ? groupableTaskIds(effectiveDraggedIds) : [];
+  const selectedRoots = isMultiselectMode ? groupableTaskIds(selectedTasks) : [];
+  const handleDropOnGroup = (groupId: string) => {
+    groupControls.menu.move(draggedRoots, groupId);
+    handleDragEnd();
+    if (isMultiselectMode) {
+      handleMultiselectClose();
+    }
+  };
 
   const handleDropOnTask = useCallback(
     async (targetId: string) => {
@@ -771,6 +802,18 @@ const TaskSidebarComponent = (
     }
   };
 
+  const handleBulkChangeState = async (newState: string) => {
+    try {
+      if (updateTask) {
+        await Promise.all(Array.from(selectedTasks).map((taskId) => updateTask(taskId, { state: newState })));
+      }
+      handleMultiselectClose();
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.error('Failed to change state:', error);
+    }
+  };
+
   const sidebarContent = (
     <>
       <div className="bg-bg-primary-light border-b border-border-dark-light">
@@ -800,13 +843,19 @@ const TaskSidebarComponent = (
                       </Tooltip>
                       <TaskSidebarMultiSelectMenu
                         hasArchived={Array.from(selectedTasks).some((taskId) => tasks.find((task) => task.id === taskId)?.archived)}
+                        definitions={definitions}
+                        groupMenu={canGroup && selectedRoots.length > 0 ? groupControls.menu : undefined}
+                        taskIds={selectedRoots}
+                        onGroupAction={handleMultiselectClose}
                         onDelete={() => setBulkDeleteConfirm(true)}
                         onArchive={() => setBulkArchiveConfirm(true)}
                         onUnarchive={() => setBulkArchiveConfirm(true)}
+                        onStateChange={handleBulkChangeState}
                         isOpen={isMultiselectMenuOpen}
                         onToggle={() => setIsMultiselectMenuOpen(!isMultiselectMenuOpen)}
                         menuRef={multiselectMenuRef}
                         buttonRef={multiselectButtonRef}
+                        submenuRef={multiselectSubmenuRef}
                       />
                     </div>
                   </>
@@ -815,6 +864,17 @@ const TaskSidebarComponent = (
                     <h3 className="text-sm font-semibold uppercase h-5">{t('taskSidebar.title')}</h3>
                     <div className="flex items-center gap-1">
                       <ExtensionComponentWrapper placement="tasks-sidebar-actions-left" />
+                      {canGroup && (
+                        <Tooltip content={t('taskSidebar.groups.create')}>
+                          <button
+                            aria-label={t('taskSidebar.groups.create')}
+                            onClick={groupControls.create}
+                            className="p-1.5 rounded-md hover:bg-bg-tertiary transition-colors"
+                          >
+                            <RiFolderAddLine className="w-4 h-4 text-text-primary" />
+                          </button>
+                        </Tooltip>
+                      )}
                       <Tooltip content={t('taskSidebar.filterStates')}>
                         <button
                           aria-label={t('taskSidebar.filterStates')}
@@ -957,7 +1017,7 @@ const TaskSidebarComponent = (
                 <div className="flex items-center justify-center h-full">
                   <CgSpinner className="animate-spin w-6 h-6 text-text-primary" />
                 </div>
-              ) : tasks.length === 0 ? (
+              ) : tasks.length === 0 && !groupControls.groups.length ? (
                 <div className="flex items-center justify-center h-full p-4">
                   <div className="text-center">
                     <div className="text-sm text-text-secondary">{t('taskSidebar.noTasks')}</div>
@@ -974,7 +1034,7 @@ const TaskSidebarComponent = (
                   {virtualizer.getVirtualItems().map((virtualRow) => {
                     const item = virtualItems[virtualRow.index];
 
-                    if (item.type === 'header') {
+                    if (item.type !== 'task') {
                       return (
                         <div
                           key={`${virtualRow.index}-${item.id}`}
@@ -988,18 +1048,28 @@ const TaskSidebarComponent = (
                             transform: `translateY(${virtualRow.start}px)`,
                           }}
                         >
-                          <TaskSectionHeader
-                            showBorder={virtualRow.index !== 0}
-                            title={
-                              item.title === 'today'
-                                ? t('taskSidebar.today')
-                                : item.title === 'yesterday'
-                                  ? t('taskSidebar.yesterday')
-                                  : item.title === 'unknown'
-                                    ? t('taskSidebar.noDate')
-                                    : item.title
-                            }
-                          />
+                          {item.type === 'group' ? (
+                            <TaskGroupHeader
+                              row={item}
+                              controls={groupControls}
+                              searching={!!debouncedSearchQuery.trim()}
+                              onCreateTask={canGroup && createNewTask ? handleCreateGroupTask : undefined}
+                              onDropTasks={canGroup && draggedRoots.length ? handleDropOnGroup : undefined}
+                            />
+                          ) : (
+                            <TaskSectionHeader
+                              showBorder={virtualRow.index !== 0}
+                              title={
+                                item.title === 'today'
+                                  ? t('taskSidebar.today')
+                                  : item.title === 'yesterday'
+                                    ? t('taskSidebar.yesterday')
+                                    : item.title === 'unknown'
+                                      ? t('taskSidebar.noDate')
+                                      : item.title
+                              }
+                            />
+                          )}
                         </div>
                       );
                     }
@@ -1040,6 +1110,7 @@ const TaskSidebarComponent = (
                           onDeleteClick={handleDeleteClick}
                           onArchiveTask={handleArchiveTask}
                           onUnarchiveTask={handleUnarchiveTask}
+                          groupMenu={canGroup && isGroupableTask(task) ? groupControls.menu : undefined}
                           onTogglePin={handleTogglePin}
                           onChangeState={handleChangeState}
                           onMoveToTop={handleMoveToTop}
@@ -1092,6 +1163,8 @@ const TaskSidebarComponent = (
 
       <ExtensionComponentWrapper placement="tasks-sidebar-bottom" />
 
+      {groupControls.dialog && <TaskGroupDialogs controls={groupControls} />}
+
       {/* Bulk Delete Confirmation */}
       {bulkDeleteConfirm && (
         <ConfirmDialog
@@ -1136,7 +1209,7 @@ const TaskSidebarComponent = (
           animate={{ x: 0, opacity: 1 }}
           exit={{ x: '-100%', opacity: 0 }}
           transition={{ duration: 0.3, ease: 'easeInOut' }}
-          className="fixed inset-y-0 left-0 w-full h-full bg-bg-primary z-[1000] shadow-xl flex flex-col"
+          className={clsx('fixed inset-y-0 left-0 w-full h-full bg-bg-primary shadow-xl flex flex-col', groupControls.dialog ? 'z-40' : 'z-[1000]')}
         >
           {sidebarContent}
         </motion.div>
@@ -1164,6 +1237,8 @@ const TaskSidebarComponent = (
 const arePropsEqual = (prevProps: Props, nextProps: Props): boolean => {
   // Compare primitive props
   if (
+    prevProps.taskGroups !== nextProps.taskGroups ||
+    prevProps.onTaskGroupsChange !== nextProps.onTaskGroupsChange ||
     prevProps.projectDir !== nextProps.projectDir ||
     prevProps.showArchived !== nextProps.showArchived ||
     prevProps.loading !== nextProps.loading ||
@@ -1208,6 +1283,8 @@ const arePropsEqual = (prevProps: Props, nextProps: Props): boolean => {
       prevTask.name !== nextTask.name ||
       prevTask.updatedAt !== nextTask.updatedAt ||
       prevTask.createdAt !== nextTask.createdAt ||
+      prevTask.state !== nextTask.state ||
+      prevTask.archived !== nextTask.archived ||
       prevTask.pinned !== nextTask.pinned ||
       prevTask.parentId !== nextTask.parentId
     ) {

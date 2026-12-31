@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { captureLandingEvent } from '../lib/posthog';
 import styles from './EarlyAccessSection.module.css';
 
 const WAITLIST_URL = 'https://aiderdesk-waitlist.fra.appwrite.run';
@@ -29,6 +30,7 @@ export const WaitlistDialog = ({ product, onClose }: Props) => {
     event.preventDefault();
     if (submitting) return;
     const form = new FormData(event.currentTarget);
+    const selectedProduct = String(form.get('product'));
     setSubmitting(true);
     setError('');
     try {
@@ -40,15 +42,20 @@ export const WaitlistDialog = ({ product, onClose }: Props) => {
       });
       if (response.status === 400) {
         setError('Check your email address and try again.');
+        captureLandingEvent('landing-waitlist-failed', { product: selectedProduct, reason: 'invalid-email' });
       } else if (response.status === 429) {
         setError('Too many requests. Please try again in a minute.');
+        captureLandingEvent('landing-waitlist-failed', { product: selectedProduct, reason: 'rate-limited' });
       } else if (response.ok && (await response.json()).ok === true) {
         setJoined(true);
+        captureLandingEvent('landing-waitlist-submitted', { product: selectedProduct });
       } else {
         setError('Could not join the waitlist. Please try again.');
+        captureLandingEvent('landing-waitlist-failed', { product: selectedProduct, reason: 'server-error' });
       }
     } catch {
       setError('Could not reach the waitlist. Check your connection and try again.');
+      captureLandingEvent('landing-waitlist-failed', { product: selectedProduct, reason: 'network-error' });
     } finally {
       setSubmitting(false);
     }

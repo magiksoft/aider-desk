@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefaultTaskState, TaskCreatedData, TaskData, TaskStateData } from '@common/types';
+import { DefaultTaskState, ProjectSettingsSchema, TaskCreatedData, TaskData, TaskStateData } from '@common/types';
 import { HotkeysProvider } from 'react-hotkeys-hook';
 
 import { ProjectView } from '../ProjectView';
@@ -104,28 +104,32 @@ interface TaskSidebarMockProps {
   tasks: TaskData[];
   onTaskSelect: (taskId: string) => void;
   deleteTask?: (taskId: string) => Promise<void>;
+  createNewTask: (parentId?: string, groupId?: string) => void;
 }
 
 // Mock components
 vi.mock('@/components/project/TaskSidebar/TaskSidebar', async () => {
   const { forwardRef, useImperativeHandle } = await import('react');
-  const TaskSidebar = forwardRef(({ loading, tasks, onTaskSelect, projectDir, showArchived, onShowArchivedChange }: TaskSidebarMockProps, ref) => {
-    useImperativeHandle(ref, () => ({
-      startRenaming: taskSidebarMock.startRenaming,
-    }));
-    return (
-      <div data-testid="task-sidebar" aria-busy={loading}>
-        <button data-testid={`archive-toggle-${projectDir}`} onClick={() => onShowArchivedChange(!showArchived)}>
-          Toggle archives
-        </button>
-        {tasks.map((task) => (
-          <button key={task.id} onClick={() => onTaskSelect(task.id)} data-testid={`task-${task.id}`}>
-            {task.name}
+  const TaskSidebar = forwardRef(
+    ({ loading, tasks, onTaskSelect, projectDir, showArchived, onShowArchivedChange, createNewTask }: TaskSidebarMockProps, ref) => {
+      useImperativeHandle(ref, () => ({
+        startRenaming: taskSidebarMock.startRenaming,
+      }));
+      return (
+        <div data-testid="task-sidebar" aria-busy={loading}>
+          <button data-testid={`archive-toggle-${projectDir}`} onClick={() => onShowArchivedChange(!showArchived)}>
+            Toggle archives
           </button>
-        ))}
-      </div>
-    );
-  });
+          <button onClick={() => createNewTask(undefined, 'work')}>Create in Work</button>
+          {tasks.map((task) => (
+            <button key={task.id} onClick={() => onTaskSelect(task.id)} data-testid={`task-${task.id}`}>
+              {task.name}
+            </button>
+          ))}
+        </div>
+      );
+    },
+  );
   return { TaskSidebar, COLLAPSED_WIDTH: 44, EXPANDED_WIDTH: 256 };
 });
 
@@ -753,6 +757,31 @@ describe('ProjectView', () => {
 
     await waitFor(() => expect(screen.getByTestId('task-view')).toHaveTextContent(activeTaskName));
   };
+
+  it.each([false, true])('expands the selected group and only reuses a draft from that group (matching draft: %s)', async (matchingDraft) => {
+    const saveProjectSettings = vi.fn();
+    const group = { id: 'work', name: 'Work', color: '#ff4455', collapsed: true, taskIds: matchingDraft ? ['draft'] : [] };
+    vi.mocked(useProjectSettings).mockReturnValue({
+      projectSettings: ProjectSettingsSchema.parse({
+        mainModel: '',
+        agentProfileId: '',
+        modelEditFormats: {},
+        currentMode: 'agent',
+        taskGroups: { groups: [group], pinnedCollapsed: false },
+      }),
+      saveProjectSettings,
+    });
+    mockApi.getTasks.mockResolvedValue([{ id: 'draft', name: 'Draft', parentId: null }] as TaskData[]);
+    render(<ProjectView projectDir={projectDir} isProjectActive />);
+    await waitFor(() => expect(screen.getByTestId('task-view')).toHaveTextContent('Draft'));
+    fireEvent.click(screen.getByText('Create in Work'));
+    await waitFor(() =>
+      expect(saveProjectSettings).toHaveBeenCalledWith({
+        taskGroups: { groups: [{ ...group, collapsed: false, taskIds: [matchingDraft ? 'draft' : 'task-2'] }], pinnedCollapsed: false },
+      }),
+    );
+    expect(mockApi.createNewTask).toHaveBeenCalledTimes(matchingDraft ? 0 : 1);
+  });
 
   it('creates a subtask of the active task from the palette action', async () => {
     await setupSubtaskProject('Child Task');

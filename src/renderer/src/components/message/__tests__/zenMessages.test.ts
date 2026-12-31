@@ -37,6 +37,17 @@ describe('Zen message processing', () => {
     expect(result[3]).toBe(loading);
   });
 
+  it('keeps ephemeral groups outside collapsed activity', () => {
+    const ephemeralGroup: GroupMessage = {
+      id: 'group',
+      type: 'group',
+      content: '',
+      children: [response('nested')],
+      group: { id: 'group', finished: false, interruptId: 'interrupt', ephemeral: true },
+    };
+    expect(groupZenMessages([response('r'), ephemeralGroup])[1]).toBe(ephemeralGroup);
+  });
+
   it('does not hide nested errors or approval actions behind an activity row', () => {
     const approval: LogMessage = { id: 'approval', type: 'log', level: 'info', content: 'Approval required', actions: [{ id: 'approve' }] };
     const group: GroupMessage = { id: 'group', type: 'group', content: '', children: [approval], group: { id: 'group', finished: false } };

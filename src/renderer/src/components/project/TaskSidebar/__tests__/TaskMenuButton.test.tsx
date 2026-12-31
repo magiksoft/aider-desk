@@ -39,12 +39,12 @@ describe('TaskMenuButton positioning', () => {
     expect(container).not.toContainElement(menu);
     expect(menu).toHaveStyle({ top: '332px', left: '58px' });
 
-    const submenuItem = screen.getByText('taskSidebar.changeState').closest('li')!;
+    const submenuItem = screen.getByRole('button', { name: 'taskSidebar.changeState' });
     vi.spyOn(submenuItem, 'getBoundingClientRect').mockImplementation(
       () => new DOMRect(Number.parseFloat(menu.style.left), Number.parseFloat(menu.style.top) + 30, 170, 24),
     );
     fireEvent.click(submenuItem);
-    const submenu = document.body.querySelector('div.w-\\[180px\\]')!;
+    const submenu = screen.getByRole('group', { name: 'taskSidebar.changeState' });
     expect(submenu).toHaveStyle({ top: '362px', left: '232px' });
 
     anchorRect.mockReturnValue(new DOMRect(180, 200, 28, 28));

@@ -583,4 +583,185 @@ const c = \`updated\`;
 `);
     });
   });
+
+  describe('line endings', () => {
+    const editFile = async (content: string, input: { searchTerm: string; replacementText: string; isRegex?: boolean; replaceAll?: boolean }) => {
+      const fullPath = path.join(tempDir, 'file.txt');
+      await fs.writeFile(fullPath, content, 'utf8');
+
+      const result = await getFileEditTool().execute({ filePath: 'file.txt', isRegex: false, replaceAll: false, ...input }, { toolCallId: 'tool-call-eol' });
+      expect(result).toContain('Successfully edited');
+
+      return fs.readFile(fullPath, 'utf8');
+    };
+
+    it('should keep CRLF line endings of the whole file', async () => {
+      const content = await editFile('one\r\ntwo\r\nthree\r\n', { searchTerm: 'two', replacementText: 'TWO' });
+
+      expect(content).toBe('one\r\nTWO\r\nthree\r\n');
+    });
+
+    it.each(['\n', '\r\n'])('should use CRLF for lines added to a CRLF file when the edit uses %j', async (eol) => {
+      const content = await editFile('one\r\ntwo\r\nthree', {
+        searchTerm: ['two', 'three'].join(eol),
+        replacementText: ['two', 'added', 'three', 'four'].join(eol),
+      });
+
+      expect(content).toBe('one\r\ntwo\r\nadded\r\nthree\r\nfour');
+    });
+
+    it('should keep CRLF line endings when lines are removed', async () => {
+      const content = await editFile('one\r\ntwo\r\nthree\r\n', { searchTerm: 'two\n', replacementText: '' });
+
+      expect(content).toBe('one\r\nthree\r\n');
+    });
+
+    it('should keep CRLF line endings for regex and replaceAll edits', async () => {
+      const content = await editFile('a = 1\r\nb = 2\r\nc = 3\r\n', {
+        searchTerm: '(\\w) = (\\d)\\n',
+        replacementText: '$1: $2\n',
+        isRegex: true,
+        replaceAll: true,
+      });
+
+      expect(content).toBe('a: 1\r\nb: 2\r\nc: 3\r\n');
+    });
+
+    it('should not change line endings of untouched lines in a file with mixed line endings', async () => {
+      const original = 'one\r\ntwo\nthree\r\nfour\nfive\r\nsix\r\n';
+
+      expect(await editFile(original, { searchTerm: 'two', replacementText: 'TWO' })).toBe('one\r\nTWO\nthree\r\nfour\nfive\r\nsix\r\n');
+      expect(await editFile(original, { searchTerm: 'three', replacementText: 'three\nadded' })).toBe('one\r\ntwo\nthree\r\nadded\r\nfour\nfive\r\nsix\r\n');
+      expect(await editFile(original, { searchTerm: 'three\n', replacementText: '' })).toBe('one\r\ntwo\nfour\nfive\r\nsix\r\n');
+    });
+
+    it('should preserve mixed endings between literal replacements that add lines', async () => {
+      const content = await editFile('x\r\nkeep\nx\r\n', { searchTerm: 'x', replacementText: 'y\nz', replaceAll: true });
+
+      expect(content).toBe('y\r\nz\r\nkeep\ny\r\nz\r\n');
+    });
+
+    it('should preserve mixed endings between regex replacements that remove lines', async () => {
+      const content = await editFile('a:1\ndrop\nkeep\r\nb:2\ndrop\n', {
+        searchTerm: '(?<key>\\w):(\\d)\\ndrop\\n',
+        replacementText: '$<key>=$2\n',
+        isRegex: true,
+        replaceAll: true,
+      });
+
+      expect(content).toBe('a=1\nkeep\r\nb=2\n');
+    });
+
+    it('should keep the second identical line and its own ending when deleting the first', async () => {
+      const content = await editFile('same\r\nsame\nend\r\n', { searchTerm: 'same\n', replacementText: '' });
+
+      expect(content).toBe('same\nend\r\n');
+    });
+
+    it('should use LF for CRLF replacements in an LF file', async () => {
+      const content = await editFile('one\ntwo\n', { searchTerm: 'two', replacementText: 'two\r\nadded' });
+
+      expect(content).toBe('one\ntwo\nadded\n');
+    });
+
+    it('should preserve mixed endings around zero-width regex matches', async () => {
+      const content = await editFile('one\r\ntwo\nthree\r\n', { searchTerm: '(?=t)', replacementText: 'new\n', isRegex: true, replaceAll: true });
+
+      expect(content).toBe('one\r\nnew\r\ntwo\nnew\r\nthree\r\n');
+    });
+
+    it('should retain the endings of context lines within multiline matches', async () => {
+      const content = await editFile('start\r\nleft\nold\r\nright\nend\r\n', {
+        searchTerm: 'left\nold\nright\n',
+        replacementText: 'left\nnew\nadded\nright\n',
+      });
+
+      expect(content).toBe('start\r\nleft\nnew\r\nadded\r\nright\nend\r\n');
+    });
+
+    it('should retain each ending when replacing equal numbers of lines', async () => {
+      const content = await editFile('a\r\nb\nc\r\n', { searchTerm: 'a\nb\n', replacementText: 'A\nB\n' });
+
+      expect(content).toBe('A\r\nB\nc\r\n');
+    });
+
+    it('should expand JavaScript replacement patterns only for regex edits', async () => {
+      const original = 'before x after';
+      const replacementText = "$$|$&|$`|$'|$1|$2|$12|$01|$3|$<name>";
+      const pattern = /(?<name>x)(y)?/;
+
+      expect(await editFile(original, { searchTerm: pattern.source, replacementText, isRegex: true })).toBe(original.replace(pattern, replacementText));
+      expect(await editFile(original, { searchTerm: 'x', replacementText })).toBe(`before ${replacementText} after`);
+    });
+
+    it('should keep LF line endings', async () => {
+      const content = await editFile('one\ntwo\nthree\n', { searchTerm: 'two', replacementText: 'two\nadded' });
+
+      expect(content).toBe('one\ntwo\nadded\nthree\n');
+    });
+  });
+
+  describe('text starting with a backslash', () => {
+    const editFile = async (content: string, input: { searchTerm: string; replacementText: string; replaceAll?: boolean }) => {
+      const fullPath = path.join(tempDir, 'file.tex');
+      await fs.writeFile(fullPath, content, 'utf8');
+
+      const result = await getFileEditTool().execute(
+        { filePath: 'file.tex', isRegex: false, replaceAll: false, ...input },
+        { toolCallId: 'tool-call-backslash' },
+      );
+      expect(result).toContain('Successfully edited');
+
+      return fs.readFile(fullPath, 'utf8');
+    };
+
+    it('should keep the leading backslash of the replacement', async () => {
+      const content = await editFile('Intro\nSome text.\n', { searchTerm: 'Intro', replacementText: '\\section{Intro}' });
+
+      expect(content).toBe('\\section{Intro}\nSome text.\n');
+    });
+
+    it('should replace the leading backslash of the search term', async () => {
+      const content = await editFile('\\caption{Draft}\nSome text.\n', { searchTerm: '\\caption{Draft}', replacementText: '% Draft' });
+
+      expect(content).toBe('% Draft\nSome text.\n');
+    });
+
+    it('should not match a different command that ends with the same text', async () => {
+      const content = await editFile('\\subsection{A}\n\\section{A}\n', { searchTerm: '\\section{A}', replacementText: '\\section{B}' });
+
+      expect(content).toBe('\\subsection{A}\n\\section{B}\n');
+    });
+
+    it('should not touch different commands when replacing all occurrences', async () => {
+      const content = await editFile('\\section{A}\n\\subsection{B}\n\\section{C}\n', {
+        searchTerm: '\\section{',
+        replacementText: '\\chapter{',
+        replaceAll: true,
+      });
+
+      expect(content).toBe('\\chapter{A}\n\\subsection{B}\n\\chapter{C}\n');
+    });
+
+    it.each([false, true])('should not strip a backslash to match other text (replaceAll: %s)', async (replaceAll) => {
+      const filePath = 'file.tex';
+      const fullPath = path.join(tempDir, filePath);
+      const original = '\\subsection{A}\r\n';
+      await fs.writeFile(fullPath, original, 'utf8');
+
+      const result = await getFileEditTool().execute(
+        { filePath, searchTerm: '\\section{A}', replacementText: '\\section{B}', isRegex: false, replaceAll },
+        { toolCallId: 'tool-call-missing-command' },
+      );
+
+      expect(result).toContain('not found');
+      expect(await fs.readFile(fullPath, 'utf8')).toBe(original);
+    });
+
+    it('should preserve a literal backslash followed by a newline in the replacement', async () => {
+      const content = await editFile('one\ntwo\n', { searchTerm: 'two', replacementText: '\\\ntwo\nthree' });
+
+      expect(content).toBe('one\n\\\ntwo\nthree\n');
+    });
+  });
 });

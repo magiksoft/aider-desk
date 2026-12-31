@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRightIcon, LayersIcon, MonitorIcon } from './Icons';
 import { Product, WaitlistDialog } from './WaitlistDialog';
+import { captureLandingEvent } from '../lib/posthog';
 import base from '../pages/index.module.css';
 import styles from './EarlyAccessSection.module.css';
 
@@ -36,7 +37,10 @@ export const EarlyAccessSection = () => {
       </p>
       <div className={styles.grid}>
         {products.map(({ name, icon: Icon, question, description }) => {
-          const handleJoin = () => setSelectedProduct(name);
+          const handleJoin = () => {
+            captureLandingEvent('landing-early-access-clicked', { product: name });
+            setSelectedProduct(name);
+          };
           return (
             <div key={name} className={styles.product}>
               <h3>

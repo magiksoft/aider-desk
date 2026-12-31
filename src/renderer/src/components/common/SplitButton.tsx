@@ -50,7 +50,7 @@ export const SplitButton = ({
         className="relative rounded-l-none border-l-0 px-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-border-default"
       >
         <span aria-hidden="true" className="absolute left-0 inset-y-1/4 border-l border-current opacity-30" />
-        <HiChevronDown aria-hidden="true" className="size-4" />
+        <HiChevronDown aria-hidden="true" className={size === '2xs' ? 'size-3' : 'size-4'} />
       </MenuButton>
       <MenuItems
         anchor="bottom end"

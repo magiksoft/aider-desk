@@ -1,8 +1,28 @@
-import { DEFAULT_TASK_STATES, TaskData } from '@common/types';
+import { DEFAULT_TASK_STATES, DefaultTaskState, TaskData, TaskGroup, TaskGroupSettings } from '@common/types';
 
 import { getTaskDateGroup } from './date-utils';
 
-export type VirtualTaskItem = { type: 'header'; id: string; title: string } | { type: 'task'; id: string; task: TaskData; level: number };
+export type TaskGroupRow = {
+  type: 'group';
+  id: string;
+  group?: TaskGroup;
+  count: number;
+  running: boolean;
+  collapsed: boolean;
+};
+
+export type VirtualTaskItem = TaskGroupRow | { type: 'header'; id: string; title: string } | { type: 'task'; id: string; task: TaskData; level: number };
+
+export const moveTasksToGroup = (groups: TaskGroup[], taskIds: string[], groupId: string | null): TaskGroup[] => {
+  const moving = new Set(taskIds);
+  return groups.map((group) => {
+    const remaining = group.taskIds.filter((id) => !moving.has(id));
+    if (group.id === groupId) {
+      return { ...group, taskIds: [...remaining, ...moving] };
+    }
+    return remaining.length === group.taskIds.length ? group : { ...group, taskIds: remaining };
+  });
+};
 
 export const getTaskDir = (task: TaskData): string => task.worktree?.path ?? task.baseDir;
 
@@ -149,6 +169,46 @@ export const getSortedVisibleTasks = (
   return result;
 };
 
+const partitionTaskGroups = (tasks: TaskData[], visibleRoots: TaskData[], groups: TaskGroup[]) => {
+  const tasksById = new Map(tasks.map((task) => [task.id, task]));
+  const createSection = (group?: TaskGroup) => ({ group, members: [] as TaskData[], running: false });
+  const pinned = createSection();
+  const ungrouped = createSection();
+  const sectionByTask = new Map<string, ReturnType<typeof createSection>>();
+  const custom = groups.map((group) => {
+    const section = createSection(group);
+    for (const id of group.taskIds) {
+      sectionByTask.set(id, section);
+    }
+    return section;
+  });
+
+  // Search and filters can promote a subtask to a visible root. Its section still belongs to the original tree.
+  const sectionFor = (task: TaskData) => {
+    const seen = new Set<string>();
+    let root = task;
+    while (root.parentId && !seen.has(root.id)) {
+      const parent = tasksById.get(root.parentId);
+      if (!parent) {
+        break;
+      }
+      seen.add(root.id);
+      root = parent;
+    }
+    return root.pinned ? pinned : (sectionByTask.get(root.id) ?? ungrouped);
+  };
+
+  for (const task of visibleRoots) {
+    sectionFor(task).members.push(task);
+  }
+  for (const task of tasks) {
+    if (task.state === DefaultTaskState.InProgress && !task.archived) {
+      sectionFor(task).running = true;
+    }
+  }
+  return { sections: [pinned, ...custom], ungrouped: ungrouped.members };
+};
+
 export const flattenTasksForVirtualization = (
   tasks: TaskData[],
   expandedIds: Set<string>,
@@ -156,15 +216,13 @@ export const flattenTasksForVirtualization = (
   showArchived: boolean = false,
   searchQuery: string = '',
   knownStates: ReadonlySet<string> = DEFAULT_TASK_STATES,
+  settings?: TaskGroupSettings,
 ): VirtualTaskItem[] => {
   const sortedTasks = getSortedVisibleTasks(tasks, selectedStates, showArchived, searchQuery, knownStates);
   const sortedTaskIds = new Set(sortedTasks.map((task) => task.id));
   const topLevelTasks = sortedTasks.filter((task) => !task.parentId || !sortedTaskIds.has(task.parentId));
   const subtasksByParentId = groupByParentId(sortedTasks);
   const getMostRecentUpdatedAt = createMostRecentUpdatedAtResolver(sortedTasks);
-
-  const pinnedTasks = topLevelTasks.filter((task) => task.pinned);
-  const nonPinnedTasks = topLevelTasks.filter((task) => !task.pinned);
 
   const result: VirtualTaskItem[] = [];
 
@@ -176,11 +234,35 @@ export const flattenTasksForVirtualization = (
     }
   };
 
-  // Add pinned tasks first (without header)
-  pinnedTasks.forEach((task) => addTaskWithSubtasks(task, 0));
+  let ungrouped: TaskData[];
+  if (settings?.groups.length) {
+    const partition = partitionTaskGroups(tasks, topLevelTasks, settings.groups);
+    const searching = !!searchQuery.trim();
+    for (const { group, members, running } of partition.sections) {
+      if (!members.length && (searching || !group)) {
+        continue;
+      }
+      const collapsed = !searching && (group?.collapsed ?? settings.pinnedCollapsed);
+      result.push({
+        type: 'group',
+        id: group ? `group-${group.id}` : 'pinned',
+        group,
+        collapsed,
+        count: members.length,
+        running,
+      });
+      if (!collapsed) {
+        members.forEach((task) => addTaskWithSubtasks(task, 0));
+      }
+    }
+    ungrouped = partition.ungrouped;
+  } else {
+    topLevelTasks.filter((task) => task.pinned).forEach((task) => addTaskWithSubtasks(task, 0));
+    ungrouped = topLevelTasks.filter((task) => !task.pinned);
+  }
 
   const groupedTasks = new Map<string, TaskData[]>();
-  nonPinnedTasks.forEach((task) => {
+  ungrouped.forEach((task) => {
     const mostRecent = getMostRecentUpdatedAt(task);
     const group = mostRecent ? getTaskDateGroup({ ...task, updatedAt: mostRecent }) : getTaskDateGroup(task);
     if (!groupedTasks.has(group)) {

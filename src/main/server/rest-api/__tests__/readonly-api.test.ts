@@ -38,7 +38,6 @@ describe('ReadonlyApi', () => {
       font: 'Sono',
       fontSize: 16,
       renderMarkdown: true,
-      fullMessageRendering: true,
       server: { readonly: true, readonlyExtensionUi: true },
     })),
     getOpenProjects: vi.fn(() => [{ baseDir: projectDir, active: true }]),
@@ -139,7 +138,6 @@ describe('ReadonlyApi', () => {
         font: 'Sono',
         fontSize: 16,
         renderMarkdown: true,
-        fullMessageRendering: true,
         server: { readonly: true, readonlyExtensionUi: false },
       })),
     };

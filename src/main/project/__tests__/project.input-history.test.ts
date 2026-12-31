@@ -70,7 +70,6 @@ describe('Project - legacy input history migration', () => {
           ({
             language: 'en',
             renderMarkdown: true,
-            fullMessageRendering: true,
             aiderDeskAutoUpdate: true,
             promptBehavior: {
               suggestionMode: 'automatically',

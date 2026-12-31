@@ -5,7 +5,7 @@ import type { ProjectContext } from '@aiderdesk/extensions';
 
 export const DEFAULT_AGENT_PROFILE_ID = 'reviewer';
 export const DEFAULT_REVIEW_PROMPT =
-  'Review the changes in this checkout against the task request. Look for correctness issues, regressions, edge cases, and missing tests. Report concrete findings in severity order with file and line references. Do not edit files.';
+  'Review the changes in this checkout against the task request. Look for correctness issues, regressions, edge cases, and missing tests. Do not edit files.\n\nReport findings in severity order. Begin every finding line with its severity in brackets: [Critical], [High], [Medium], or [Low], followed by the issue description with file and line references. Write exactly "No issues found." when there is nothing to report.';
 
 const baseActionSchema = z.object({
   agentProfileId: z.string().trim().default(''),
@@ -29,6 +29,22 @@ const configSchema = z.object({
     prompt: DEFAULT_REVIEW_PROMPT,
   }),
   actions: z.array(customActionSchema).max(20).default([]),
+});
+
+const LEGACY_DEFAULT_PROMPTS = [
+  'Review the changes in this checkout against the task request. Look for correctness issues, regressions, edge cases, and missing tests. Report concrete findings in severity order with file and line references. Do not edit files.',
+];
+
+export const upgradeConfig = (config: ReviewConfig): ReviewConfig => ({
+  ...config,
+  defaultAction: {
+    ...config.defaultAction,
+    prompt: LEGACY_DEFAULT_PROMPTS.includes(config.defaultAction.prompt) ? DEFAULT_REVIEW_PROMPT : config.defaultAction.prompt,
+  },
+  actions: config.actions.map((action) => ({
+    ...action,
+    prompt: LEGACY_DEFAULT_PROMPTS.includes(action.prompt) ? DEFAULT_REVIEW_PROMPT : action.prompt,
+  })),
 });
 
 export type ReviewAction = z.infer<typeof baseActionSchema>;
@@ -108,7 +124,7 @@ const readProjects = (path: string): Record<string, unknown> => {
 
 export const loadConfig = (path: string, dir: string): ReviewConfig => {
   const stored = readProjects(path)[dir];
-  return stored ? configSchema.parse(normalizeStoredConfig(stored)) : defaultConfig();
+  return stored ? upgradeConfig(configSchema.parse(normalizeStoredConfig(stored))) : defaultConfig();
 };
 
 export const saveConfig = (path: string, project: ProjectContext, input: unknown): ReviewConfig => {

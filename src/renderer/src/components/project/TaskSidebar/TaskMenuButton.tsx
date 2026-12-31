@@ -4,16 +4,18 @@ import { MouseEvent, useRef, useState, useLayoutEffect, memo } from 'react';
 import { HiOutlinePencil, HiOutlineTrash } from 'react-icons/hi';
 import { FaEllipsisVertical } from 'react-icons/fa6';
 import { IoLogoMarkdown } from 'react-icons/io';
-import { RiFlag2Line } from 'react-icons/ri';
-import { MdImage, MdPushPin, MdChevronRight, MdVerticalAlignTop } from 'react-icons/md';
+import { MdImage, MdPushPin, MdVerticalAlignTop } from 'react-icons/md';
 import { BiDuplicate, BiArchive, BiArchiveIn, BiCopy } from 'react-icons/bi';
 import { createPortal } from 'react-dom';
-import { isManuallySelectableTaskState } from '@common/task-states';
 import { clsx } from 'clsx';
+
+import { TaskGroupMenuItems } from './TaskGroupMenuItems';
+import { TaskStateMenuItem } from './TaskStateMenuItem';
+import { TaskSubmenu } from './TaskMenuSubmenu';
+import { TaskGroupMenu } from './useTaskGroups';
 
 import { useTaskStates } from '@/contexts/ExtensionsContext';
 import { useClickOutside } from '@/hooks/useClickOutside';
-import { getTaskStateLabel } from '@/components/common/TaskStateChip';
 
 type Props = {
   task: TaskData;
@@ -25,6 +27,7 @@ type Props = {
   onDuplicateTask?: () => void;
   onArchiveTask?: () => void;
   onUnarchiveTask?: () => void;
+  groupMenu?: TaskGroupMenu;
   onTogglePin?: () => void;
   onChangeState?: (newState: string) => void;
   onMoveToTop?: () => void;
@@ -42,6 +45,7 @@ export const TaskMenuButton = memo(
     onDuplicateTask,
     onArchiveTask,
     onUnarchiveTask,
+    groupMenu,
     onTogglePin,
     onChangeState,
     onMoveToTop,
@@ -51,13 +55,11 @@ export const TaskMenuButton = memo(
     const definitions = useTaskStates(task.baseDir);
     const isNewTask = !task.createdAt;
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [isStateSubmenuOpen, setIsStateSubmenuOpen] = useState(false);
-    const [menuPosition, setMenuPosition] = useState<{ top: number; left: number } | null>(null);
-    const [submenuPosition, setSubmenuPosition] = useState<{ top: number; left: number } | null>(null);
+    const [active, setActive] = useState<TaskSubmenu | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLDivElement>(null);
-    const stateSubmenuItemRef = useRef<HTMLLIElement>(null);
-    const stateSubmenuRef = useRef<HTMLDivElement>(null);
+    const submenuRef = useRef<HTMLDivElement>(null);
+    const submenu = { active, onChange: setActive, submenuRef };
 
     useLayoutEffect(() => {
       if (!isMenuOpen) {
@@ -65,14 +67,13 @@ export const TaskMenuButton = memo(
       }
 
       const updatePosition = () => {
-        if (!buttonRef.current) {
+        const rect = buttonRef.current?.getBoundingClientRect();
+        const menu = menuRef.current;
+        if (!rect || !menu) {
           return;
         }
-        const rect = buttonRef.current.getBoundingClientRect();
-        setMenuPosition({
-          top: rect.bottom + 4,
-          left: rect.right - 170,
-        });
+        menu.style.top = `${Math.max(4, Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight - 4))}px`;
+        menu.style.left = `${Math.max(4, rect.right - 170)}px`;
       };
 
       updatePosition();
@@ -84,28 +85,16 @@ export const TaskMenuButton = memo(
       };
     }, [isMenuOpen]);
 
-    useLayoutEffect(() => {
-      if (isMenuOpen && isStateSubmenuOpen && stateSubmenuItemRef.current) {
-        const rect = stateSubmenuItemRef.current.getBoundingClientRect();
-        setSubmenuPosition({
-          top: rect.top,
-          left: rect.right + 4,
-        });
-      } else {
-        setSubmenuPosition(null);
-      }
-    }, [isMenuOpen, isStateSubmenuOpen, menuPosition]);
+    const closeMenu = () => {
+      setIsMenuOpen(false);
+      setActive(null);
+    };
 
-    useClickOutside(
-      [menuRef, buttonRef, stateSubmenuRef],
-      () => {
-        setIsMenuOpen(false);
-        setIsStateSubmenuOpen(false);
-      },
-      isMenuOpen,
-    );
+    useClickOutside([menuRef, buttonRef, submenuRef], closeMenu, isMenuOpen);
 
-    const handleMenuClick = () => {
+    const handleMenuClick = (event: MouseEvent) => {
+      event.stopPropagation();
+      setActive(null);
       setIsMenuOpen(!isMenuOpen);
     };
 
@@ -168,44 +157,30 @@ export const TaskMenuButton = memo(
       setIsMenuOpen(false);
     };
 
-    const handleStateSubmenuToggle = () => {
-      setIsStateSubmenuOpen(!isStateSubmenuOpen);
-    };
-
-    const handleStateChange = (e: MouseEvent, state: string) => {
-      e.stopPropagation();
+    const handleStateChange = (state: string) => {
       onChangeState?.(state);
-      setIsStateSubmenuOpen(false);
-      setIsMenuOpen(false);
+      closeMenu();
     };
 
     return (
       <div className={clsx('relative flex items-center', isMenuOpen ? 'flex' : 'w-0 group-hover:w-auto')}>
         <div ref={buttonRef}>
           <button
+            aria-label={t('splitButton.moreActions')}
             className={clsx(
               'transition-opacity p-1.5 rounded-md hover:bg-bg-tertiary text-text-muted hover:text-text-primary',
               !isMenuOpen && 'opacity-0 group-hover:opacity-100',
             )}
-            onClick={(e) => {
-              e.stopPropagation();
-              handleMenuClick();
-            }}
+            onClick={handleMenuClick}
           >
             <FaEllipsisVertical className="w-4 h-4" />
           </button>
         </div>
         {isMenuOpen &&
-          menuPosition &&
           createPortal(
             <div
               ref={menuRef}
-              style={{
-                position: 'fixed',
-                top: `${menuPosition.top}px`,
-                left: `${menuPosition.left}px`,
-              }}
-              className="w-[170px] bg-bg-secondary-light border border-border-default-dark rounded shadow-lg z-[9999]"
+              className="fixed w-[170px] max-h-[calc(100vh-8px)] overflow-y-auto bg-bg-secondary-light border border-border-default-dark rounded shadow-lg z-[9999]"
             >
               <ul className="display-none group-hover:display-block">
                 <li
@@ -224,6 +199,7 @@ export const TaskMenuButton = memo(
                     <span className="whitespace-nowrap">{isPinned ? t('taskSidebar.unpinTask') : t('taskSidebar.pinTask')}</span>
                   </li>
                 )}
+                {groupMenu && <TaskGroupMenuItems {...submenu} menu={groupMenu} taskIds={[task.id]} onClose={closeMenu} />}
                 {onCopyAsMarkdown && (
                   <li
                     className="flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"
@@ -261,18 +237,7 @@ export const TaskMenuButton = memo(
                   </li>
                 )}
                 {task.state !== DefaultTaskState.InProgress && !isNewTask && (
-                  <li
-                    ref={stateSubmenuItemRef}
-                    className="relative flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleStateSubmenuToggle();
-                    }}
-                  >
-                    <RiFlag2Line className="w-4 h-4" />
-                    <span className="whitespace-nowrap flex-1">{t('taskSidebar.changeState')}</span>
-                    <MdChevronRight className="w-3.5 h-3.5 text-text-muted" />
-                  </li>
+                  <TaskStateMenuItem {...submenu} definitions={definitions} onStateChange={handleStateChange} />
                 )}
                 {onMoveToTop && !isNewTask && (
                   <li
@@ -310,34 +275,6 @@ export const TaskMenuButton = memo(
                     <span className="whitespace-nowrap">{t('taskSidebar.deleteTask')}</span>
                   </li>
                 )}
-              </ul>
-            </div>,
-            document.body,
-          )}
-        {isStateSubmenuOpen &&
-          submenuPosition &&
-          createPortal(
-            <div
-              ref={stateSubmenuRef}
-              style={{
-                position: 'fixed',
-                top: `${submenuPosition.top}px`,
-                left: `${submenuPosition.left}px`,
-              }}
-              className="w-[180px] bg-bg-secondary-light border border-border-default-dark rounded shadow-lg z-[9999]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ul className="py-1">
-                {definitions.filter(isManuallySelectableTaskState).map(({ id: state, color }) => (
-                  <li
-                    key={state}
-                    style={{ color }}
-                    className="flex items-center gap-2 px-2 py-1 text-2xs text-text-primary hover:bg-bg-tertiary cursor-pointer transition-colors"
-                    onClick={(e) => handleStateChange(e, state)}
-                  >
-                    {getTaskStateLabel(t, state, definitions)}
-                  </li>
-                ))}
               </ul>
             </div>,
             document.body,

@@ -78,6 +78,7 @@ type Props = {
   mode: Mode;
   onToggleFilesSidebarCollapse?: () => void;
   taskName?: string;
+  hasLastMergeState?: boolean;
 };
 
 export const Workspace = ({
@@ -93,6 +94,7 @@ export const Workspace = ({
   mode,
   onToggleFilesSidebarCollapse,
   taskName,
+  hasLastMergeState,
 }: Props) => {
   const { t } = useTranslation();
   const os = useOS();
@@ -380,6 +382,7 @@ export const Workspace = ({
             visitedSections={visitedSections}
             onToggle={handleToggleUpdated}
             taskName={taskName}
+            hasLastMergeState={hasLastMergeState}
             editMode={editMode}
             isHidden={sectionProps.isHidden('updated')}
             onToggleHidden={handleToggleUpdatedHidden}

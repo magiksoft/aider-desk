@@ -2,7 +2,7 @@ import { DefaultTaskState, Message, TaskData, TaskStateData } from '@common/type
 import { useTranslation } from 'react-i18next';
 import { MdMenu } from 'react-icons/md';
 
-import { Messages } from '@/components/message/Messages';
+import { VirtualizedMessages } from '@/components/message/VirtualizedMessages';
 import { ExtensionComponentWrapper } from '@/components/extensions/ExtensionComponentWrapper';
 import { convertTaskStateMessages, mergeTaskMessages } from '@/utils/task-messages';
 import { useSettingsStore } from '@/stores/settingsStore';
@@ -62,7 +62,14 @@ type ContentProps = {
 const ExtensionsTaskContent = ({ projectDir, task, messages, allFiles, inProgress, renderMarkdown }: ContentProps) => (
   <div className="flex-1 min-h-0 overflow-y-auto">
     <ExtensionComponentWrapper placement="task-messages-top" projectDir={projectDir} taskId={task.id} className="px-4 pt-4" />
-    <Messages baseDir={projectDir} taskId={task.id} messages={messages} allFiles={allFiles} renderMarkdown={renderMarkdown} inProgress={inProgress} />
+    <VirtualizedMessages
+      baseDir={projectDir}
+      taskId={task.id}
+      messages={messages}
+      allFiles={allFiles}
+      renderMarkdown={renderMarkdown}
+      inProgress={inProgress}
+    />
     <ExtensionComponentWrapper placement="task-messages-bottom" projectDir={projectDir} taskId={task.id} className="px-4 pb-4" />
   </div>
 );

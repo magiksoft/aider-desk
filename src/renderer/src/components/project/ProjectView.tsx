@@ -1,7 +1,7 @@
-import { AutonomyMode, InputHistoryData, ProjectStartMode, TaskCreatedData, TaskData, DefaultTaskState } from '@common/types';
+import { AutonomyMode, InputHistoryData, ProjectStartMode, TaskCreatedData, TaskData, TaskGroupSettings, DefaultTaskState } from '@common/types';
 import { useTranslation } from 'react-i18next';
-import { Activity, startTransition, useCallback, useEffect, useOptimistic, useMemo, useRef, useState } from 'react';
-import { useLocalStorage } from '@reactuses/core';
+import { Activity, startTransition, useCallback, useEffect, useOptimistic, useRef, useState } from 'react';
+import { useLatest, useLocalStorage } from '@reactuses/core';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { clsx } from 'clsx';
 
@@ -64,7 +64,14 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const startupMode = useSettingsStore((state) => state.settings?.startupMode);
   const windowTitleTemplate = useSettingsStore((state) => state.settings?.windowTitleTemplate);
   const settingsLoaded = useSettingsStore((state) => !!state.settings);
-  const { projectSettings } = useProjectSettings();
+  const { projectSettings, saveProjectSettings } = useProjectSettings();
+  const taskGroupsRef = useLatest(projectSettings?.taskGroups);
+  const handleTaskGroupsChange = useCallback(
+    (taskGroups: TaskGroupSettings) => {
+      void saveProjectSettings({ taskGroups });
+    },
+    [saveProjectSettings],
+  );
   const api = useApi();
   const [storedShowArchived, setShowArchived] = useLocalStorage(`task-sidebar-show-archived-${projectDir}`, false);
   const showArchived = storedShowArchived ?? false;
@@ -150,14 +157,32 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   }, [isProjectActive]);
 
   const createNewTask = useCallback(
-    async (parentId?: string) => {
+    async (parentId?: string, groupId?: string) => {
       if (creatingTaskRef.current || starting || tasksLoading) {
         return;
       }
 
       const targetParentId = parentId || null;
-      const existingNewTask = tasks.find((task) => !task.createdAt && task.parentId === targetParentId);
+      const existingNewTask = tasks.find((task) => {
+        if (task.createdAt || task.parentId !== targetParentId) {
+          return false;
+        }
+        return taskGroupsRef.current?.groups.find((group) => group.taskIds.includes(task.id))?.id === groupId;
+      });
+      const revealInGroup = (taskId: string) => {
+        const settings = taskGroupsRef.current;
+        const target = settings?.groups.find((group) => group.id === groupId);
+        if (!settings || !target || (!target.collapsed && target.taskIds.includes(taskId))) {
+          return;
+        }
+        const taskIds = target.taskIds.includes(taskId) ? target.taskIds : [...target.taskIds, taskId];
+        handleTaskGroupsChange({
+          ...settings,
+          groups: settings.groups.map((group) => (group === target ? { ...group, collapsed: false, taskIds } : group)),
+        });
+      };
       if (existingNewTask) {
+        revealInGroup(existingNewTask.id);
         if (activeTaskId === existingNewTask.id) {
           focusActiveTaskPrompt();
           return;
@@ -171,13 +196,14 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
 
       try {
         const newTask = await api.createNewTask(projectDir, createOptions);
+        revealInGroup(newTask.id);
         activateTask(newTask.id, false, true);
       } catch (error) {
         showErrorNotification(error instanceof Error ? error.message : String(error));
       }
       creatingTaskRef.current = false;
     },
-    [starting, tasksLoading, tasks, api, projectDir, activateTask, activeTaskId, focusActiveTaskPrompt],
+    [starting, tasksLoading, tasks, api, projectDir, activateTask, activeTaskId, focusActiveTaskPrompt, taskGroupsRef, handleTaskGroupsChange],
   );
 
   useHotkeys(
@@ -464,10 +490,16 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     [activateTask, activeTaskId, focusActiveTaskPrompt, hideTaskSidebar, isMobile],
   );
 
+  const getNavigationTasks = useCallback(() => {
+    if (projectSettings?.taskGroups?.groups.length && taskSidebarRef.current) {
+      return taskSidebarRef.current.getVisibleTasks();
+    }
+    return getSortedVisibleTasks(optimisticTasks, new Set(Object.values(DefaultTaskState)), true);
+  }, [optimisticTasks, projectSettings?.taskGroups]);
+
   const switchToTaskByIndex = useCallback(
     (index: number) => {
-      const allStates = new Set([...Object.values(DefaultTaskState)]);
-      const sortedTasks = getSortedVisibleTasks(optimisticTasks, allStates, true);
+      const sortedTasks = getNavigationTasks();
       if (index < sortedTasks.length) {
         const targetTask = sortedTasks[index];
         if (targetTask && targetTask.id !== activeTaskId) {
@@ -475,7 +507,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
         }
       }
     },
-    [activeTaskId, handleTaskSelect, optimisticTasks],
+    [activeTaskId, handleTaskSelect, getNavigationTasks],
   );
 
   // Switch to specific task tabs (Ctrl + 1-9)
@@ -510,25 +542,24 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const [isCtrlTabbing, setIsCtrlTabbing] = useState(false);
   const [previousTaskId, setPreviousTaskId] = useState<string | null>(null);
 
-  const sortedVisibleTasks = useMemo(() => {
-    const allStates = new Set([...Object.values(DefaultTaskState)]);
-    return getSortedVisibleTasks(optimisticTasks, allStates, true);
-  }, [optimisticTasks]);
-
   const cycleTask = useCallback(
     (direction: number) => {
-      if (sortedVisibleTasks.length <= 1) {
+      const sortedVisibleTasks = getNavigationTasks();
+      if (!sortedVisibleTasks.length) {
         return;
       }
       const currentIndex = sortedVisibleTasks.findIndex((task) => task.id === activeTaskId);
-      const nextIndex = (currentIndex + direction + sortedVisibleTasks.length) % sortedVisibleTasks.length;
+      const nextIndex =
+        currentIndex === -1 && direction === -1
+          ? sortedVisibleTasks.length - 1
+          : (currentIndex + direction + sortedVisibleTasks.length) % sortedVisibleTasks.length;
       const targetTask = sortedVisibleTasks[nextIndex];
       if (targetTask && targetTask.id !== activeTaskId) {
         handleTaskSelect(targetTask.id);
       }
       setPreviousTaskId(activeTaskId);
     },
-    [sortedVisibleTasks, activeTaskId, handleTaskSelect],
+    [getNavigationTasks, activeTaskId, handleTaskSelect],
   );
 
   useHotkeys(
@@ -541,7 +572,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       }
 
       setIsCtrlTabbing(true);
-      if (!isCtrlTabbing && previousTaskId && sortedVisibleTasks.some((task) => task.id === previousTaskId)) {
+      if (!isCtrlTabbing && previousTaskId && getNavigationTasks().some((task) => task.id === previousTaskId)) {
         setPreviousTaskId(activeTaskId);
         handleTaskSelect(previousTaskId);
       } else {
@@ -549,7 +580,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       }
     },
     { scopes: 'task', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
-    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, sortedVisibleTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_NEXT_TASK],
+    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, getNavigationTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_NEXT_TASK],
   );
 
   useHotkeys(
@@ -562,7 +593,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       }
 
       setIsCtrlTabbing(true);
-      if (!isCtrlTabbing && previousTaskId && sortedVisibleTasks.some((task) => task.id === previousTaskId)) {
+      if (!isCtrlTabbing && previousTaskId && getNavigationTasks().some((task) => task.id === previousTaskId)) {
         setPreviousTaskId(activeTaskId);
         handleTaskSelect(previousTaskId);
       } else {
@@ -570,7 +601,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       }
     },
     { scopes: 'task', keydown: true, keyup: false, enableOnFormTags: true, enableOnContentEditable: true },
-    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, sortedVisibleTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_PREV_TASK],
+    [isProjectActive, isCtrlTabbing, previousTaskId, activeTaskId, getNavigationTasks, handleTaskSelect, cycleTask, TASK_HOTKEYS.CYCLE_PREV_TASK],
   );
 
   // Reset Ctrl+Tab state on Control key up
@@ -1065,6 +1096,8 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
               ref={taskSidebarRef}
               loading={tasksLoading}
               tasks={optimisticTasks}
+              taskGroups={projectSettings.taskGroups}
+              onTaskGroupsChange={handleTaskGroupsChange}
               activeTaskId={activeTaskId}
               onTaskSelect={handleTaskSelect}
               createNewTask={createNewTask}

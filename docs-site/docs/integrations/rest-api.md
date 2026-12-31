@@ -823,10 +823,14 @@ Returns the git status of a task: current branch, uncommitted files, rebase stat
         "commits": ["abc1234 feat: add login", "def5678 fix: validation", "..."]
       },
       "predictedConflicts": []
+    },
+    "lastCommit": {
+      "hash": "def5678abcdef0123456789abcdef0123456789ab",
+      "message": "fix: validation\n\nCo-authored-by: Someone <someone@example.com>"
     }
   }
   ```
-  For local-mode tasks `worktree` is absent. `null` is returned only when a worktree exists but cannot be checked (e.g., its directory is gone or no target branch can be determined).
+  For local-mode tasks `worktree` is absent. `lastCommit.message` contains the full raw commit message (subject and body, including trailers). `lastCommit` is absent when the repository has no commits yet. `null` is returned only when a worktree exists but cannot be checked (e.g., its directory is gone or no target branch can be determined).
 
 #### Get Worktree Status (Deprecated)
 Returns the legacy flat worktree integration status. **Deprecated**: use `GET /api/project/git/status` instead. This endpoint preserves the pre-deprecation contract: it returns `null` if no worktree exists for the task; a non-null response confirms the worktree is materialized on disk.

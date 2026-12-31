@@ -9,6 +9,7 @@ import { clsx } from 'clsx';
 import { useLongPress } from '@reactuses/core';
 import { BiArchiveIn } from 'react-icons/bi';
 
+import { TaskGroupMenu } from './useTaskGroups';
 import { TaskStatusIcon } from './TaskStatusIcon';
 import { TaskMenuButton } from './TaskMenuButton';
 import { TaskDeleteConfirm } from './TaskDeleteConfirm';
@@ -38,6 +39,7 @@ type Props = {
   onDeleteClick: (taskId: string) => void;
   onArchiveTask: (taskId: string) => Promise<void>;
   onUnarchiveTask: (taskId: string) => Promise<void>;
+  groupMenu?: TaskGroupMenu;
   onTogglePin: (taskId: string) => Promise<void>;
   onChangeState: (taskId: string, newState: string) => Promise<void>;
   onMoveToTop?: (taskId: string) => Promise<void>;
@@ -115,6 +117,7 @@ const arePropsEqual = (prevProps: Props, nextProps: Props): boolean => {
     prevProps.onDeleteClick !== nextProps.onDeleteClick ||
     prevProps.onArchiveTask !== nextProps.onArchiveTask ||
     prevProps.onUnarchiveTask !== nextProps.onUnarchiveTask ||
+    prevProps.groupMenu !== nextProps.groupMenu ||
     prevProps.onTogglePin !== nextProps.onTogglePin ||
     prevProps.onChangeState !== nextProps.onChangeState ||
     prevProps.onMoveToTop !== nextProps.onMoveToTop ||
@@ -165,6 +168,7 @@ export const TaskItem = memo(
     onDeleteClick,
     onArchiveTask,
     onUnarchiveTask,
+    groupMenu,
     onTogglePin,
     onChangeState,
     onMoveToTop,
@@ -395,6 +399,7 @@ export const TaskItem = memo(
                   onDuplicateTask={onDuplicateTask && task.createdAt ? () => onDuplicateTask(task.id) : undefined}
                   onArchiveTask={task.archived || !task.createdAt ? undefined : () => onArchiveTask(task.id)}
                   onUnarchiveTask={task.archived ? () => onUnarchiveTask(task.id) : undefined}
+                  groupMenu={groupMenu}
                   onTogglePin={() => onTogglePin(task.id)}
                   onChangeState={(newState) => onChangeState(task.id, newState)}
                   onMoveToTop={onMoveToTop && task.createdAt ? () => onMoveToTop(task.id) : undefined}

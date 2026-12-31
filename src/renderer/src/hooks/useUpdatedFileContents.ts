@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { UpdatedFile } from '@common/types';
 
 import { useApi } from '@/contexts/ApiContext';
+import { getUpdatedFileRevisionKey } from '@/utils/updated-file';
 
 type LoadedContents = {
   key: string;
@@ -16,30 +17,48 @@ type LoadedContents = {
 export const useUpdatedFileContents = (baseDir: string, taskId: string, file: UpdatedFile | null | undefined) => {
   const api = useApi();
   const [loaded, setLoaded] = useState<LoadedContents | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
-  const key = file ? `${file.commitHash ?? 'uncommitted'}:${file.previousPath ?? ''}:${file.path}` : null;
+  const key = getUpdatedFileRevisionKey(baseDir, taskId, file);
+  const filePath = file?.path;
+  const commitHash = file?.commitHash;
+  const previousPath = file?.previousPath;
   const contents = loaded?.key === key ? loaded.data : null;
+  const expanded = key !== null && expandedKey === key;
+  const loading = expanded && !contents;
 
-  const load = useCallback(() => {
-    if (!file || !taskId || !baseDir) {
+  const load = useCallback(() => setExpandedKey(key), [key]);
+  const toggle = useCallback(() => {
+    if (expanded) {
+      setExpandedKey(null);
+    } else {
+      load();
+    }
+  }, [expanded, load]);
+
+  useEffect(() => {
+    if (!loading || !key || !filePath || !taskId || !baseDir) {
       return;
     }
-    const fileKey = `${file.commitHash ?? 'uncommitted'}:${file.previousPath ?? ''}:${file.path}`;
-    if (loaded?.key === fileKey || loading) {
-      return;
-    }
-    setLoading(true);
+    let cancelled = false;
     api
-      .getUpdatedFileContents(baseDir, taskId, file.path, file.commitHash, file.previousPath)
-      .then((data) => setLoaded({ key: fileKey, data }))
+      .getUpdatedFileContents(baseDir, taskId, filePath, commitHash, previousPath)
+      .then((data) => {
+        if (!cancelled) {
+          setLoaded({ key, data });
+        }
+      })
       .catch((error) => {
         // eslint-disable-next-line no-console
         console.error('Failed to fetch file contents:', error);
-        setLoaded(null);
-      })
-      .finally(() => setLoading(false));
-  }, [api, baseDir, taskId, file, loaded, loading]);
+        if (!cancelled) {
+          setExpandedKey(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [api, baseDir, taskId, key, loading, filePath, commitHash, previousPath]);
 
-  return { contents, loading, load };
+  return { contents, loading, load, expanded, toggle };
 };

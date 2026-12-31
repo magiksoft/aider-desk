@@ -95,7 +95,6 @@ export const ReadonlyApp = ({ bootstrap }: Props) => {
       font: display.font,
       fontSize: display.fontSize,
       renderMarkdown: display.renderMarkdown,
-      fullMessageRendering: display.fullMessageRendering,
       messageViewMode: display.messageViewMode,
       messageStyle: display.messageStyle,
     };

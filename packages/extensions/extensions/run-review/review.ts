@@ -92,6 +92,7 @@ export const runReview = async (project: ProjectContext, parent: TaskContext, co
     await child.updateTask({
       name,
       currentMode: 'agent',
+      metadata: { ...child.data.metadata, runReview: true },
     });
     if (command) {
       await child.runCustomCommand(command.name, command.args, 'agent');

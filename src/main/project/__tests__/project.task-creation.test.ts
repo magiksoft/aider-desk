@@ -102,7 +102,6 @@ describe('Project - createNewTask', () => {
           ({
             language: 'en',
             renderMarkdown: true,
-            fullMessageRendering: true,
             aiderDeskAutoUpdate: true,
             promptBehavior: {
               suggestionMode: 'automatically',
