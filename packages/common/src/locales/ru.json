@@ -609,6 +609,10 @@
     "getApiKeyLink": "Получить API-ключ Synthetic",
     "apiKey": "API-ключ"
   },
+  "trustedRouter": {
+    "getApiKeyLink": "Получить API-ключ TrustedRouter",
+    "apiKey": "API-ключ"
+  },
   "llmApi": {
     "getApiKeyLink": "Получить API-ключ LLM API",
     "apiKey": "API-ключ"
@@ -691,6 +695,7 @@
     "requesty": "Requesty",
     "clinepass": "ClinePass",
     "synthetic": "Синтетический",
+    "trustedrouter": "TrustedRouter",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure",

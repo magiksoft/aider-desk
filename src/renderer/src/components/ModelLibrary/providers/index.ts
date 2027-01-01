@@ -27,6 +27,7 @@ export * from './OpenLlmParameters';
 export * from './OpenRouterParameters';
 export * from './RequestyParameters';
 export * from './SyntheticParameters';
+export * from './TrustedRouterParameters';
 export * from './VertexAIParameters';
 export * from './ZaiPlanParameters';
 

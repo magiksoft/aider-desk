@@ -613,6 +613,10 @@
     "getApiKeyLink": "Synthetic API 키 받기",
     "apiKey": "API 키"
   },
+  "trustedRouter": {
+    "getApiKeyLink": "TrustedRouter API 키 받기",
+    "apiKey": "API 키"
+  },
   "llmApi": {
     "getApiKeyLink": "LLM API 키 받기",
     "apiKey": "API 키"
@@ -691,6 +695,7 @@
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
     "synthetic": "Synthetic",
+    "trustedrouter": "TrustedRouter",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Z.ai Coding Plan",
     "azure": "Azure",

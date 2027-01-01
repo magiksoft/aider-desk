@@ -609,6 +609,10 @@
     "getApiKeyLink": "Ottieni chiave API sintetica",
     "apiKey": "Chiave API"
   },
+  "trustedRouter": {
+    "getApiKeyLink": "Ottieni chiave API TrustedRouter",
+    "apiKey": "Chiave API"
+  },
   "llmApi": {
     "getApiKeyLink": "Ottieni chiave API LLM",
     "apiKey": "Chiave API"
@@ -683,6 +687,7 @@
     "openrouter": "OpenRouter",
     "requesty": "Requesty",
     "synthetic": "Synthetic",
+    "trustedrouter": "TrustedRouter",
     "vertex-ai": "Vertex AI",
     "zai-plan": "Piano di codifica Z.ai",
     "azure": "Azure",

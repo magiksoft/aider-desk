@@ -69,6 +69,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [OpenRouter](#openrouter)
 - [Requesty](#requesty)
 - [Synthetic](#synthetic)
+- [TrustedRouter](#trustedrouter)
 - [Vertex AI](#vertex-ai)
 - [ZAI Plan](#zai-plan)
 
@@ -900,6 +901,30 @@ Synthetic provides AI models through an OpenAI-compatible API endpoint.
 
 ---
 
+## TrustedRouter
+
+[TrustedRouter](https://trustedrouter.com) is an OpenAI-compatible router for models from OpenAI, Anthropic, Google and open-weight providers. Requests go through attested confidential-computing gateways, which you can verify at [trustedrouter.com/trust](https://trustedrouter.com/trust).
+
+### Configuration Parameters
+
+- **API Key**: Your TrustedRouter API key
+  - Environment variable: `TRUSTEDROUTER_API_KEY`
+  - Get your API key from [TrustedRouter API keys](https://trustedrouter.com/console/api-keys)
+- **Models**: Discovered automatically from the public catalog after the key is provided, with context window, output limit and list price
+
+### Setup
+
+1. Create an API key in the [TrustedRouter console](https://trustedrouter.com/console/api-keys)
+2. Open the **Model Library**, add a **TrustedRouter** profile, and paste your API key
+3. Select a model from the discovered list, for example `anthropic/claude-sonnet-5.6`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+- **Costs**: Shown costs use the lowest list price in the catalog. The price of the route that serves a request, or of a very long prompt, can be higher
+
+---
+
 ## ZAI Plan
 
 ZAI Plan provides access to ZAI's coding models with thinking support through an OpenAI-compatible API.
@@ -969,6 +994,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | OpenRouter | `openrouter/` |
 | Requesty | `requesty/` |
 | Synthetic | `openai/` |
+| TrustedRouter | `openai/` |
 | Vertex AI | `vertex_ai/` |
 | ZAI Plan | `openai/` |
 
