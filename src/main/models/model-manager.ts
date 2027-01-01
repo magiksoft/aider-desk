@@ -40,6 +40,7 @@ import { lmStudioProviderStrategy } from './providers/lm-studio';
 import { minimaxProviderStrategy } from './providers/minimax';
 import { mistralProviderStrategy } from './providers/mistral';
 import { morseProviderStrategy } from './providers/morse';
+import { worldRouterProviderStrategy } from './providers/worldrouter';
 import { neuralwattProviderStrategy } from './providers/neuralwatt';
 import { ollamaProviderStrategy } from './providers/ollama';
 import { openaiProviderStrategy } from './providers/openai';
@@ -129,6 +130,7 @@ export class ModelManager {
     minimax: minimaxProviderStrategy,
     mistral: mistralProviderStrategy,
     morse: morseProviderStrategy,
+    worldrouter: worldRouterProviderStrategy,
     neuralwatt: neuralwattProviderStrategy,
     ollama: ollamaProviderStrategy,
     openai: openaiProviderStrategy,

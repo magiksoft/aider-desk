@@ -54,6 +54,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   minimax: DefaultModelOverrides,
   mistral: DefaultModelOverrides,
   morse: DefaultModelOverrides,
+  worldrouter: DefaultModelOverrides,
   neuralwatt: NeuralwattModelOverrides,
   ollama: DefaultModelOverrides,
   synthetic: DefaultModelOverrides,
