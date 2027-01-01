@@ -39,6 +39,7 @@
 - added automatic reconnection to running terminals after UI reloads, preserving tab names, order, pins, active tab, and panel visibility
 - fixed task state action buttons wrapping their labels mid-word and the description collapsing to one letter per line on narrow panels by wrapping the buttons as a single group to a second row
 - fixed Aider connector reconnect loops that could cause typing lag in long conversations by limiting the size of automatic context updates
+- added Sidehop as first-class provider
 
 ## [0.97.0]
 

@@ -68,6 +68,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [OpenLLM](#openllm)
 - [OpenRouter](#openrouter)
 - [Requesty](#requesty)
+- [Sidehop](#sidehop)
 - [Synthetic](#synthetic)
 - [Vertex AI](#vertex-ai)
 - [ZAI Plan](#zai-plan)
@@ -875,6 +876,30 @@ Requesty provides optimized model routing and caching for improved performance a
 - **Unified Prefix**: Both Agent and Aider modes use the same `requesty/` prefix
 - **Model Library**: Use the [Model Library](../core/model-library.md) for advanced configuration and custom model management
 - **API Compatibility**: Configure all settings in the Providers section for unified experience across all modes
+
+---
+
+## Sidehop
+
+[Sidehop](https://sidehop.com/) provides access to open and uncensored models (for example GLM, DeepSeek, Kimi and Qwen) through an OpenAI-compatible API at `https://api.sidehop.com/v1`.
+
+### Configuration Parameters
+
+- **API Key**: Your Sidehop API key
+  - Environment variable: `SIDEHOP_API_KEY`
+  - Get your API key from the [Sidehop dashboard](https://sidehop.com/dashboard/settings/keys/)
+- **Models**: Discovered automatically from the `/v1/models` endpoint after the key is provided
+
+### Setup
+
+1. Create an API key in the [Sidehop dashboard](https://sidehop.com/dashboard/settings/keys/)
+2. Open the **Model Library**, add a **Sidehop** profile, and paste your API key
+3. Or set the `SIDEHOP_API_KEY` environment variable (a profile is then added automatically)
+4. Select a model from the discovered list, for example `glm-5.3` or `deepseek-v4.1-flash-1214-uncensored`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with `OPENAI_API_KEY` and `OPENAI_API_BASE` set automatically
 
 ---
 

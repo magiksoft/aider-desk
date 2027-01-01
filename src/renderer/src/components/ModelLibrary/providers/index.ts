@@ -26,6 +26,7 @@ export * from './OpenCodeGoParameters';
 export * from './OpenLlmParameters';
 export * from './OpenRouterParameters';
 export * from './RequestyParameters';
+export * from './SidehopParameters';
 export * from './SyntheticParameters';
 export * from './VertexAIParameters';
 export * from './ZaiPlanParameters';
