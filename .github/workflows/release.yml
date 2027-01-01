@@ -193,6 +193,42 @@ jobs:
           POSTHOG_PUBLIC_API_KEY: ${{ secrets.POSTHOG_PUBLIC_API_KEY }}
         run: npm run build && npx electron-builder --win -p always
 
+  release-win-arm64:
+    name: Release Windows ARM64 packages
+    runs-on: windows-11-arm
+    needs: release-win # The release draft exists by then
+    # A failed ARM64 build must not hold back the release
+    continue-on-error: true
+
+    steps:
+      - uses: "actions/checkout@v1"
+
+      - uses: "actions/setup-node@v4"
+        with:
+          node-version: '24.24.0'
+
+      # The install scripts of node-pty and cloudflared stop on Windows ARM64. The postinstall step
+      # below builds node-pty for Electron, and cloudflared.exe is only released for x64.
+      - run: npm ci --ignore-scripts
+
+      - name: Download cloudflared
+        shell: bash
+        run: curl -fsSL --create-dirs -o node_modules/cloudflared/bin/cloudflared.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+
+      - run: npm run postinstall
+
+      # Uses its own update file, latest-arm64.yml, so latest.yml stays x64 only
+      - name: Release Windows ARM64
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          POSTHOG_PUBLIC_API_KEY: ${{ secrets.POSTHOG_PUBLIC_API_KEY }}
+        run: |
+          npm run build
+          npx electron-builder --win --arm64 -p always \
+            -c.nsis.artifactName='${name}-${version}-setup-arm64.${ext}' \
+            -c.publish.channel=latest-arm64
+
   release-macos-x64:
     name: Release macOS x64 packages
     runs-on: macos-15

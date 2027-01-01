@@ -2,7 +2,7 @@ import type { Plugin } from '@docusaurus/types';
 
 const platforms = {
   macOS: { 'Apple silicon': '-macos-arm64.dmg', Intel: '-macos-x64.dmg' },
-  Windows: { Installer: '-setup.exe' },
+  Windows: { Installer: '-setup.exe', 'Installer · ARM64': '-setup-arm64.exe' },
   Linux: {
     'AppImage · x64': '-x86_64.AppImage',
     'AppImage · ARM64': '-arm64.AppImage',
