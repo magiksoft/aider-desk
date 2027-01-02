@@ -155,6 +155,29 @@ describe('PythonDependenciesInstaller certificate bundle security', () => {
     expect(installer.isReady()).toBe(true);
   });
 
+  it.each([
+    ['win32', 'arm64', 'cpython-3.12-windows-x86_64-none'],
+    ['win32', 'x64', '3.12'],
+    ['darwin', 'arm64', '3.12'],
+    ['linux', 'arm64', '3.12'],
+  ])('creates the virtual environment on %s %s with Python %s', async (platform, arch, pythonVersion) => {
+    const original = { platform: process.platform, arch: process.arch };
+    Object.defineProperty(process, 'platform', { value: platform });
+    Object.defineProperty(process, 'arch', { value: arch });
+    vi.mocked(fs.existsSync).mockReturnValue(false);
+    vi.mocked(getCurrentPythonLibVersion).mockImplementation(async (name) => (name === 'pip' ? '26.2.2' : '2026.10.19'));
+    const { installer } = createInstaller();
+
+    try {
+      await installer.waitForReady();
+    } finally {
+      Object.defineProperty(process, 'platform', { value: original.platform });
+      Object.defineProperty(process, 'arch', { value: original.arch });
+    }
+
+    expect(execAsync).toHaveBeenCalledWith(expect.stringContaining(`--python ${pythonVersion} --clear`), expect.any(Object));
+  });
+
   it('checks the certificate bundle during first-time setup before writing the completion marker', async () => {
     vi.mocked(fs.existsSync).mockReturnValue(false);
     vi.mocked(getCurrentPythonLibVersion).mockResolvedValue('2026.1.4');

@@ -246,7 +246,9 @@ export class PythonDependenciesInstaller {
 
   private async createVirtualEnvInternal(): Promise<void> {
     this.setStatus({ state: 'creating-venv' });
-    const command = `"${await getResolvedUvPath()}" venv "${PYTHON_VENV_DIR}" --python 3.12 --clear`;
+    // aider-chat pins packages that have no Windows ARM64 wheels, so x64 Python is used there
+    const pythonVersion = process.platform === 'win32' && process.arch === 'arm64' ? 'cpython-3.12-windows-x86_64-none' : '3.12';
+    const command = `"${await getResolvedUvPath()}" venv "${PYTHON_VENV_DIR}" --python ${pythonVersion} --clear`;
     logger.info(`Creating virtual environment with uv: ${command}`, {
       virtualEnv: PYTHON_VENV_DIR,
     });

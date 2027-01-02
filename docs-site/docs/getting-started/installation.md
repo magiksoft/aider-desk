@@ -9,7 +9,7 @@ sidebar_label: "Installation"
 
 Download the latest version for your operating system from our [Releases page](https://github.com/magiksoft/aider-desk/releases):
 
-- **Windows**: Run the `.exe` installer
+- **Windows**: Run the `.exe` installer (`-setup-arm64.exe` on ARM64 PCs)
 - **macOS**: Open the `.dmg` and drag AiderDesk to Applications
 - **Linux**: Extract the `.AppImage` and make it executable (`chmod +x`)
 
