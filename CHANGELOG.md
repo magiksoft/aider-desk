@@ -12,6 +12,7 @@
 - kept ephemeral agent groups (conflict resolution) visible as their own cards in zen view mode instead of hiding them inside the collapsed activity group
 - fixed stdio MCP servers failing to start when AiderDesk was launched from the macOS Dock and couldn't find `npx`, `uvx`, or other tools on the shell PATH
 - fixed stale diffs in Updated Files after subsequent edits, even when the number of added and deleted lines stayed the same
+- added Voight as first-class provider
 
 ## [0.98.0]
 

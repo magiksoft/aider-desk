@@ -65,6 +65,7 @@ export type LlmProviderName =
   | 'requesty'
   | 'synthetic'
   | 'vertex-ai'
+  | 'voight'
   | 'zai-plan'
   | string;
 
@@ -119,6 +120,7 @@ export const AVAILABLE_PROVIDERS: LlmProviderName[] = [
   'requesty',
   'synthetic',
   'vertex-ai',
+  'voight',
   'zai-plan',
 ];
 
@@ -374,6 +376,12 @@ export interface MorseProvider extends LlmProviderBase {
 }
 export const isMorseProvider = (provider: LlmProviderBase): provider is MorseProvider => provider.name === 'morse';
 
+export interface VoightProvider extends LlmProviderBase {
+  name: 'voight';
+  apiKey: string;
+}
+export const isVoightProvider = (provider: LlmProviderBase): provider is VoightProvider => provider.name === 'voight';
+
 export interface LlmApiProvider extends LlmProviderBase {
   name: 'llmapi';
   apiKey: string;
@@ -423,6 +431,7 @@ export type LlmProvider =
   | AtlasCloudProvider
   | OpenLlmProvider
   | MorseProvider
+  | VoightProvider
   | ExtensionLlmProvider;
 
 export const DEFAULT_PROVIDER_MODELS: Partial<Record<LlmProviderName, string>> = {
@@ -901,6 +910,12 @@ export const getDefaultProviderParams = <T extends LlmProvider>(providerName: Ll
         name: 'morse',
         apiKey: '',
       } satisfies MorseProvider;
+      break;
+    case 'voight':
+      provider = {
+        name: 'voight',
+        apiKey: '',
+      } satisfies VoightProvider;
       break;
     case 'ollama':
       provider = {

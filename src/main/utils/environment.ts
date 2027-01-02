@@ -71,6 +71,7 @@ const readApiKeyFromConfFile = (filePath: string, envVarName: string): string | 
           LLMAPI_API_KEY: ['llmapi'],
           ATLASCLOUD_API_KEY: ['atlascloud'],
           OPENLLM_API_KEY: ['openllm'],
+          VOIGHT_API_KEY: ['voight'],
         };
 
         const providerNames = envVarToProviderName[envVarName] || [envVarName.replace(/_API_KEY$/, '').toLowerCase()];

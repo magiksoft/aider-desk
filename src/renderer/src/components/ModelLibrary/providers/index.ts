@@ -52,6 +52,7 @@ export * from './NeuralwattModelOverrides';
 export * from './OpenCodeModelOverrides';
 export * from './OpenCodeGoModelOverrides';
 export * from './VertexAiModelOverrides';
+export * from './VoightParameters';
 export * from './RequestyModelOverrides';
 export * from './ZaiPlanModelOverrides';
 export * from './AlibabaPlanModelOverrides';

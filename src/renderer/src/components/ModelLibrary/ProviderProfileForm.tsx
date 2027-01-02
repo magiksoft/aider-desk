@@ -39,6 +39,7 @@ import {
   RequestyParameters,
   SyntheticParameters,
   VertexAIParameters,
+  VoightParameters,
   ZaiPlanParameters,
 } from '@/components/ModelLibrary/providers';
 import { Input } from '@/components/common/Input';
@@ -82,6 +83,7 @@ const PROVIDER_PARAMETERS_MAP: Record<LlmProviderName, ComponentType<ProviderPar
   requesty: RequestyParameters,
   synthetic: SyntheticParameters,
   'vertex-ai': VertexAIParameters,
+  voight: VoightParameters,
   'zai-plan': ZaiPlanParameters,
 };
 

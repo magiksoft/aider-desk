@@ -34,6 +34,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   gemini: GeminiModelOverrides,
   gpustack: DefaultModelOverrides,
   'vertex-ai': VertexAiModelOverrides,
+  voight: DefaultModelOverrides,
   openai: OpenAiModelOverrides,
   opencode: OpenCodeModelOverrides,
   'opencode-go': OpenCodeGoModelOverrides,

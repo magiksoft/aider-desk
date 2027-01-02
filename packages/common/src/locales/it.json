@@ -539,6 +539,10 @@
     "apiKey": "Chiave API",
     "affiliateDisclosure": "Usando il link qui sopra per ottenere la chiave API si utilizza un link di affiliazione: AiderDesk guadagna una commissione sulle iscrizioni senza costi aggiuntivi per te."
   },
+  "voight": {
+    "getApiKeyLink": "Ottieni la chiave API Voight",
+    "apiKey": "Chiave API"
+  },
   "kimiPlan": {
     "getApiKeyLink": "Ottieni la chiave API del piano Kimi Coding",
     "apiKey": "Chiave API"
@@ -684,6 +688,7 @@
     "requesty": "Requesty",
     "synthetic": "Synthetic",
     "vertex-ai": "Vertex AI",
+    "voight": "Voight",
     "zai-plan": "Piano di codifica Z.ai",
     "azure": "Azure",
     "clinepass": "ClinePass"

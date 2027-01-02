@@ -70,6 +70,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [Requesty](#requesty)
 - [Synthetic](#synthetic)
 - [Vertex AI](#vertex-ai)
+- [Voight](#voight)
 - [ZAI Plan](#zai-plan)
 
 ---
@@ -900,6 +901,29 @@ Synthetic provides AI models through an OpenAI-compatible API endpoint.
 
 ---
 
+## Voight
+
+[Voight](https://voight.xyz) is an OpenAI-compatible gateway with one key for open and commercial models. Voight keeps usage numbers, not prompts or answers.
+
+### Configuration Parameters
+
+- **API Key**: Your Voight API key
+  - Environment variable: `VOIGHT_API_KEY`
+  - Get your API key from the [Voight dashboard](https://dashboard.voight.xyz/keys)
+- **Models**: Discovered automatically from the API after the key is provided, with context window, output limit and pricing
+
+### Setup
+
+1. Create an API key in the [Voight dashboard](https://dashboard.voight.xyz/keys)
+2. Open the **Model Library**, add a **Voight** profile, and paste your API key
+3. Select a model from the discovered list, for example `qwen/qwen3.8-27b`
+
+### Important Notes
+
+- **Aider Integration**: When used with Aider, models are exposed via the `openai/` prefix with the required environment variables set automatically
+
+---
+
 ## ZAI Plan
 
 ZAI Plan provides access to ZAI's coding models with thinking support through an OpenAI-compatible API.
@@ -970,6 +994,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | Requesty | `requesty/` |
 | Synthetic | `openai/` |
 | Vertex AI | `vertex_ai/` |
+| Voight | `openai/` |
 | ZAI Plan | `openai/` |
 
 ### Important Notes
