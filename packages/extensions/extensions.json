@@ -42,13 +42,14 @@
       "id": "antigravity-acp",
       "name": "Antigravity ACP",
       "description": "Use your signed-in Antigravity CLI as an ACP agent provider",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "author": "wladimiiir",
       "type": "folder",
       "folder": "antigravity-acp",
       "hasDependencies": true,
       "capabilities": [
-        "providers"
+        "providers",
+        "execution-engines"
       ],
       "iconUrl": "https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/antigravity-acp/icon.png",
       "readme": "antigravity-acp/README.md",

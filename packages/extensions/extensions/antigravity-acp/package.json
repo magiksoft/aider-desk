@@ -1,6 +1,6 @@
 {
   "name": "antigravity-acp-extension",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,6 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@aiderdesk/acp-client": "^0.1.1"
+    "@aiderdesk/acp-client": "0.2.0"
   }
 }

@@ -8,7 +8,7 @@ import { AcpProviderExtension, isRecord } from '@aiderdesk/acp-client';
 
 import { antigravityTools } from './tools';
 
-import type { AgentFinishedEvent, ExtensionContext, UIComponentDefinition } from '@aiderdesk/extensions';
+import type { ExtensionContext, UIComponentDefinition } from '@aiderdesk/extensions';
 
 const configPath = join(__dirname, 'config.json');
 const config = (data: unknown) => ({
@@ -120,22 +120,27 @@ const getUsage = async (context: ExtensionContext): Promise<UsageGroup[] | null>
 export default class AntigravityExtension extends AcpProviderExtension {
   static metadata = {
     name: 'Antigravity ACP',
-    version: '1.0.0',
+    version: '2.0.0',
     author: 'wladimiiir',
     description: 'Use your signed-in Antigravity CLI as an ACP agent provider',
     iconUrl: 'https://raw.githubusercontent.com/magiksoft/aider-desk/refs/heads/main/packages/extensions/extensions/antigravity-acp/icon.png',
-    capabilities: ['providers'],
+    capabilities: ['providers', 'execution-engines'],
   };
 
   constructor() {
-    super({ id: 'antigravity-acp', name: 'Antigravity ACP', launch, mode: 'default', mapper: antigravityTools, bridgeTools: () => load().bridgeTools });
-  }
-
-  async onAgentFinished(event: AgentFinishedEvent, context: ExtensionContext): Promise<void> {
-    await super.onAgentFinished(event, context);
-    usageData = undefined;
-    usageFailed = false;
-    context.triggerUIDataRefresh(STATUS_BAR_COMPONENT_ID);
+    super({
+      id: 'antigravity-acp',
+      name: 'Antigravity ACP',
+      launch,
+      mode: 'default',
+      mapper: antigravityTools,
+      bridgeTools: () => load().bridgeTools,
+      onFinished: (context) => {
+        usageData = undefined;
+        usageFailed = false;
+        context.triggerUIDataRefresh(STATUS_BAR_COMPONENT_ID);
+      },
+    });
   }
 
   getUIComponents(_context: ExtensionContext): UIComponentDefinition[] {
