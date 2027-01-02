@@ -272,6 +272,7 @@ export interface ExecutionRequest {
   agentProfile?: AgentProfile;
   providerProfile?: ProviderProfile;
   model?: string;
+  reasoning?: Reasoning;
   systemPrompt?: string;
   contextMessages: ContextMessage[];
   contextFiles: ContextFile[];
@@ -289,6 +290,8 @@ export interface ExecutionContext {
   /** Append a finalized message early. IDs repeated in the result are persisted only once. */
   publishMessage(message: ContextMessage): Promise<void>;
   requestApproval: ProviderToolApprovalHandler;
+  /** Resolve the active toolset for this run (built-in, MCP, and extension tools). Returns `{}` when no profile/provider/model is active. */
+  getTools(): Promise<Record<string, ToolsetToolEntry>>;
 }
 
 export interface ExecutionEngineDefinition {
@@ -726,6 +729,8 @@ export interface ToolsetToolEntry {
   replayOwner?: string;
   description?: string;
   inputSchema?: unknown;
+  needsApproval?: unknown;
+  toModelOutput?: (options: { toolCallId: string; input: Record<string, unknown>; output: unknown }) => unknown | Promise<unknown>;
   execute?(input: Record<string, unknown>, options?: unknown): Promise<unknown>;
 }
 

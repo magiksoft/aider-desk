@@ -850,6 +850,7 @@ export class Agent {
           agentProfile: initialProfile ?? undefined,
           providerProfile: initiallyResolvedProvider,
           model: modelName || undefined,
+          reasoning: modelCallSettings.reasoning,
         },
         includeInContext,
         skillsToActivate,
@@ -1928,20 +1929,40 @@ export class Agent {
       for (const message of activatedSkills) {
         await publishMessage(message);
       }
-      let approval: Promise<ExecutionContext['requestApproval']> | undefined;
-      const requestApproval: ExecutionContext['requestApproval'] = async (...args) => {
+      let toolsPromise: Promise<{ manager: ApprovalManager; tools: ToolSet }> | undefined;
+      const resolveTools = () => {
         if (!provider || !profile || !model || signal.aborted) {
-          return [false, 'No active tool approval policy.'];
+          return undefined;
         }
-        if (!approval) {
+        if (!toolsPromise) {
           const manager = new ApprovalManager(task, profile);
-          approval = this.getAvailableTools(task, mode, profile, provider, model, contextMessages, resultMessages, signal, promptContext, manager).then(
-            (tools) => manager.createProviderToolApprovalHandler(tools),
+          toolsPromise = this.getAvailableTools(task, mode, profile, provider, model, contextMessages, resultMessages, signal, promptContext, manager).then(
+            (tools) => ({ manager, tools }),
           );
         }
-        const handler = await approval;
+        return toolsPromise;
+      };
+      let approvalHandler: ExecutionContext['requestApproval'] | undefined;
+      const requestApproval: ExecutionContext['requestApproval'] = async (...args) => {
+        const resolved = resolveTools();
+        if (!resolved) {
+          return [false, 'No active tool approval policy.'];
+        }
+        if (!approvalHandler) {
+          const { manager, tools } = await resolved;
+          approvalHandler = manager.createProviderToolApprovalHandler(tools);
+        }
         signal.throwIfAborted();
-        return handler(...args);
+        return approvalHandler(...args);
+      };
+      const getTools: ExecutionContext['getTools'] = async () => {
+        const resolved = resolveTools();
+        if (!resolved) {
+          return {};
+        }
+        const { tools } = await resolved;
+        signal.throwIfAborted();
+        return { ...tools } as unknown as Record<string, ToolsetToolEntry>;
       };
       signal.throwIfAborted();
       const result = await engine.execute(
@@ -1952,7 +1973,7 @@ export class Agent {
           activatedSkills,
           autonomyMode: task.task.autonomyMode ?? DEFAULT_AUTONOMY_MODE,
         },
-        { extension, task: extension.getTaskContext()!, publishMessage, requestApproval },
+        { extension, task: extension.getTaskContext()!, publishMessage, requestApproval, getTools },
       );
       for (const message of result.messages) {
         await publishMessage(message);

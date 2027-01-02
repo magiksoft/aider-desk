@@ -331,4 +331,39 @@ describe('Agent execution engines', () => {
     expect(modelManager.createLlm).not.toHaveBeenCalled();
     expect(agent.isRunning()).toBe(false);
   });
+
+  it('forwards reasoning overrides and exposes active tools lazily via context.getTools()', async () => {
+    const { agent, task, execute, extensionManager } = setup();
+    const toolset = { custom: { description: 'Custom tool', execute: vi.fn() } };
+    const getAvailableTools = vi.spyOn(agent as unknown as { getAvailableTools: () => Promise<unknown> }, 'getAvailableTools').mockResolvedValue(toolset);
+    extensionManager.dispatchEvent.mockImplementation(async (eventName, event) => {
+      if (eventName === 'onAgentStarted') {
+        const started = event as { modelCallSettings?: Record<string, unknown> };
+        return { ...started, modelCallSettings: { ...started.modelCallSettings, reasoning: 'high' } };
+      }
+      return event;
+    });
+    execute.mockImplementation(async (request, context) => {
+      expect(request.reasoning).toBe('high');
+      const tools = await context.getTools();
+      expect(Object.keys(tools)).toEqual(['custom']);
+      await context.requestApproval('custom', {}, 'Run custom?');
+      return { status: 'completed', messages: [] };
+    });
+
+    await agent.runAgent(task, profile, 'Hello');
+    expect(getAvailableTools).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns an empty toolset from context.getTools() when a mode-owned engine runs without a profile', async () => {
+    const { agent, task, execute, extensionManager } = setup();
+    extensionManager.getExecutionMode.mockReturnValue({ extensionId: 'mode-owner', mode: { executionEngine: 'runner' } });
+    execute.mockImplementation(async (_request, context) => {
+      expect(await context.getTools()).toEqual({});
+      return { status: 'completed', messages: [] };
+    });
+
+    await agent.runAgent(task, null, null, 'custom', undefined, [], [], undefined, false);
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
 });
