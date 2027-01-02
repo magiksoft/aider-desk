@@ -9,6 +9,7 @@ import ru from '@common/locales/ru.json';
 import ko from '@common/locales/ko.json';
 import it from '@common/locales/it.json';
 import es from '@common/locales/es.json';
+import ar from '@common/locales/ar.json';
 
 export const SUPPORTED_LANGUAGES = {
   en: {
@@ -39,7 +40,16 @@ export const SUPPORTED_LANGUAGES = {
     label: 'Español',
     countryCode: 'ES',
   },
+  ar: {
+    label: 'العربية',
+    countryCode: 'EG',
+  },
 };
+
+// Expose the active language on <html> so styles can use :lang(), see the Arabic rules in main.css
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language;
+});
 
 // eslint-disable-next-line import/no-named-as-default-member
 void i18n
@@ -54,6 +64,7 @@ void i18n
       ko: { translation: ko },
       it: { translation: it },
       es: { translation: es },
+      ar: { translation: ar },
     },
     fallbackLng: 'en',
     interpolation: {
