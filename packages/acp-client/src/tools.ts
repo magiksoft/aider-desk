@@ -1,6 +1,5 @@
 import type { RequestPermissionRequest, RequestPermissionResponse, ToolCallUpdate } from '@agentclientprotocol/sdk';
-import type { ProviderToolApprovalHandler } from '@aiderdesk/extensions';
-import type { JSONValue, LanguageModelV4StreamPart } from '@ai-sdk/provider';
+import type { JSONValue, ProviderToolApprovalHandler } from '@aiderdesk/extensions';
 import type { ToolBridge } from './bridge.js';
 
 export type AcpToolCall = ToolCallUpdate;
@@ -10,6 +9,10 @@ export type AcpToolMapper = {
   mapResult?: (call: AcpToolCall, tool: MappedTool) => JSONValue | undefined;
   mapApproval?: (request: AcpToolCall) => MappedTool | MappedTool[] | undefined;
   mapMcp?: (call: AcpToolCall) => { name: string; input: Record<string, unknown> } | undefined;
+};
+export type ToolEventSink = {
+  onStart?: (toolCallId: string, tool: MappedTool) => void;
+  onFinish: (toolCallId: string, tool: MappedTool, result: JSONValue, isError: boolean) => void;
 };
 
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -74,7 +77,7 @@ export class ToolEvents {
 
   constructor(
     private provider: string,
-    private emit: (part: LanguageModelV4StreamPart) => void,
+    private sink: ToolEventSink,
     private mapper?: AcpToolMapper,
     private bridge?: ToolBridge,
   ) {}
@@ -149,6 +152,8 @@ export class ToolEvents {
     }
     const call = this.merge(patch);
     if (call.status !== 'failed' && call.status !== 'completed') {
+      const tool = this.bridge?.peek(id) ?? this.mapper?.mapTool(call) ?? genericTool(this.provider, call);
+      this.sink.onStart?.(id, tool);
       return;
     }
     this.completed.add(id);
@@ -156,20 +161,13 @@ export class ToolEvents {
     const bridged = this.bridge?.finish(id);
     const tool = bridged?.tool ?? this.mapper?.mapTool(call) ?? genericTool(this.provider, call);
     const result = bridged?.result ?? this.mapper?.mapResult?.(call, tool) ?? genericResult(call, tool);
-    this.emit({ type: 'tool-call', toolCallId: id, toolName: tool.toolName, input: JSON.stringify(tool.input), providerExecuted: true, dynamic: true });
-    this.emit({
-      type: 'tool-result',
-      toolCallId: id,
-      toolName: tool.toolName,
-      result: JSON.parse(JSON.stringify(result ?? '')),
-      dynamic: true,
-      isError: call.status === 'failed' || bridged?.error,
-    });
+    const normalized = JSON.parse(JSON.stringify(result ?? '')) as JSONValue;
+    this.sink.onFinish(id, tool, normalized, call.status === 'failed' || Boolean(bridged?.error));
   }
 
-  finish(): void {
-    for (const toolCallId of this.calls.keys()) {
-      this.update({ toolCallId, status: 'failed', rawOutput: 'Agent ended the turn before reporting a result.' });
+  finish(reason = 'Agent ended the turn before reporting a result.'): void {
+    for (const toolCallId of [...this.calls.keys()]) {
+      this.update({ toolCallId, status: 'failed', rawOutput: reason });
     }
   }
 }

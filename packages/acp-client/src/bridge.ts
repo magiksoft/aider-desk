@@ -7,22 +7,25 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { CallToolRequestSchema, CallToolResultSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { asSchema } from 'ai';
 
-import type { ToolSet } from 'ai';
+import { isRecord } from './tools.js';
+
+import type { ToolsetToolEntry } from '@aiderdesk/extensions';
 import type { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { McpServer } from '@agentclientprotocol/sdk';
 import type { MappedTool } from './tools.js';
 
 type Invocation = { tool: MappedTool; started: boolean; result?: unknown; error?: boolean };
+type SchemaInput = Parameters<typeof asSchema>[0];
 
 export class ToolBridge {
   private server = createServer();
   private calls = new Map<string, Invocation>();
   private names = new Map<string, string>();
-  private tools: ToolSet = {};
+  private tools: Record<string, ToolsetToolEntry> = {};
 
   constructor(private signal: AbortSignal) {}
 
-  async start(tools: ToolSet): Promise<McpServer[]> {
+  async start(tools: Record<string, ToolsetToolEntry>): Promise<McpServer[]> {
     const definitions: Tool[] = [];
     for (const [original, tool] of Object.entries(tools)) {
       if (!tool.execute || tool.needsApproval) {
@@ -34,7 +37,7 @@ export class ToolBridge {
       definitions.push({
         name,
         description: `${original}: ${tool.description ?? ''}`,
-        inputSchema: (await asSchema(tool.inputSchema).jsonSchema) as Tool['inputSchema'],
+        inputSchema: (await asSchema(tool.inputSchema as SchemaInput).jsonSchema) as Tool['inputSchema'],
       });
     }
     if (!definitions.length) {
@@ -81,6 +84,10 @@ export class ToolBridge {
     return true;
   }
 
+  peek(id: string): MappedTool | undefined {
+    return this.calls.get(id)?.tool;
+  }
+
   private async run(name: string, input: Record<string, unknown>): Promise<CallToolResult> {
     const match = [...this.calls].find(([, call]) => !call.started && call.tool.toolName === this.names.get(name) && isDeepStrictEqual(call.tool.input, input));
     if (!match) {
@@ -90,11 +97,11 @@ export class ToolBridge {
     call.started = true;
     try {
       const tool = this.tools[call.tool.toolName];
-      const validation = await asSchema(tool.inputSchema).validate?.(input);
+      const validation = await asSchema(tool.inputSchema as SchemaInput).validate?.(input);
       if (validation && !validation.success) {
         throw validation.error;
       }
-      const args = validation?.value ?? input;
+      const args = (validation?.value ?? input) as Record<string, unknown>;
       this.signal.throwIfAborted();
       let result = await tool.execute!(args, { toolCallId, messages: [], abortSignal: this.signal, context: {} });
       if (result && typeof result === 'object' && Symbol.asyncIterator in result) {
@@ -104,14 +111,15 @@ export class ToolBridge {
         }
       }
       call.result = result;
-      const output = await tool.toModelOutput?.({ toolCallId, input: args, output: result });
+      const rawOutput = await tool.toModelOutput?.({ toolCallId, input: args, output: result });
       const parsed = CallToolResultSchema.safeParse(result);
-      if (!output && parsed.success) {
+      if (!rawOutput && parsed.success) {
         call.error = parsed.data.isError;
         return parsed.data;
       }
+      const output = isRecord(rawOutput) && typeof rawOutput.type === 'string' ? rawOutput : undefined;
       call.error = output?.type === 'error-json' || output?.type === 'error-text' || output?.type === 'execution-denied';
-      const value = output?.type === 'execution-denied' ? output.reason : output ? output.value : result;
+      const value = output?.type === 'execution-denied' ? output.reason : output && 'value' in output ? output.value : result;
       return { isError: call.error, content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value ?? null) }] };
     } catch (error) {
       call.error = true;

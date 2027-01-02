@@ -1,32 +1,30 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { AcpClient } from './client.js';
-import { AcpModel } from './model.js';
+import { runAcpTurn } from './runner.js';
 import { isRecord } from './tools.js';
 
 import type {
-  AgentFinishedEvent,
-  AgentStartedEvent,
   ContextMessage,
+  ExecutionContext,
+  ExecutionEngineDefinition,
+  ExecutionRequest,
+  ExecutionResult,
   Extension,
   ExtensionContext,
-  InterruptedEvent,
   ModelModalities,
   ProviderDefinition,
-  ProviderProfile,
-  TaskClosedEvent,
   TaskContext,
 } from '@aiderdesk/extensions';
-import type { ToolSet } from 'ai';
 import type { AcpLaunch } from './client.js';
 import type { AcpToolMapper } from './tools.js';
 
 export * from './tools.js';
 export { AcpClient, type AcpLaunch } from './client.js';
-export { AcpModel } from './model.js';
+export { buildPromptBlocks, contextFilesHash, runAcpTurn, type AcpTurnOptions } from './runner.js';
 
 export type AcpProviderOptions = {
   id: string;
@@ -35,40 +33,50 @@ export type AcpProviderOptions = {
   mapper?: AcpToolMapper;
   bridgeTools?: () => boolean;
   mode?: string;
+  onFinished?: (context: ExtensionContext) => void | Promise<void>;
 };
 
-type Checkpoint = { session: string; key: string; instructions: string; history: string };
+type Checkpoint = { session: string; key: string; instructions: string; contextFiles: string; history: string };
 
-type Run = {
-  taskId: string;
-  task?: TaskContext;
-  cwd: string;
-  mode: string;
-  promptId?: string;
-  history: string;
-  controller: AbortController;
-  checkpoint?: Checkpoint;
-};
-
-type ScopedProfile = ProviderProfile & { acpRun?: string };
 const fingerprint = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const historyHash = (messages: ContextMessage[]) =>
   fingerprint(messages.filter((message) => message.role !== 'log').map(({ role, content }) => [role, content]));
 const restore = (value: unknown, key: string, history: string) => {
-  if (isRecord(value) && value.key === key && value.history === history && typeof value.session === 'string' && typeof value.instructions === 'string') {
-    return { id: value.session, instructions: value.instructions };
+  if (
+    isRecord(value) &&
+    value.key === key &&
+    value.history === history &&
+    typeof value.session === 'string' &&
+    typeof value.instructions === 'string' &&
+    typeof value.contextFiles === 'string'
+  ) {
+    return { id: value.session, instructions: value.instructions, contextFiles: value.contextFiles };
   }
   return undefined;
+};
+const resolveModelId = (model: string | undefined, providerId: string): string => {
+  if (!model) {
+    return 'default';
+  }
+  const prefix = `${providerId}/`;
+  return model.startsWith(prefix) ? model.slice(prefix.length) : model;
 };
 
 export class AcpProviderExtension implements Extension {
   private catalogs = new Set<AbortController>();
-  private runs = new Map<string, Run>();
+  private runs = new Set<AbortController>();
 
   constructor(private options: AcpProviderOptions) {}
 
-  private async save(task: TaskContext, checkpoint: Checkpoint) {
-    await task.updateTask({ metadata: { ...task.data.metadata, [this.options.id + 'Session']: checkpoint } });
+  private async save(task: TaskContext, checkpoint: Checkpoint | undefined) {
+    const metadata = { ...task.data.metadata };
+    const metadataKey = this.options.id + 'Session';
+    if (checkpoint) {
+      metadata[metadataKey] = checkpoint;
+    } else {
+      delete metadata[metadataKey];
+    }
+    await task.updateTask({ metadata });
   }
 
   private async discover() {
@@ -92,12 +100,13 @@ export class AcpProviderExtension implements Extension {
   }
 
   getProviders(): ProviderDefinition[] {
-    const { id, name, mapper, mode } = this.options;
+    const { id, name } = this.options;
     return [
       {
         id,
         name,
         provider: { name: id },
+        executionEngine: id,
         strategy: {
           loadModels: async (profile) => {
             try {
@@ -113,115 +122,94 @@ export class AcpProviderExtension implements Extension {
               return { success: false, models: [], error: error instanceof Error ? error.message : String(error) };
             }
           },
-          getProviderOptions: (_model, reasoning) =>
-            reasoning && reasoning !== 'none' && reasoning !== 'provider-default'
-              ? { acp: { effort: reasoning === 'minimal' ? 'low' : reasoning } }
-              : undefined,
-          isRetryable: () => false,
-          createLlm: async (profile, model, _settings, _projectDir, tools, _system, _metadata, _tls, taskId, approve) => {
-            const token = (profile as ScopedProfile).acpRun;
-            const run = token && this.runs.get(token);
-            if (!token || !run || run.taskId !== taskId) {
-              throw new Error(`${name} requires an active agent task.`);
-            }
-            const launch = await this.options.launch();
-            const bridge = this.options.bridgeTools?.() ?? false;
-            const task = run.task;
-            const key = fingerprint([run.taskId, run.cwd, id, profile.id, model.id, launch.command, launch.args, bridge, mode]);
-            const previous = task?.data.metadata?.[id + 'Session'];
-            return new AcpModel(id, model.id, {
-              launch,
-              mapper,
-              mode,
-              approve,
-              cwd: run.cwd,
-              signal: run.controller.signal,
-              tools: bridge ? (tools as ToolSet) : undefined,
-              resume: restore(previous, key, run.history),
-              onSession: async (session, instructions) => {
-                if (!task || !this.runs.has(token)) {
-                  return;
-                }
-                // The user message is already persisted before the model runs, even if the turn is interrupted.
-                const history = historyHash(await task.getContextMessages());
-                run.checkpoint = { session, key, instructions, history };
-                await this.save(task, run.checkpoint);
-              },
-              release: (failed) => {
-                if (failed || !run.checkpoint) {
-                  this.runs.delete(token);
-                }
-              },
-            });
-          },
         },
       },
     ];
   }
 
-  async onAgentStarted(event: AgentStartedEvent, context: ExtensionContext): Promise<Partial<AgentStartedEvent> | void> {
-    if (event.providerProfile.provider.name !== this.options.id) {
-      return;
-    }
-    const task = context.getTaskContext();
-    if (!task) {
-      return;
-    }
-    const token = randomUUID();
-    const providerProfile: ScopedProfile = { ...event.providerProfile, acpRun: token };
-    this.runs.set(token, {
-      taskId: task.data.id,
-      task: event.mode === 'agent' && !event.agentProfile?.isSubagent ? task : undefined,
-      cwd: task.getTaskDir(),
-      mode: event.mode,
-      promptId: event.promptContext?.id,
-      history: historyHash(event.contextMessages),
-      controller: new AbortController(),
-    });
-    return { providerProfile, modelCallSettings: { maxRetries: 0 } };
+  getExecutionEngines(): ExecutionEngineDefinition[] {
+    return [{ id: this.options.id, name: this.options.name, execute: this.execute }];
   }
 
-  async onAgentFinished(event: AgentFinishedEvent, context: ExtensionContext) {
-    const taskId = context.getTaskContext()?.data.id;
-    const promptId = event.resultMessages.find((message) => message.promptContext?.id)?.promptContext?.id;
-    const matches = [...this.runs].filter(
-      ([, run]) =>
-        run.taskId === taskId &&
-        run.mode === event.mode &&
-        (promptId && run.promptId ? promptId === run.promptId : run.history === historyHash(event.contextMessages)),
-    );
-    if (matches.length !== 1) {
-      return;
-    }
-    const [token, run] = matches[0];
-    this.runs.delete(token);
-    if (run.task && run.checkpoint) {
-      await this.save(run.task, { ...run.checkpoint, history: historyHash([...event.contextMessages, ...event.resultMessages]) });
-    }
-  }
+  private execute = async (request: ExecutionRequest, context: ExecutionContext): Promise<ExecutionResult> => {
+    const { id, mapper, mode } = this.options;
+    const controller = new AbortController();
+    this.runs.add(controller);
+    const signal = AbortSignal.any([request.signal, controller.signal]);
+    const persistSession = request.mode === 'agent' && !request.agentProfile?.isSubagent;
+    const task = context.task;
+    const cwd = task.getTaskDir();
+    const providerProfileId = request.providerProfile?.id ?? id;
+    const modelId = resolveModelId(request.model, providerProfileId);
+    let checkpoint: Checkpoint | undefined;
+    let prePromptHistory: ContextMessage[] | undefined;
+    let refused = false;
+    let result: ExecutionResult | undefined;
 
-  private abort(taskId?: string) {
-    for (const [token, run] of this.runs) {
-      if (taskId && run.taskId !== taskId) {
-        continue;
+    try {
+      const launch = await this.options.launch();
+      const bridgeTools = this.options.bridgeTools?.() ?? false;
+      const key = fingerprint([task.data.id, cwd, id, providerProfileId, modelId, launch.command, launch.args, bridgeTools, mode]);
+      const previous = persistSession ? task.data.metadata?.[id + 'Session'] : undefined;
+      const resume = restore(previous, key, historyHash(request.contextMessages));
+
+      result = await runAcpTurn(request, context, {
+        providerId: id,
+        modelId,
+        launch,
+        cwd,
+        signal,
+        mapper,
+        mode,
+        bridgeTools,
+        resume,
+        onSession: async (session, instructions, contextFiles) => {
+          if (!persistSession || signal.aborted) {
+            return;
+          }
+          prePromptHistory = await task.getContextMessages();
+          checkpoint = { session, key, instructions, contextFiles, history: historyHash(prePromptHistory) };
+          await this.save(task, checkpoint);
+        },
+        onRefusal: async () => {
+          refused = true;
+          checkpoint = undefined;
+          if (persistSession) {
+            await this.save(task, undefined);
+          }
+        },
+      });
+      if (persistSession && !refused && checkpoint && result.messages.length > 0) {
+        await this.save(task, {
+          ...checkpoint,
+          history: historyHash([...(prePromptHistory ?? request.contextMessages), ...result.messages]),
+        });
       }
-      this.runs.delete(token);
-      run.controller.abort();
+      return result;
+    } catch (error) {
+      if (signal.aborted) {
+        return { status: 'interrupted', messages: [] };
+      }
+      return {
+        status: 'failed',
+        messages: [],
+        error: error instanceof Error ? error.message : String(error),
+      };
+    } finally {
+      this.runs.delete(controller);
+      try {
+        await this.options.onFinished?.(context.extension);
+      } catch {
+        // Ignore post-run callback errors
+      }
     }
-  }
+  };
 
-  async onInterrupted(event: InterruptedEvent, context: ExtensionContext) {
-    const id = context.getTaskContext()?.data.id;
-    if (id && !event.interruptId) {
-      this.abort(id);
-    }
-  }
-
-  async onTaskClosed(event: TaskClosedEvent) {
-    this.abort(event.task.id);
-  }
   async onUnload() {
-    this.abort();
+    for (const controller of this.runs) {
+      controller.abort();
+    }
+    this.runs.clear();
     for (const controller of this.catalogs) {
       controller.abort();
     }
