@@ -25,6 +25,7 @@ export { OpenCodeIcon } from './OpenCodeIcon';
 export { OpenCodeGoIcon } from './OpenCodeGoIcon';
 export { OpenLlmIcon } from './OpenLlmIcon';
 export { OpenRouterIcon } from './OpenRouterIcon';
+export { RapidMlxIcon } from './RapidMlxIcon';
 export { RequestyIcon } from './RequestyIcon';
 export { SyntheticIcon } from './SyntheticIcon';
 export { VertexAiIcon } from './VertexAiIcon';

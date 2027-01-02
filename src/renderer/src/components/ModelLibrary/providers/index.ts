@@ -25,6 +25,7 @@ export * from './OpenCodeParameters';
 export * from './OpenCodeGoParameters';
 export * from './OpenLlmParameters';
 export * from './OpenRouterParameters';
+export * from './RapidMlxParameters';
 export * from './RequestyParameters';
 export * from './SyntheticParameters';
 export * from './VertexAIParameters';

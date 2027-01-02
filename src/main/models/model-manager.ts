@@ -48,6 +48,7 @@ import { opencodeProviderStrategy } from './providers/opencode';
 import { opencodeGoProviderStrategy } from './providers/opencode-go';
 import { openLlmProviderStrategy } from './providers/openllm';
 import { openrouterProviderStrategy } from './providers/openrouter';
+import { rapidMlxProviderStrategy } from './providers/rapid-mlx';
 import { requestyProviderStrategy } from './providers/requesty';
 import { syntheticProviderStrategy } from './providers/synthetic';
 import { vertexAiProviderStrategy } from './providers/vertex-ai';
@@ -137,6 +138,7 @@ export class ModelManager {
     'opencode-go': opencodeGoProviderStrategy,
     openllm: openLlmProviderStrategy,
     openrouter: openrouterProviderStrategy,
+    'rapid-mlx': rapidMlxProviderStrategy,
     requesty: requestyProviderStrategy,
     synthetic: syntheticProviderStrategy,
     'vertex-ai': vertexAiProviderStrategy,

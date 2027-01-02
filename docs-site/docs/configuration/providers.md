@@ -67,6 +67,7 @@ Absent `modalities` remains `undefined` in the effective model and skips attachm
 - [OpenCode Go](#opencode-go)
 - [OpenLLM](#openllm)
 - [OpenRouter](#openrouter)
+- [Rapid-MLX](#rapid-mlx)
 - [Requesty](#requesty)
 - [Synthetic](#synthetic)
 - [Vertex AI](#vertex-ai)
@@ -692,6 +693,32 @@ LM Studio provides a user-friendly interface for running local language models.
 
 ---
 
+## Rapid-MLX
+
+Rapid-MLX is a local inference server for Apple Silicon Macs with an OpenAI-compatible API.
+
+### Configuration Parameters
+
+- **Base URL**: Your Rapid-MLX server endpoint
+  - Environment variable: `RAPID_MLX_API_BASE`
+  - Default: `http://localhost:8000/v1`
+
+### Setup
+
+1. Install Rapid-MLX with `brew install rapid-mlx` (or `pip install rapid-mlx`). See the [Rapid-MLX repository](https://github.com/raullenchai/Rapid-MLX).
+2. Start the server, for example with `rapid-mlx serve qwen3.5-4b-4bit --port 8000`.
+3. Add the Rapid-MLX provider in the Model Library. Leave the Base URL empty to use `http://localhost:8000/v1`.
+4. Or set the `RAPID_MLX_API_BASE` environment variable.
+
+### Important Notes
+
+- AiderDesk loads chat models from `/models`.
+- Context limit (`max_model_len`, falling back to `context_window`), tool support, and vision support come from the server's model metadata.
+- No API key is needed.
+- In Aider mode, models use the `openai/` prefix.
+
+---
+
 ## LiteLLM
 
 LiteLLM provides a unified API proxy that translates requests to over 100+ LLM providers using a consistent OpenAI-compatible interface.
@@ -967,6 +994,7 @@ AiderDesk now uses a unified model prefix system across all modes (Agent, Code, 
 | OpenCode Go | `openai/` |
 | OpenLLM | `openai/` |
 | OpenRouter | `openrouter/` |
+| Rapid-MLX | `openai/` |
 | Requesty | `requesty/` |
 | Synthetic | `openai/` |
 | Vertex AI | `vertex_ai/` |

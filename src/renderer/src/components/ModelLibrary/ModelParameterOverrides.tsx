@@ -56,6 +56,7 @@ const PROVIDER_OVERRIDES_MAP: Partial<Record<LlmProviderName, ComponentType<Prov
   morse: DefaultModelOverrides,
   neuralwatt: NeuralwattModelOverrides,
   ollama: DefaultModelOverrides,
+  'rapid-mlx': DefaultModelOverrides,
   synthetic: DefaultModelOverrides,
   'zai-plan': ZaiPlanModelOverrides,
   'alibaba-plan': AlibabaPlanModelOverrides,
